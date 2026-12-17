@@ -26,14 +26,15 @@
 			{@render badges()}
 		</div>
 	</div>
-	<div class="flex flex-row items-center gap-4 2xl:gap-8">
+	<!-- <div class="flex flex-row items-center gap-4 2xl:gap-8">
 		<span class="flex input w-fit flex-row items-center gap-1 input-white">
 			<Search class="icon-sm"></Search>
 			<input class="" placeholder="Search..." />
 		</span>
 		<div class="flex flex-row items-center gap-2 2xl:gap-4">
+		
 			{@render tableFilters()}
 		</div>
-	</div>
+	</div> -->
 	{@render trackerTable()}
 </div>

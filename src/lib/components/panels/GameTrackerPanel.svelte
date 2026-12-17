@@ -200,7 +200,7 @@
 		{@render tabs(games)}
 	</div>
 
-	<div class="panel min-h-0 flex-1 overflow-hidden border-4 border-primary p-8">
+	<div class="panel min-h-0 flex-1 overflow-hidden border-4 border-primary p-4 2xl:p-8">
 		{@render tabsContent()}
 	</div>
 </div>
