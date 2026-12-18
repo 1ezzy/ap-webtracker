@@ -1,19 +1,12 @@
 <script lang="ts">
-	import { modals } from 'svelte-modals';
-	import Plus from '@lucide/svelte/icons/plus';
 	import GlobeX from '@lucide/svelte/icons/globe-x';
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
 	import { connectionManager } from '$lib/clients/connection-manager.svelte';
 	import type { Connection } from '$lib/clients/connection.svelte';
-	import AddConnectionModal from '$lib/components/modals/AddConnectionModal.svelte';
 
 	let { open = $bindable(true) } = $props();
 
 	let connections = $derived(connectionManager.connections);
-
-	const openAddConnectionModal = () => {
-		modals.open(AddConnectionModal, { title: 'Add New Connection' });
-	};
 
 	const removeConnection = (connection: Connection) => {
 		connectionManager.removeConnection(connection.id);
@@ -23,16 +16,16 @@
 {#snippet connectionEntry(connection: Connection, slotIndex: number)}
 	<div class="flex flex-row items-center gap-2">
 		<button
-			class="button icon-button button-sm button-danger"
+			class="btn btn-square btn-error btn-xs"
 			aria-label={`Disconnect ${connection.slotName}`}
 			onclick={() => removeConnection(connection)}
 		>
-			<GlobeX class="text-white"></GlobeX>
+			<GlobeX class="h-4 w-4 text-white"></GlobeX>
 		</button>
-		<span class="text-primary-900 text-fluid-base">
+		<span class="text-fluid-base">
 			{slotIndex} - {connection.slotName}
 			{#if connection.connecting}
-				<span class="text-fluid-xs text-white">(connecting...)</span>
+				<span class="text-fluid-xs">(connecting...)</span>
 			{:else if connection.error}
 				<span class="text-danger text-fluid-xs">(error connecting)</span>
 			{/if}
@@ -53,12 +46,16 @@
 			<span class="text-fluid-sm"> ({connections.length})</span>
 		</h2>
 		<div class="flex h-full items-center gap-2">
-			<Plus onclick={openAddConnectionModal}></Plus>
 			<ChevronDown class={['icon icon-md transition duration-300', open ? '-scale-y-100' : '']}
 			></ChevronDown>
 		</div>
 	</summary>
-	<div class="panel mt-4 flex h-full min-h-0 flex-col gap-2 bg-accent 2xl:gap-4">
+	<div
+		class={[
+			'mt-4 flex h-full min-h-0 flex-col gap-2 p-4 2xl:gap-4',
+			'card bg-accent text-accent-content'
+		]}
+	>
 		{#each connections as connection, i (connection.id)}
 			{@render connectionEntry(connection, i + 1)}
 		{/each}

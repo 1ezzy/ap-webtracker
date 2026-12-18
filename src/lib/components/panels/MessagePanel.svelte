@@ -83,10 +83,7 @@
 		<div
 			bind:this={scroller}
 			onscroll={handleScroll}
-			class={[
-				'panel h-full overflow-y-auto border-4 border-white bg-surface-300',
-				'flex flex-col gap-2'
-			]}
+			class={['h-full overflow-y-auto rounded-lg bg-base-100', 'flex flex-col gap-2 p-6']}
 		>
 			{#each messages as message (message.id)}
 				<div class="">
@@ -98,10 +95,10 @@
 				</div>
 			{/each}
 		</div>
-		<div class="grid grid-rows-[min-content_auto] gap-1 2xl:gap-2">
-			<span class="text-fluid-xs">Command Input</span>
-			<div class="grid grid-rows-2 gap-2 2xl:gap-4">
-				<select class="input input-white" bind:value={selectedSlot}>
+		<div class="flex flex-col gap-2 2xl:gap-4">
+			<fieldset class="fieldset">
+				<legend class="fieldset-legend">Select Slot for Messaging</legend>
+				<select class="select" bind:value={selectedSlot}>
 					{#if !selectedSlot}
 						<option class="font-open-sans" value={null}> Select a slot </option>
 					{/if}
@@ -111,24 +108,21 @@
 						</option>
 					{/each}
 				</select>
-				<form
-					class="grid grid-cols-[auto_min-content] items-center gap-1 2xl:gap-2"
-					onsubmit={onMessageSubmit}
-				>
-					<input
-						class="input input-white"
-						placeholder="!hint [item name] or type a message"
-						bind:value={message}
-					/>
-					<button
-						type="submit"
-						class="button icon-button button-lg button-success"
-						disabled={!selectedSlot}
-					>
-						<Send></Send>
-					</button>
-				</form>
-			</div>
+			</fieldset>
+			<form
+				class="grid grid-cols-[auto_min-content] items-center gap-1 2xl:gap-2"
+				onsubmit={onMessageSubmit}
+			>
+				<input
+					bind:value={message}
+					type="text"
+					class="input w-full"
+					placeholder="!hint <item name> or type a message"
+				/>
+				<button type="submit" class="btn btn-square btn-success" disabled={!selectedSlot}>
+					<Send></Send>
+				</button>
+			</form>
 		</div>
 	</div>
 </details>

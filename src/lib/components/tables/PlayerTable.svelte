@@ -23,9 +23,11 @@
 		></ChevronDown>
 	</summary>
 	<div class="mt-4 flex min-h-0 flex-1 flex-col">
-		<div class="min-h-0 flex-1 overflow-y-auto text-fluid-xs">
-			<table class="w-full table-fixed rounded-2xl border-2 border-white bg-surface-200">
-				<thead class="bg-accent text-black">
+		<div
+			class="min-h-0 flex-1 overflow-y-auto rounded-box border border-base-content/5 bg-base-100 text-fluid-xs"
+		>
+			<table class="bg-surface-200 table w-full">
+				<thead class="bg-accent text-accent-content">
 					<tr class="h-12">
 						<th class="table-cell w-1/2">Player</th>
 						<th class="table-cell w-1/2">Game</th>
@@ -34,7 +36,7 @@
 				<tbody>
 					{#each players as player, index (player?.name)}
 						<tr
-							class="h-8 border-t-2 border-white bg-surface-300"
+							class="bg-surface-300 h-8 border-t-2 border-white"
 							class:text-success={activePlayerSlotIDs.includes(index + 1)}
 						>
 							<td class="table-cell">{player?.name}</td>

@@ -4,7 +4,7 @@
 	import PlayerTable from '$lib/components/tables/PlayerTable.svelte';
 	import GameTrackerPanel from '$lib/components/panels/GameTrackerPanel.svelte';
 	import MessagePanel from '$lib/components/panels/MessagePanel.svelte';
-	import WidthResizer from '$lib/components/atomics/WidthResizer.svelte';
+	import WidthResizer from '$lib/components/misc/WidthResizer.svelte';
 	import { WidthManager } from '$lib/managers/width-manager.svelte';
 
 	let connectionsOpen = $state(false);
@@ -38,7 +38,7 @@
 		{#each sectionTabs as tab, index (tab)}
 			<button
 				class={[
-					'flex h-8 w-48 cursor-pointer items-center justify-center border-primary-600 px-2 py-1 leading-snug',
+					'border-primary-600 flex h-8 w-48 cursor-pointer items-center justify-center px-2 py-1 leading-snug',
 					index === 0 ? 'rounded-tl-md rounded-bl-md' : '',
 					index === sectionTabs.length - 1 ? 'rounded-tr-md rounded-br-md' : ''
 				]}

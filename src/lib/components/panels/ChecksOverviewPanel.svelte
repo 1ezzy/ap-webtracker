@@ -1,18 +1,12 @@
 <script lang="ts">
-	import { modals } from 'svelte-modals';
 	import Plus from '@lucide/svelte/icons/plus';
 	import { connectionManager } from '$lib/clients/connection-manager.svelte';
-	import AddConnectionModal from '$lib/components/modals/AddConnectionModal.svelte';
 	import { Connection } from '$lib/clients/connection.svelte';
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
 
 	let connections = $derived(connectionManager.connections);
 
 	let open = $state(true);
-
-	const openAddConnectionModal = () => {
-		modals.open(AddConnectionModal, { title: 'Add New Connection' });
-	};
 </script>
 
 {#snippet gamePanel(connection: Connection)}
@@ -21,14 +15,14 @@
 	{let checksObtained = $derived(connection.checksObtained)}
 	{let checksTotal = $derived(connection.checksTotal)}
 
-	<div class="flex h-full w-64 min-w-64 flex-col gap-4 rounded-lg bg-secondary-500 px-4 py-2">
+	<div class="bg-secondary-500 flex h-full w-64 min-w-64 flex-col gap-4 rounded-lg px-4 py-2">
 		<div class="flex flex-col">
 			<span class="overflow-hidden text-fluid-sm text-nowrap text-ellipsis">
 				{gameName}
 				{#if connection.connecting}
 					<span class="text-fluid-xs text-white">(connecting...)</span>
 				{:else if connection.error}
-					<span class="text-fluid-xs text-danger">(error connecting)</span>
+					<span class="text-danger text-fluid-xs">(error connecting)</span>
 				{/if}
 			</span>
 			<span class="text-fluid-xs text-white/80">({slotName})</span>
@@ -43,16 +37,14 @@
 {/snippet}
 
 {#snippet connectionPanel()}
-	<!-- svelte-ignore a11y_click_events_have_key_events -->
 	<div
 		class={[
 			'grid h-full w-64 min-w-64 grid-rows-2 justify-items-center gap-2',
-			'rounded-lg border-2 border-dashed border-secondary-500 px-4 py-2',
-			'transition-[background-color] duration-150 hover:bg-secondary-500/50'
+			'border-secondary-500 rounded-lg border-2 border-dashed px-4 py-2',
+			'hover:bg-secondary-500/50 transition-[background-color] duration-150'
 		]}
 		role="button"
 		tabindex={1}
-		onclick={openAddConnectionModal}
 	>
 		<span class="self-end">Add New Connection</span>
 		<Plus class="h-8 w-8 self-start"></Plus>
@@ -73,7 +65,7 @@
 			></ChevronDown>
 		</div>
 	</summary>
-	<div class="mt-4 panel h-full min-h-0 overflow-x-scroll bg-secondary-400">
+	<div class="panel bg-secondary-400 mt-4 h-full min-h-0 overflow-x-scroll">
 		<div class="flex h-full w-max flex-row gap-x-4">
 			{#each connections as connection (connection.id)}
 				{@render gamePanel(connection)}

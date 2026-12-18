@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { connectionManager } from '$lib/clients/connection-manager.svelte';
-	import Badge from '$lib/components/atomics/Badge.svelte';
 	import HintTrackerTable from '$lib/components/tables/HintTrackerTable.svelte';
 	import CheckTrackerTable from '$lib/components/tables/CheckTrackerTable.svelte';
 	import GameTrackerPanelSubview from '$lib/components/panels/GameTrackerPanelSubview.svelte';
@@ -116,7 +115,7 @@
 				{#each subviewModel.subviews as subview, index (subview)}
 					<button
 						class={[
-							'flex h-8 w-48 min-w-48 cursor-pointer items-center justify-center border-primary-600 px-2 py-1 leading-snug',
+							'border-primary-600 flex h-8 w-48 min-w-48 cursor-pointer items-center justify-center px-2 py-1 leading-snug',
 							index === 0 ? 'rounded-tl-md rounded-bl-md' : '',
 							index === subviewModel.subviews.length - 1 ? 'rounded-tr-md rounded-br-md' : ''
 						]}
@@ -180,18 +179,18 @@
 {/snippet}
 
 {#snippet hintsBadges()}
-	<Badge label="Hint Points" value={`${activeConnection.hintPoints}pts`} color="primary"></Badge>
-	<Badge label="Next Hint Cost" value={`${activeConnection.hintCost}pts`} color="primary"></Badge>
+	<!-- <Badge label="Hint Points" value={`${activeConnection.hintPoints}pts`} color="primary"></Badge>
+	<Badge label="Next Hint Cost" value={`${activeConnection.hintCost}pts`} color="primary"></Badge> -->
 {/snippet}
 
 {#snippet checksBadges()}
-	<Badge label="Checks Obtained" value={`${activeConnection.checksObtained}`} color="primary"
+	<!-- <Badge label="Checks Obtained" value={`${activeConnection.checksObtained}`} color="primary"
 	></Badge>
 	<Badge
 		label="Checks Remaining"
 		value={`${activeConnection.checksTotal - activeConnection.checksObtained}`}
 		color="primary"
-	></Badge>
+	></Badge> -->
 {/snippet}
 
 <div class="flex h-full w-full flex-col overflow-hidden">

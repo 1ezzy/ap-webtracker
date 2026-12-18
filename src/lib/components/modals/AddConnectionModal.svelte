@@ -1,6 +1,5 @@
-<script lang="ts">
+<!-- <script lang="ts">
 	import { connectionManager } from '$lib/clients/connection-manager.svelte';
-	import Modal from '$lib/components/atomics/Modal.svelte';
 	import AddConnectionForm from '$lib/components/forms/AddConnectionForm.svelte';
 
 	const { isOpen, close } = $props();
@@ -20,8 +19,8 @@
 			<span class="loader"></span>
 		</div>
 	{:else}
-		<div class="panel h-full bg-secondary-500">
-			<div class="h-full w-full rounded-2xl bg-secondary-400">
+		<div class="panel bg-secondary-500 h-full">
+			<div class="bg-secondary-400 h-full w-full rounded-2xl">
 				<AddConnectionForm bind:slotName></AddConnectionForm>
 			</div>
 		</div>
@@ -46,6 +45,4 @@
 	>
 		Connect to Server
 	</button>
-{/snippet}
-
-<Modal {isOpen} {close} {title} {body} {actions}></Modal>
+{/snippet} -->
