@@ -6,9 +6,11 @@
 </script>
 
 <div class="mt-4 flex min-h-0 flex-1 flex-col">
-	<div class="min-h-0 flex-1 overflow-y-auto text-fluid-xs">
-		<table class="w-full table-fixed rounded-2xl border-2 border-white bg-surface-200">
-			<thead class="bg-primary text-black">
+	<div
+		class="min-h-0 flex-1 overflow-y-auto rounded-box border border-base-content/5 bg-base-100 text-fluid-xs"
+	>
+		<table class="table w-full">
+			<thead class="bg-primary text-primary-content">
 				<tr class="h-12">
 					<th class="table-cell w-1/5">Receiving Player</th>
 					<th class="table-cell w-1/5">Item Name</th>
@@ -20,27 +22,27 @@
 			<tbody>
 				{#each items as tableItem (tableItem.item)}
 					{#if tableItem.visible === true}
-						<tr class="h-8 border-t-2 border-white">
+						<tr class="h-8">
 							<td
 								class="table-cell"
-								class:text-success={tableItem.item.item.receiver.name === activeSlotName}
-								class:text-secondary-400={tableItem.item.item.receiver.name !== activeSlotName}
+								class:text-green-500={tableItem.item.item.receiver.name === activeSlotName}
+								class:text-white={tableItem.item.item.receiver.name !== activeSlotName}
 							>
 								{tableItem.item.item.receiver.name}
 							</td>
-							<td class="table-cell text-tertiary">{tableItem.item.item.name}</td>
+							<td class="table-cell text-yellow-500">{tableItem.item.item.name}</td>
 							<td
 								class="table-cell"
-								class:text-success={tableItem.item.item.sender.name === activeSlotName}
-								class:text-secondary-400={tableItem.item.item.sender.name !== activeSlotName}
+								class:text-green-500={tableItem.item.item.sender.name === activeSlotName}
+								class:text-white={tableItem.item.item.sender.name !== activeSlotName}
 							>
 								{tableItem.item.item.sender.name}
 							</td>
-							<td class="table-cell text-accent">{tableItem.item.item.locationName}</td>
+							<td class="table-cell text-blue-500">{tableItem.item.item.locationName}</td>
 							<td
 								class="table-cell"
-								class:text-success={tableItem.item.found}
-								class:text-danger={!tableItem.item.found}
+								class:text-green-500={tableItem.item.found}
+								class:text-red-500={!tableItem.item.found}
 							>
 								{tableItem.item.found ? 'Found' : 'Not Found'}
 							</td>

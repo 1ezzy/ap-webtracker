@@ -26,8 +26,8 @@
 		<div
 			class="min-h-0 flex-1 overflow-y-auto rounded-box border border-base-content/5 bg-base-100 text-fluid-xs"
 		>
-			<table class="bg-surface-200 table w-full">
-				<thead class="bg-accent text-accent-content">
+			<table class="table w-full">
+				<thead class="bg-accent text-primary-content">
 					<tr class="h-12">
 						<th class="table-cell w-1/2">Player</th>
 						<th class="table-cell w-1/2">Game</th>
@@ -35,10 +35,7 @@
 				</thead>
 				<tbody>
 					{#each players as player, index (player?.name)}
-						<tr
-							class="bg-surface-300 h-8 border-t-2 border-white"
-							class:text-success={activePlayerSlotIDs.includes(index + 1)}
-						>
+						<tr class="h-8" class:text-success={activePlayerSlotIDs.includes(index + 1)}>
 							<td class="table-cell">{player?.name}</td>
 							<td class="table-cell">{player?.game}</td>
 						</tr>

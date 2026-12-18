@@ -119,7 +119,12 @@
 					class="input w-full"
 					placeholder="!hint <item name> or type a message"
 				/>
-				<button type="submit" class="btn btn-square btn-success" disabled={!selectedSlot}>
+				<button
+					type="submit"
+					class="btn btn-square btn-success"
+					class:btn-disabled={!selectedSlot}
+					disabled={!selectedSlot}
+				>
 					<Send></Send>
 				</button>
 			</form>

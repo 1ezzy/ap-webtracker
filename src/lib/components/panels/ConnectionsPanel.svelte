@@ -52,8 +52,9 @@
 	</summary>
 	<div
 		class={[
-			'mt-4 flex h-full min-h-0 flex-col gap-2 p-4 2xl:gap-4',
-			'card bg-accent text-accent-content'
+			'flex h-full min-h-0 flex-col',
+			'mt-4 gap-2 p-4 2xl:gap-4',
+			'card border-4 border-accent'
 		]}
 	>
 		{#each connections as connection, i (connection.id)}

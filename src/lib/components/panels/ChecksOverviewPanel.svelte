@@ -15,23 +15,23 @@
 	{let checksObtained = $derived(connection.checksObtained)}
 	{let checksTotal = $derived(connection.checksTotal)}
 
-	<div class="bg-secondary-500 flex h-full w-64 min-w-64 flex-col gap-4 rounded-lg px-4 py-2">
+	<div class="flex h-full w-64 min-w-64 flex-col gap-4 rounded-lg bg-secondary px-4 py-2">
 		<div class="flex flex-col">
 			<span class="overflow-hidden text-fluid-sm text-nowrap text-ellipsis">
 				{gameName}
 				{#if connection.connecting}
-					<span class="text-fluid-xs text-white">(connecting...)</span>
+					<span class="text-fluid-xs">(connecting...)</span>
 				{:else if connection.error}
 					<span class="text-danger text-fluid-xs">(error connecting)</span>
 				{/if}
 			</span>
-			<span class="text-fluid-xs text-white/80">({slotName})</span>
+			<span class="text-fluid-xs text-base-100">({slotName})</span>
 		</div>
 		<div class="flex h-fit flex-col items-start justify-end leading-snug">
 			<div class="flex h-fit items-center gap-2">
 				<span class="text-fluid-xl">{checksObtained} / {checksTotal}</span>
 			</div>
-			<span class="text-fluid-xs text-white/80">checks</span>
+			<span class="text-fluid-xs text-base-100">checks</span>
 		</div>
 	</div>
 {/snippet}
@@ -40,8 +40,8 @@
 	<div
 		class={[
 			'grid h-full w-64 min-w-64 grid-rows-2 justify-items-center gap-2',
-			'border-secondary-500 rounded-lg border-2 border-dashed px-4 py-2',
-			'hover:bg-secondary-500/50 transition-[background-color] duration-150'
+			'rounded-lg border-3 border-dashed border-secondary px-4 py-2',
+			'transition-[background-color] duration-150 hover:bg-secondary/50'
 		]}
 		role="button"
 		tabindex={1}
@@ -65,7 +65,13 @@
 			></ChevronDown>
 		</div>
 	</summary>
-	<div class="panel bg-secondary-400 mt-4 h-full min-h-0 overflow-x-scroll">
+	<div
+		class={[
+			'flex h-full min-h-0 flex-col overflow-x-scroll',
+			'mt-4 gap-2 p-4 2xl:gap-4',
+			'card border-4 border-secondary'
+		]}
+	>
 		<div class="flex h-full w-max flex-row gap-x-4">
 			{#each connections as connection (connection.id)}
 				{@render gamePanel(connection)}

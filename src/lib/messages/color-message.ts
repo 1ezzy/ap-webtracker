@@ -30,7 +30,7 @@ export const mapMessageWithColors = (nodes: MessageNode[]): MessageNodeWithColor
 					return { node: uncoloredNode, color: 'text-red-500' };
 				}
 
-				return { node: uncoloredNode, color: 'text-zinc-600' };
+				return { node: uncoloredNode, color: 'text-purple-500' };
 			case 'location':
 				return { node: uncoloredNode, color: 'text-blue-500' };
 			case 'color':
@@ -38,11 +38,11 @@ export const mapMessageWithColors = (nodes: MessageNode[]): MessageNodeWithColor
 					return { node: uncoloredNode, color: COLOR_MESSAGE_TAILWIND_MAP[uncoloredNode.color] };
 				}
 
-				return { node: uncoloredNode, color: 'text-zinc-700' };
+				return { node: uncoloredNode, color: 'text-zinc-500' };
 			case 'player':
 				return connectionManager.connectedSlots.has(uncoloredNode.player.slot)
 					? { node: uncoloredNode, color: 'text-green-500' }
-					: { node: uncoloredNode, color: 'text-zinc-600' };
+					: { node: uncoloredNode, color: 'text-zinc-500' };
 			case 'text':
 				return { node: uncoloredNode, color: 'text-white' };
 			default:

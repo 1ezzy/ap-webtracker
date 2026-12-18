@@ -15,7 +15,7 @@
 	let messageRow = $derived(messageOpen ? '1fr' : 'min-content');
 
 	const widthManager = new WidthManager([
-		{ fr: 1, minRem: 24, maxShare: 0.2 },
+		{ fr: 1, minRem: 30, maxShare: 0.2 },
 		{ fr: 3, minRem: 56, maxShare: 0.5 }
 	]);
 
