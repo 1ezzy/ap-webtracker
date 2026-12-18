@@ -3,7 +3,7 @@
 	import type { Connection } from '$lib/clients/connection.svelte';
 	import { mapMessageWithColors } from '$lib/messages/color-message';
 	import { parseChatInput } from '$lib/messages/parse-chat-input';
-	import ChevronRight from '@lucide/svelte/icons/chevron-right';
+	import ChevronDown from '@lucide/svelte/icons/chevron-down';
 	import Send from '@lucide/svelte/icons/send';
 
 	let { open = $bindable(true) } = $props();
@@ -76,7 +76,8 @@
 >
 	<summary class="flex h-fit w-full items-center justify-between">
 		<h2 class="flex items-center gap-2 text-fluid-lg">Multiworld Messages</h2>
-		<ChevronRight class={['transition duration-300', open ? 'rotate-90' : '']}></ChevronRight>
+		<ChevronDown class={['icon icon-md transition duration-300', open ? '-scale-y-100' : '']}
+		></ChevronDown>
 	</summary>
 	<div class="mt-4 flex h-full min-h-0 flex-col gap-2 2xl:gap-4">
 		<div
@@ -100,7 +101,7 @@
 		<div class="grid grid-rows-[min-content_auto] gap-1 2xl:gap-2">
 			<span class="text-fluid-xs">Command Input</span>
 			<div class="grid grid-rows-2 gap-2 2xl:gap-4">
-				<select class="input input-surface" bind:value={selectedSlot}>
+				<select class="input input-white" bind:value={selectedSlot}>
 					{#if !selectedSlot}
 						<option class="font-open-sans" value={null}> Select a slot </option>
 					{/if}
@@ -115,7 +116,7 @@
 					onsubmit={onMessageSubmit}
 				>
 					<input
-						class="input input-surface"
+						class="input input-white"
 						placeholder="!hint [item name] or type a message"
 						bind:value={message}
 					/>

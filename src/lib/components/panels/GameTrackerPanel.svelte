@@ -3,6 +3,11 @@
 	import Badge from '$lib/components/atomics/Badge.svelte';
 	import HintTrackerTable from '$lib/components/tables/HintTrackerTable.svelte';
 	import CheckTrackerTable from '$lib/components/tables/CheckTrackerTable.svelte';
+	import GameTrackerPanelSubview from '$lib/components/panels/GameTrackerPanelSubview.svelte';
+	import StringFilter from '$lib/components/filters/StringFilter.svelte';
+	import type { Hint } from 'archipelago.js';
+	import type { SelectedFilterItem } from '$lib/types/filter.types';
+	import type { TableItem } from '$lib/types/table-item.types';
 
 	let games = $derived(
 		connectionManager.connectedPlayers
@@ -17,6 +22,72 @@
 		subviews: ['Hints', 'Checks'],
 		selectedSubviewIndex: 0
 	});
+
+	// filter-specific logic
+	// TODO: should this be moved to a service?
+	let hintsWithFiltersApplied = $derived.by<TableItem<Hint>[]>(() => {
+		return activeConnection.hints.map((hint) => mapHintToTableItem(hint));
+	});
+	let filterState = $state([null, null, null] as SelectedFilterItem[]);
+	let filterItems = $derived([
+		hintsWithFiltersApplied
+			.map((hint) => ({
+				label: hint.item.item.receiver.name,
+				value: hint.item.item.receiver.name,
+				disabled: !hint.visible && filterState[0] === null
+			}))
+			.filter((value, index, self) => index === self.findIndex((t) => t.value === value.value)),
+		hintsWithFiltersApplied
+			.map((hint) => ({
+				label: hint.item.item.sender.name,
+				value: hint.item.item.sender.name,
+				disabled: !hint.visible && filterState[1] === null
+			}))
+			.filter((value, index, self) => index === self.findIndex((t) => t.value === value.value)),
+		hintsWithFiltersApplied
+			.map((hint) =>
+				hint.item.status === 40
+					? { label: 'Found', value: 'found', disabled: !hint.visible && filterState[2] === null }
+					: {
+							label: 'Not Found',
+							value: 'not-found',
+							disabled: !hint.visible && filterState[2] === null
+						}
+			)
+			.filter((value, index, self) => index === self.findIndex((t) => t.value === value.value))
+	]);
+
+	const mapHintToTableItem = (hint: Hint): TableItem<Hint> => {
+		if (filterState.every((filter) => filter === null)) {
+			return { item: hint, visible: true };
+		}
+
+		let [appliedLabel1, appliedLabel2, appliedLabel3] = [
+			...filterState.map((filter) => filter?.label ?? null)
+		];
+		if (
+			hint.item.receiver.name !== appliedLabel1 &&
+			hint.item.sender.name !== appliedLabel2 &&
+			(hint.status === 40 ? 'Found' : 'Not Found') !== appliedLabel3
+		) {
+			return { item: hint, visible: false };
+		} else {
+			let shouldIncludeRow = true;
+
+			if (hint.item.receiver.name !== appliedLabel1 && appliedLabel1 !== null) {
+				shouldIncludeRow = false;
+			} else if (hint.item.sender.name !== appliedLabel2 && appliedLabel2 !== null) {
+				shouldIncludeRow = false;
+			} else if (
+				(hint.status === 40 ? 'Found' : 'Not Found') !== appliedLabel3 &&
+				appliedLabel3 !== null
+			) {
+				shouldIncludeRow = false;
+			}
+
+			return { item: hint, visible: shouldIncludeRow };
+		}
+	};
 </script>
 
 {#snippet tabs(games: string[])}
@@ -24,7 +95,7 @@
 		{#each games as game, i (game)}
 			<button
 				class={[
-					'cursor-pointer bg-primary px-2 pt-1 pb-2',
+					'cursor-pointer bg-primary px-2 pt-1 pb-2 text-black',
 					'rounded-tl-lg rounded-tr-lg border-4 border-b-0 border-primary'
 				]}
 				class:border-white={activeTab === i}
@@ -60,50 +131,67 @@
 		</div>
 		<div class="grid min-h-0 grid-rows-[minmax(0,1fr)] gap-4">
 			{#if subviewModel.selectedSubviewIndex === 0}
-				{@render hintsSubview()}
+				<GameTrackerPanelSubview
+					badges={hintsBadges}
+					subviewTitle={subviewModel.subviews[subviewModel.selectedSubviewIndex]}
+					trackerTable={hintTrackerTable}
+					tableFilters={hintTrackerTableFilters}
+				></GameTrackerPanelSubview>
 			{:else if subviewModel.selectedSubviewIndex === 1}
-				{@render checksSubview()}
+				<GameTrackerPanelSubview
+					badges={checksBadges}
+					subviewTitle={subviewModel.subviews[subviewModel.selectedSubviewIndex]}
+					trackerTable={checkTrackerTable}
+					tableFilters={hintTrackerTableFilters}
+				></GameTrackerPanelSubview>
 			{/if}
 		</div>
 	</div>
 {/snippet}
 
-{#snippet hintsSubview()}
-	<div class="grid min-h-0 grid-rows-[min-content_minmax(0,1fr)] gap-2 overflow-hidden 2xl:gap-4">
-		<div class="flex flex-row items-center gap-8 2xl:gap-16">
-			<h2 class="text-fluid-4xl leading-tight">
-				{subviewModel.subviews[subviewModel.selectedSubviewIndex]} Tracker
-			</h2>
-			<div class="flex flex-row items-center gap-2 2xl:gap-4">
-				<Badge label="Hint Points" value={`${activeConnection.hintPoints}pts`} color="primary"
-				></Badge>
-				<Badge label="Next Hint Cost" value={`${activeConnection.hintCost}pts`} color="primary"
-				></Badge>
-			</div>
-		</div>
-		<HintTrackerTable hints={activeConnection.hints} activeSlotName={activeConnection.slotName}
-		></HintTrackerTable>
-	</div>
+{#snippet hintTrackerTable()}
+	<HintTrackerTable activeSlotName={activeConnection.slotName} items={hintsWithFiltersApplied}
+	></HintTrackerTable>
 {/snippet}
 
-{#snippet checksSubview()}
-	<div class="grid min-h-0 grid-rows-[min-content_minmax(0,1fr)] gap-2 overflow-hidden 2xl:gap-4">
-		<div class="flex flex-row items-center gap-8 2xl:gap-16">
-			<h2 class="text-fluid-4xl leading-tight">
-				{subviewModel.subviews[subviewModel.selectedSubviewIndex]} Tracker
-			</h2>
-			<div class="flex flex-row items-center gap-2 2xl:gap-4">
-				<Badge label="Checks Obtained" value={`${activeConnection.checksObtained}`} color="primary"
-				></Badge>
-				<Badge
-					label="Checks Remaining"
-					value={`${activeConnection.checksTotal - activeConnection.checksObtained}`}
-					color="primary"
-				></Badge>
-			</div>
-		</div>
-		<CheckTrackerTable checks={activeConnection.remainingItems}></CheckTrackerTable>
-	</div>
+{#snippet checkTrackerTable()}
+	<CheckTrackerTable checks={activeConnection.remainingItems}></CheckTrackerTable>
+{/snippet}
+
+{#snippet hintTrackerTableFilters()}
+	<StringFilter
+		id="receiving-player"
+		filterLabel="Receiving Player"
+		items={filterItems[0]}
+		bind:selectedItem={filterState[0]}
+	></StringFilter>
+	<StringFilter
+		id="finding-player"
+		filterLabel="Finding Player"
+		items={filterItems[1]}
+		bind:selectedItem={filterState[1]}
+	></StringFilter>
+	<StringFilter
+		id="location-name"
+		filterLabel="Found Status"
+		items={filterItems[2]}
+		bind:selectedItem={filterState[2]}
+	></StringFilter>
+{/snippet}
+
+{#snippet hintsBadges()}
+	<Badge label="Hint Points" value={`${activeConnection.hintPoints}pts`} color="primary"></Badge>
+	<Badge label="Next Hint Cost" value={`${activeConnection.hintCost}pts`} color="primary"></Badge>
+{/snippet}
+
+{#snippet checksBadges()}
+	<Badge label="Checks Obtained" value={`${activeConnection.checksObtained}`} color="primary"
+	></Badge>
+	<Badge
+		label="Checks Remaining"
+		value={`${activeConnection.checksTotal - activeConnection.checksObtained}`}
+		color="primary"
+	></Badge>
 {/snippet}
 
 <div class="flex h-full w-full flex-col overflow-hidden">
@@ -112,7 +200,7 @@
 		{@render tabs(games)}
 	</div>
 
-	<div class="panel min-h-0 flex-1 overflow-hidden border-4 border-primary p-8">
+	<div class="panel min-h-0 flex-1 overflow-hidden border-4 border-primary p-4 2xl:p-8">
 		{@render tabsContent()}
 	</div>
 </div>
