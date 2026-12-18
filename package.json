@@ -21,6 +21,7 @@
 		"@tailwindcss/typography": "^0.5.20",
 		"@tailwindcss/vite": "^4.3.3",
 		"@types/node": "^22.20.1",
+		"daisyui": "^5.8.3",
 		"eslint": "^10.8.0",
 		"eslint-config-prettier": "^10.1.8",
 		"eslint-plugin-svelte": "^3.22.0",
@@ -38,7 +39,6 @@
 	},
 	"dependencies": {
 		"@lucide/svelte": "^1.28.0",
-		"archipelago.js": "^2.1.0",
-		"svelte-modals": "^2.0.1"
+		"archipelago.js": "^2.1.0"
 	}
 }

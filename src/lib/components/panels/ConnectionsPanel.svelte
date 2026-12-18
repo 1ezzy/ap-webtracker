@@ -6,7 +6,6 @@
 	import { connectionManager } from '$lib/clients/connection-manager.svelte';
 	import type { Connection } from '$lib/clients/connection.svelte';
 	import AddConnectionModal from '$lib/components/modals/AddConnectionModal.svelte';
-	import Tooltip from '$lib/components/atomics/Tooltip.svelte';
 
 	let { open = $bindable(true) } = $props();
 
@@ -30,12 +29,12 @@
 		>
 			<GlobeX class="text-white"></GlobeX>
 		</button>
-		<span class="text-fluid-base text-primary-900">
+		<span class="text-primary-900 text-fluid-base">
 			{slotIndex} - {connection.slotName}
 			{#if connection.connecting}
 				<span class="text-fluid-xs text-white">(connecting...)</span>
 			{:else if connection.error}
-				<span class="text-fluid-xs text-danger">(error connecting)</span>
+				<span class="text-danger text-fluid-xs">(error connecting)</span>
 			{/if}
 		</span>
 	</div>
@@ -54,19 +53,12 @@
 			<span class="text-fluid-sm"> ({connections.length})</span>
 		</h2>
 		<div class="flex h-full items-center gap-2">
-			<Tooltip
-				class="icon-button button-sm button-success"
-				anchorName="add-connection-button"
-				tooltipText="Add a New Connection"
-				label="Add a New Connection"
-			>
-				<Plus onclick={openAddConnectionModal}></Plus>
-			</Tooltip>
+			<Plus onclick={openAddConnectionModal}></Plus>
 			<ChevronDown class={['icon icon-md transition duration-300', open ? '-scale-y-100' : '']}
 			></ChevronDown>
 		</div>
 	</summary>
-	<div class="mt-4 flex panel h-full min-h-0 flex-col gap-2 bg-accent 2xl:gap-4">
+	<div class="panel mt-4 flex h-full min-h-0 flex-col gap-2 bg-accent 2xl:gap-4">
 		{#each connections as connection, i (connection.id)}
 			{@render connectionEntry(connection, i + 1)}
 		{/each}

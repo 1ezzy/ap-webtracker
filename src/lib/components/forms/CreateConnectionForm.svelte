@@ -1,7 +1,5 @@
 <script lang="ts">
-	import CircleX from '@lucide/svelte/icons/circle-x';
 	import { connectionManager } from '$lib/clients/connection-manager.svelte';
-	import Tooltip from '$lib/components/atomics/Tooltip.svelte';
 	import GithubIcon from '$lib/components/icons/GithubIcon.svelte';
 	import {
 		connectionSchema,
@@ -21,15 +19,18 @@
 	let errors = $state<ConnectionFormErrors>({});
 
 	const onSubmit = (event: SubmitEvent) => {
+		console.log('test');
 		event.preventDefault();
 
 		const result = connectionSchema.safeParse(values);
 		if (!result.success) {
 			errors = z.flattenError(result.error).fieldErrors;
+			console.log(errors);
 			return;
 		}
 
 		errors = {};
+		console.log('test 2');
 		connectClientToServer(result.data);
 	};
 
@@ -48,62 +49,52 @@
 
 {#snippet buttons()}
 	<div class="grid grid-cols-[1fr_min-content] gap-4">
-		<button class="button button-lg w-full button-success">Connect to Server</button>
-		<Tooltip
-			href="https://github.com/1ezzy/ap-webtracker"
-			class="icon-button button-lg button-surface"
-			anchorName="github-tooltip"
-			label="GitHub"
-			tooltipText="GitHub Repo"
-		>
-			<GithubIcon></GithubIcon>
-		</Tooltip>
+		<button class="btn w-full btn-lg btn-success" type="submit">Connect to Server</button>
+		<a href="https://github.com/1ezzy">
+			<button class="btn btn-square bg-black btn-lg"><GithubIcon /></button>
+		</a>
 	</div>
 {/snippet}
 
 {#snippet connectionInput(
 	label: string,
+	type: string,
 	id: keyof ConnectionFormValues,
 	placeholder: string,
 	optional?: boolean
 )}
-	<div class="flex flex-col gap-2">
-		<div class="flex gap-2">
-			<label class="text-secondary-content" for={id}>
-				{label}
-				{#if optional}
-					<span class="text-fluid-xs text-secondary-700">(optional)</span>
-				{/if}
-			</label>
-			{#if errors[id]?.length}
-				<div class="flex items-center text-danger">
-					<CircleX class="h-4 stroke-3"></CircleX>
-					<span id="{id}-error">{errors[id][0]}</span>
-				</div>
-			{/if}
-		</div>
+	<fieldset class="fieldset w-full">
+		<legend class="fieldset-legend">{label}</legend>
 		<input
 			{id}
-			class="input w-full input-secondary"
-			type={id === 'password' ? 'password' : 'text'}
 			name={id}
+			bind:value={values[id]}
 			required={!optional}
 			{placeholder}
-			bind:value={values[id]}
-			aria-invalid={errors[id]?.length ? true : undefined}
-			aria-describedby={errors[id]?.length ? `${id}-error` : undefined}
+			{type}
+			class="input w-full"
 		/>
-	</div>
+		{#if optional}
+			<p class="label">Optional</p>
+		{/if}
+		{#if errors[id]}
+			{#if errors[id]?.length > 0}
+				<div class="validator-hint hidden">{errors[id][0]}</div>
+			{/if}
+		{/if}
+	</fieldset>
 {/snippet}
 
-<form class="grid-rows-auto grid gap-16 p-8" novalidate onsubmit={onSubmit}>
-	<div class="grid grid-rows-4 gap-8">
-		{@render connectionInput('Host Name', 'hostName', 'archipelago.gg')}
-		{@render connectionInput('Port Number', 'portNum', '38281')}
-		{@render connectionInput('Password', 'password', '[your server password]', true)}
-		{@render connectionInput('Slot Name', 'slotName', '[your slot name]')}
-	</div>
-	{#if buttons}
-		{@render buttons()}
-	{/if}
-</form>
+<div class="card h-full w-full bg-secondary">
+	<form class=" grid-rows-auto card-body grid gap-16 px-16 py-8" novalidate onsubmit={onSubmit}>
+		<div class="grid grid-rows-4 items-center justify-items-center gap-4">
+			{@render connectionInput('Host Name', 'text', 'hostName', 'archipelago.gg')}
+			{@render connectionInput('Port Number', 'text', 'portNum', '38281')}
+			{@render connectionInput('Password', 'password', 'password', '<your server password>', true)}
+			{@render connectionInput('Slot Name', 'text', 'slotName', '<your slot name>')}
+		</div>
+		{#if buttons}
+			{@render buttons()}
+		{/if}
+	</form>
+</div>

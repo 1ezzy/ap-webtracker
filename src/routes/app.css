@@ -1,0 +1,56 @@
+@import 'tailwindcss';
+@plugin '@tailwindcss/typography';
+
+@plugin 'daisyui' {
+}
+@plugin "daisyui/theme" {
+  name: "archipelago";
+  default: true;
+  prefersdark: true;
+  color-scheme: "dark";
+  --color-base-100: oklch(21% 0.006 285.885);
+  --color-base-200: oklch(27% 0.006 286.033);
+  --color-base-300: oklch(37% 0.013 285.805);
+  --color-base-content: oklch(96% 0.001 286.375);
+  --color-primary: hsl(351, 43%, 63%);
+  --color-primary-content: oklch(28% 0.091 267.935);
+  --color-secondary: hsl(233, 35%, 60%);
+  --color-secondary-content: oklch(21.7% 0.149 302.717);
+  --color-accent: hsl(53, 73%, 75%);
+  --color-accent-content: oklch(27% 0.046 192.524);
+  --color-neutral: oklch(37% 0.013 285.805);
+  --color-neutral-content: oklch(98% 0 0);
+  --color-info: oklch(82% 0.111 230.318);
+  --color-info-content: oklch(30% 0.056 229.695);
+  --color-success: hsl(120, 39%, 61%);
+  --color-success-content: oklch(26% 0.065 152.934);
+  --color-warning: hsl(23, 55%, 67%);
+  --color-warning-content: oklch(27% 0.077 45.635);
+  --color-error: oklch(70% 0.191 22.216);
+  --color-error-content: oklch(27% 0.105 12.094);
+  --radius-selector: 2rem;
+  --radius-field: 0.5rem;
+  --radius-box: 1rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+/* @link https://utopia.fyi/type/calculator?c=360,18,1.2,2560,20,1.25,5,2,&s=0.75|0.5|0.25,1.5|2|3|4|6,s-l&g=s,l,xl,12 */
+@theme {
+	--text-fluid-xs: clamp(0.7813rem, 0.7782rem + 0.0136vw, 0.8rem);
+	--text-fluid-sm: clamp(0.9375rem, 0.9273rem + 0.0455vw, 1rem);
+	--text-fluid-base: clamp(1.125rem, 1.1045rem + 0.0909vw, 1.25rem);
+	--text-fluid-lg: clamp(1.35rem, 1.3152rem + 0.1545vw, 1.5625rem);
+	--text-fluid-xl: clamp(1.62rem, 1.5655rem + 0.2423vw, 1.9531rem);
+	--text-fluid-2xl: clamp(1.944rem, 1.8626rem + 0.3618vw, 2.4414rem);
+	--text-fluid-3xl: clamp(2.3328rem, 2.2152rem + 0.5229vw, 3.0518rem);
+	--text-fluid-4xl: clamp(2.7994rem, 2.6332rem + 0.7384vw, 3.8147rem);
+}
+:root {
+	background-color: var(--color-base-200);
+	font-family: 'Open Sans';
+	font-weight: 600;
+}

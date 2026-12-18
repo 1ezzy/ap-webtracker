@@ -30,7 +30,7 @@ export const connectionSchema = z.object({
 export type ConnectionFormValues = Record<keyof z.input<typeof connectionSchema>, string | null>;
 
 export const emptyConnectionValues = (): ConnectionFormValues => ({
-	hostName: null,
+	hostName: 'archipelago.gg',
 	portNum: null,
 	password: null,
 	slotName: null
