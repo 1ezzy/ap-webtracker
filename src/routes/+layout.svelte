@@ -15,8 +15,11 @@
 	/>
 </svelte:head>
 
-<div class="bg-surface grid h-screen w-full grid-rows-[min-content_1fr] text-white">
-	<header class="start flex h-fit w-full flex-row justify-between">
+<!-- DESKTOP VIEW -->
+<div
+	class={['bg-surface grid-rows-[min-content_1fr] text-white', 'hidden h-screen w-full md:grid']}
+>
+	<header class="flex h-fit w-full flex-row justify-between">
 		<div
 			class={[
 				'flex w-fit flex-row items-center justify-center gap-4',
@@ -35,6 +38,22 @@
 	<main
 		class={['flex h-full min-h-0 flex-1 flex-col', 'px-8 py-8 pt-4 2xl:px-16 2xl:py-16 2xl:pt-8']}
 	>
+		{@render children()}
+	</main>
+</div>
+
+<!-- MOBILE VIEW -->
+<div
+	class={[
+		'bg-surface grid-rows-[min-content_1fr] text-white',
+		'grid h-full min-h-screen w-full md:hidden'
+	]}
+>
+	<header class="flex h-fit w-full flex-row justify-center gap-4 px-8 py-4">
+		<img class="aspect-square h-8 w-fit" src={logo} alt="Archipelago Logo" />
+		<h1 class="text-fluid-lg">Archipelago Webtracker</h1>
+	</header>
+	<main class={['my-auto flex h-full flex-1 flex-col', 'px-8 py-8 pt-4']}>
 		{@render children()}
 	</main>
 </div>

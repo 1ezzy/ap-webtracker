@@ -4,11 +4,11 @@
 	let { checks, activeSlotName }: { checks: Item[]; activeSlotName: string } = $props();
 </script>
 
-<div class="mt-4 flex min-h-0 flex-1 flex-col">
+<div class="mt-4 flex min-h-0 flex-1 flex-col overflow-x-scroll">
 	<div
 		class="min-h-0 flex-1 overflow-y-auto rounded-box border border-base-content/5 bg-base-100 text-fluid-xs"
 	>
-		<table class="table w-full">
+		<table class="table w-full table-sm md:table-md">
 			<thead class="bg-primary text-primary-content">
 				<tr class="h-12">
 					<th class="table-cell w-1/4">Receiving Player</th>
@@ -21,15 +21,14 @@
 				{#each checks as check (check.locationId)}
 					<tr class="h-8">
 						<td
-							class="table-cell"
+							class="table-cell min-w-fit text-nowrap"
 							class:text-green-500={check.receiver.name === activeSlotName}
 							class:text-white={check.receiver.name !== activeSlotName}
 						>
 							{check.receiver}
 						</td>
-
 						<td
-							class="table-cell"
+							class="table-cell min-w-48"
 							class:text-white={!check.progression && !check.useful && !check.trap}
 							class:text-green-500={check.progression}
 							class:text-yellow-500={check.useful}
@@ -37,10 +36,10 @@
 						>
 							{check.name}
 						</td>
-						<td class="table-cell text-blue-500">
+						<td class="table-cell min-w-48 text-blue-500">
 							{check.locationName}
 						</td>
-						<td class="table-cell text-white">
+						<td class="table-cell min-w-fit text-nowrap text-white">
 							{check.game}
 						</td>
 					</tr>

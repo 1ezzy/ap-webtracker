@@ -36,26 +36,33 @@
 {/snippet}
 
 {#snippet hintsBadges()}
-	<div class="badge badge-lg badge-primary">
+	<div class="badge badge-lg badge-info">
 		Hint Points: {activeConnection.hintPoints}pts
 	</div>
-	<div class="badge badge-lg badge-primary">
+	<div class="badge badge-lg badge-success">
 		Next Hint Cost: {activeConnection.hintCost}pts
 	</div>
 {/snippet}
 
 {#snippet checksBadges()}
-	<div class="badge badge-lg badge-primary">
+	<div class="badge badge-lg badge-info">
 		Checks Obtained: {activeConnection.checksObtained}
 	</div>
-	<div class="badge badge-lg badge-primary">
+	<div class="badge badge-lg badge-success">
 		Checks Remaining: ${activeConnection.checksTotal - activeConnection.checksObtained}
 	</div>
 {/snippet}
 
 <div class={['flex h-full w-full flex-col gap-4 overflow-hidden']}>
-	<h2 class="flex items-center gap-2 text-fluid-lg">Game Tracker - {activeConnection.gameName}</h2>
-	<div class="tabs-box tabs h-full w-full overflow-y-hidden border-4 border-primary p-8">
+	<h2
+		class={[
+			'w-full items-center gap-2 text-fluid-base md:flex md:text-fluid-lg',
+			'overflow-hidden  text-nowrap text-ellipsis'
+		]}
+	>
+		Game Tracker - {activeConnection.gameName}
+	</h2>
+	<div class="tabs-box tabs h-full w-full overflow-y-hidden border-4 border-primary p-4 md:p-8">
 		<input
 			type="radio"
 			class="tab mb-2"
