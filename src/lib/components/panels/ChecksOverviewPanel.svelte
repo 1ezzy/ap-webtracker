@@ -1,21 +1,61 @@
 <script lang="ts">
 	import Plus from '@lucide/svelte/icons/plus';
+	import ChevronDown from '@lucide/svelte/icons/chevron-down';
 	import { connectionManager } from '$lib/clients/connection-manager.svelte';
 	import { Connection } from '$lib/clients/connection.svelte';
-	import ChevronDown from '@lucide/svelte/icons/chevron-down';
+	import AddConnectionForm from '$lib/components/forms/AddConnectionForm.svelte';
+	import { getUserContext } from '../views/connected-view-context';
+	import X from '@lucide/svelte/icons/x';
 
 	let connections = $derived(connectionManager.connections);
 
+	const connectedViewConfiguration = getUserContext();
+	let activeGameIndex = $derived(connectedViewConfiguration.activeGameIndex);
+
 	let open = $state(true);
+	let modal = $state<HTMLDialogElement | null>(null);
+	let additionalConnectionSlotName = $state<string | null>(null);
+
+	let connectAdditionalSlot = () => {
+		if (additionalConnectionSlotName) {
+			connectionManager.addConnection(additionalConnectionSlotName);
+		}
+	};
+
+	let disconnectSlot = (index: number) => {
+		if (connections.length > 1) {
+			connectionManager.removeConnection(connections[index].id);
+		}
+	};
 </script>
 
-{#snippet gamePanel(connection: Connection)}
+{#snippet gamePanel(connection: Connection, index: number)}
 	{let gameName = $derived(connection.gameName)}
 	{let slotName = $derived(connection.slotName)}
 	{let checksObtained = $derived(connection.checksObtained)}
 	{let checksTotal = $derived(connection.checksTotal)}
-
-	<div class="flex h-full w-64 min-w-64 flex-col gap-4 rounded-lg bg-secondary px-4 py-2">
+	<!-- svelte-ignore a11y_click_events_have_key_events -->
+	<div
+		class="relative flex h-full w-64 min-w-64 cursor-pointer flex-col gap-4 rounded-lg bg-secondary px-4 py-2"
+		class:border-4={activeGameIndex === index}
+		class:border-success={activeGameIndex === index}
+		role="button"
+		tabindex={2}
+		onclick={() => {
+			connectedViewConfiguration.activeGameIndex = index;
+		}}
+	>
+		<!-- <div class="absolute right-2 bottom-2 badge badge-xs badge-success"></div> -->
+		{#if index > 0}
+			<button
+				class="btn absolute top-1 right-1 btn-square h-4 w-4 btn-error"
+				onclick={() => {
+					disconnectSlot(index);
+				}}
+			>
+				<X></X>
+			</button>
+		{/if}
 		<div class="flex flex-col">
 			<span class="overflow-hidden text-fluid-sm text-nowrap text-ellipsis">
 				{gameName}
@@ -37,19 +77,36 @@
 {/snippet}
 
 {#snippet connectionPanel()}
-	<div
+	<button
 		class={[
 			'grid h-full w-64 min-w-64 grid-rows-2 justify-items-center gap-2',
 			'rounded-lg border-3 border-dashed border-secondary px-4 py-2',
 			'transition-[background-color] duration-150 hover:bg-secondary/50'
 		]}
-		role="button"
-		tabindex={1}
+		onclick={() => {
+			modal?.showModal();
+		}}
 	>
 		<span class="self-end">Add New Connection</span>
 		<Plus class="h-8 w-8 self-start"></Plus>
-	</div>
+	</button>
 {/snippet}
+
+<dialog bind:this={modal} class="modal">
+	<div class="modal-box border-4 border-white">
+		<h3 class="text-fluid-xl">Connect Additional Slot</h3>
+		<div class="py-8">
+			<AddConnectionForm bind:additionalConnectionSlotName></AddConnectionForm>
+		</div>
+		<div class="modal-action">
+			<form method="dialog" class="flex gap-2">
+				<!-- if there is a button in form, it will close the modal -->
+				<button class="btn">Close</button>
+				<button class="btn btn-success" onclick={connectAdditionalSlot}>Connect</button>
+			</form>
+		</div>
+	</div>
+</dialog>
 
 <details
 	bind:open
@@ -73,8 +130,8 @@
 		]}
 	>
 		<div class="flex h-full w-max flex-row gap-x-4">
-			{#each connections as connection (connection.id)}
-				{@render gamePanel(connection)}
+			{#each connections as connection, index (connection.id)}
+				{@render gamePanel(connection, index)}
 			{/each}
 			{@render connectionPanel()}
 		</div>

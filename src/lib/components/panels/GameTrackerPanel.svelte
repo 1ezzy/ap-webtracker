@@ -5,9 +5,11 @@
 	import GameTrackerPanelSubview from '$lib/components/panels/GameTrackerPanelSubview.svelte';
 	import type { Hint } from 'archipelago.js';
 	import type { TableItem } from '$lib/types/table-item.types';
+	import { getUserContext } from '../views/connected-view-context';
 
-	let activeTab = $state(0);
-	let activeConnection = $derived(connectionManager.connections[activeTab]);
+	const connectedViewConfiguration = getUserContext();
+	let activeGameIndex = $derived(connectedViewConfiguration.activeGameIndex);
+	let activeConnection = $derived(connectionManager.connections[activeGameIndex]);
 
 	let subviewModel = $state({
 		subviews: ['Hints', 'Checks'],
@@ -53,7 +55,7 @@
 
 <div class={['flex h-full w-full flex-col gap-4 overflow-hidden']}>
 	<h2 class="flex items-center gap-2 text-fluid-lg">Game Tracker - {activeConnection.gameName}</h2>
-	<div class="tabs-box tabs w-full overflow-y-hidden border-4 border-primary p-8">
+	<div class="tabs-box tabs h-full w-full overflow-y-hidden border-4 border-primary p-8">
 		<input
 			type="radio"
 			class="tab mb-2"
