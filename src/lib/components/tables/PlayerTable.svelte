@@ -15,7 +15,7 @@
 	]}
 >
 	<summary class="flex h-fit w-full items-center justify-between" onclick={() => (open = !open)}>
-		<h2 class="flex items-center gap-2 text-fluid-lg">
+		<h2 class="flex items-center gap-2 text-fluid-base md:text-fluid-lg">
 			Room Info
 			<span class="text-fluid-sm"> ({players.length})</span>
 		</h2>

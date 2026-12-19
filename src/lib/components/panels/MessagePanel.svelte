@@ -41,15 +41,15 @@
 		'details-content:flex details-content:min-h-0 details-content:flex-1 details-content:flex-col'
 	]}
 >
-	<div class="absolute top-14 right-2">
+	<div class="absolute top-14 right-2 hidden md:block">
 		<div class="tooltip tooltip-bottom w-fit tooltip-success" data-tip="Open Feed in New Window">
 			<button class="btn btn-square btn-xs" onclick={handlePopoutClicked}>
 				<AppWindowsMacPlus width="16" height="16"></AppWindowsMacPlus>
 			</button>
 		</div>
 	</div>
-	<summary class="mb-4 flex h-fit w-full items-center justify-between">
-		<h2 class="flex items-center gap-2 text-fluid-lg">Multiworld Messages</h2>
+	<summary class="flex h-fit w-full items-center justify-between md:mb-4">
+		<h2 class="flex items-center gap-2 text-fluid-base md:text-fluid-lg">Multiworld Messages</h2>
 		<ChevronDown class={['icon icon-md transition duration-300', open ? '-scale-y-100' : '']}
 		></ChevronDown>
 	</summary>

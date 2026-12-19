@@ -45,10 +45,20 @@
 </script>
 
 {#snippet buttons()}
-	<div class="grid grid-cols-[1fr_min-content] gap-4">
-		<button class="btn w-full btn-lg btn-success" type="submit">Connect to Server</button>
+	<div
+		class={['grid gap-4', 'grid-cols-1 grid-rows-2 md:grid-cols-[1fr_min-content] md:grid-rows-1']}
+	>
+		<button class="btn w-full text-fluid-xs btn-lg btn-success md:text-fluid-base" type="submit"
+			>Connect to Server</button
+		>
 		<a href="https://github.com/1ezzy">
-			<button class="btn btn-square bg-black btn-lg"><GithubIcon /></button>
+			<button class="btn hidden btn-square bg-black btn-lg md:inline-flex">
+				<GithubIcon />
+			</button>
+			<button class="btn inline-flex w-full bg-black text-fluid-xs btn-lg md:hidden">
+				<GithubIcon />
+				View on GitHub
+			</button>
 		</a>
 	</div>
 {/snippet}
@@ -83,8 +93,12 @@
 {/snippet}
 
 <div class="card h-full w-full bg-secondary">
-	<form class=" grid-rows-auto card-body grid gap-16 px-16 py-8" novalidate onsubmit={onSubmit}>
-		<div class="grid grid-rows-4 items-center justify-items-center gap-4">
+	<form
+		class=" grid-rows-auto card-body grid gap-8 md:gap-16 md:px-16 md:py-8"
+		novalidate
+		onsubmit={onSubmit}
+	>
+		<div class="grid grid-rows-4 items-center justify-items-center gap-1">
 			{@render connectionInput('Host Name', 'text', 'hostName', 'archipelago.gg')}
 			{@render connectionInput('Port Number', 'text', 'portNum', '38281')}
 			{@render connectionInput('Password', 'password', 'password', '<your server password>', true)}

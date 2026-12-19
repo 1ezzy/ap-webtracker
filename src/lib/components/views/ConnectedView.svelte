@@ -27,7 +27,7 @@
 <div
 	class={[
 		'grid h-full min-h-0 items-stretch justify-center',
-		'grid-cols-1 grid-rows-[min-content_minmax(0,1fr)] gap-y-4',
+		'grid-cols-1 grid-rows-[min-content_minmax(0,1fr)] gap-y-8 md:gap-y-4',
 		'lg:grid-cols-(--connected-view-columns) lg:grid-rows-[minmax(0,1fr)] lg:gap-y-0',
 		'gap-x-4 2xl:gap-x-8',
 		widthManager.isResizing && 'cursor-col-resize select-none'
@@ -36,7 +36,11 @@
 	bind:clientWidth={widthManager.containerWidth}
 >
 	<section
-		class={['grid content-start justify-items-center', 'h-full min-h-0 w-full', 'gap-4 2xl:gap-8']}
+		class={[
+			'grid content-start justify-items-center',
+			'h-full min-h-0 w-full',
+			'gap-y-8 md:gap-y-4 2xl:gap-y-8'
+		]}
 		style:grid-template-rows={`min-content ${playerRow} ${messageRow}`}
 		bind:clientWidth={widthManager.measuredWidths[0]}
 	>

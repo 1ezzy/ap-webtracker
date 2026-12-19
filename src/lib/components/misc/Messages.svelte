@@ -68,11 +68,14 @@
 	};
 </script>
 
-<div class="flex h-full min-h-0 flex-col gap-2 2xl:gap-4">
+<div class="mt-4 flex h-full min-h-0 flex-col gap-2 md:mt-0 2xl:gap-4">
 	<div
 		bind:this={scroller}
 		onscroll={handleScroll}
-		class={['h-full overflow-y-auto rounded-lg bg-base-100', 'flex flex-col gap-2 p-6']}
+		class={[
+			'h-full overflow-y-auto rounded-lg bg-base-100',
+			'flex flex-col gap-2 p-6 pt-2 md:pt-6'
+		]}
 	>
 		{#each messages as message (message.id)}
 			<div class="">
