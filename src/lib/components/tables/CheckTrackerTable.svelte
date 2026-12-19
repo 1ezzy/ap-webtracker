@@ -4,7 +4,7 @@
 	let { checks, activeSlotName }: { checks: Item[]; activeSlotName: string } = $props();
 </script>
 
-<div class="mt-4 flex h-fit min-h-0 flex-1 flex-col">
+<div class="mt-4 flex min-h-0 flex-1 flex-col">
 	<div
 		class="min-h-0 flex-1 overflow-y-auto rounded-box border border-base-content/5 bg-base-100 text-fluid-xs"
 	>

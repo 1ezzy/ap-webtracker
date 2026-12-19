@@ -19,18 +19,15 @@
 	let errors = $state<ConnectionFormErrors>({});
 
 	const onSubmit = (event: SubmitEvent) => {
-		console.log('test');
 		event.preventDefault();
 
 		const result = connectionSchema.safeParse(values);
 		if (!result.success) {
 			errors = z.flattenError(result.error).fieldErrors;
-			console.log(errors);
 			return;
 		}
 
 		errors = {};
-		console.log('test 2');
 		connectClientToServer(result.data);
 	};
 

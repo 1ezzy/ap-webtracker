@@ -7,7 +7,7 @@
 	import type { TableItem } from '$lib/types/table-item.types';
 	import { getUserContext } from '../views/connected-view-context';
 
-	const connectedViewConfiguration = getUserContext();
+	const connectedViewConfiguration = $derived(getUserContext());
 	let activeGameIndex = $derived(connectedViewConfiguration.activeGameIndex);
 	let activeConnection = $derived(connectionManager.connections[activeGameIndex]);
 

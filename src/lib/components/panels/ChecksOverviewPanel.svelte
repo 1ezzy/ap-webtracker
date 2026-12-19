@@ -9,7 +9,7 @@
 
 	let connections = $derived(connectionManager.connections);
 
-	const connectedViewConfiguration = getUserContext();
+	const connectedViewConfiguration = $derived(getUserContext());
 	let activeGameIndex = $derived(connectedViewConfiguration.activeGameIndex);
 
 	let open = $state(true);
@@ -22,8 +22,10 @@
 		}
 	};
 
-	let disconnectSlot = (index: number) => {
+	let disconnectSlot = (event: MouseEvent, index: number) => {
+		event.stopPropagation();
 		if (connections.length > 1) {
+			connectedViewConfiguration.activeGameIndex = 0;
 			connectionManager.removeConnection(connections[index].id);
 		}
 	};
@@ -49,8 +51,8 @@
 		{#if index > 0}
 			<button
 				class="btn absolute top-1 right-1 btn-square h-4 w-4 btn-error"
-				onclick={() => {
-					disconnectSlot(index);
+				onclick={(event) => {
+					disconnectSlot(event, index);
 				}}
 			>
 				<X></X>
