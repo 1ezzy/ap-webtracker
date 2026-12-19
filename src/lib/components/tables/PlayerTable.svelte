@@ -35,7 +35,7 @@
 				</thead>
 				<tbody>
 					{#each players as player, index (player?.name)}
-						<tr class="h-8" class:text-success={activePlayerSlotIDs.includes(index + 1)}>
+						<tr class="h-8" class:text-green-500={activePlayerSlotIDs.includes(index + 1)}>
 							<td class="table-cell">{player?.name}</td>
 							<td class="table-cell">{player?.game}</td>
 						</tr>
