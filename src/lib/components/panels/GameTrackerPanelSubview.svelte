@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
+	import Search from '@lucide/svelte/icons/search';
 
 	let {
 		badges,
@@ -12,7 +13,9 @@
 	} = $props();
 </script>
 
-<div class="grid h-full grid-rows-[min-content_minmax(0,1fr)] gap-2 overflow-x-hidden 2xl:gap-4">
+<div
+	class="grid h-full grid-rows-[min-content_min-content_minmax(0,1fr)] gap-4 overflow-x-hidden md:gap-2 2xl:gap-4"
+>
 	<div class="flex flex-col items-start gap-4 md:flex-row md:items-center 2xl:gap-8">
 		<h2 class="text-fluid-3xl leading-tight">
 			Game {subviewTitle}
@@ -23,15 +26,11 @@
 			{@render badges()}
 		</div>
 	</div>
-	<!-- <div class="flex flex-row items-center gap-4 2xl:gap-8">
-		<span class="flex input w-fit flex-row items-center gap-1 input-white">
-			<Search class="icon-sm"></Search>
-			<input class="" placeholder="Search..." />
-		</span>
-		<div class="flex flex-row items-center gap-2 2xl:gap-4">
-		
-			{@render tableFilters()}
-		</div>
-	</div> -->
+	<div class="flex flex-row items-center gap-4 2xl:gap-8">
+		<label class="input w-full md:w-1/3">
+			<Search width="16" height="16" class="text-base-content/20"></Search>
+			<input type="search" required placeholder={`Search ${subviewTitle.toLowerCase()}`} />
+		</label>
+	</div>
 	{@render trackerTable()}
 </div>

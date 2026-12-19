@@ -49,7 +49,7 @@
 		Checks Obtained: {activeConnection.checksObtained}
 	</div>
 	<div class="badge badge-lg badge-success">
-		Checks Remaining: ${activeConnection.checksTotal - activeConnection.checksObtained}
+		Checks Remaining: {activeConnection.checksTotal - activeConnection.checksObtained}
 	</div>
 {/snippet}
 
