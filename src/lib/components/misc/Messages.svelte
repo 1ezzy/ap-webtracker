@@ -68,6 +68,8 @@
 	};
 </script>
 
+<svelte:window onclick={() => chatSlotDropdown?.removeAttribute('open')} />
+
 <div class="mt-4 flex h-full min-h-0 flex-col gap-2 md:mt-0 2xl:gap-4">
 	<div
 		bind:this={scroller}
@@ -91,7 +93,18 @@
 		<fieldset class="fieldset">
 			<legend class="fieldset-legend">Select Slot for Messaging</legend>
 			<details class="dropdown dropdown-top" bind:this={chatSlotDropdown}>
-				<summary class="btn w-fit border-base-300 bg-base-100">
+				<summary
+					class="btn w-fit border-base-300 bg-base-100"
+					onclick={(event) => {
+						event.stopPropagation();
+						event.preventDefault();
+						if (chatSlotDropdown?.hasAttribute('open')) {
+							chatSlotDropdown.removeAttribute('open');
+						} else {
+							chatSlotDropdown?.setAttribute('open', '');
+						}
+					}}
+				>
 					{selectedSlot ? connectedPlayers[selectedSlot - 1]?.name : 'Select a Slot'}
 				</summary>
 				<ul

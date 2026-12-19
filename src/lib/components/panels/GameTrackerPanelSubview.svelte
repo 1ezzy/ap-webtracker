@@ -23,7 +23,7 @@
 			Game {subviewTitle}
 		</h2>
 		<div
-			class="mt-2 flex flex-col items-start gap-4 md:flex-row md:items-center md:gap-2 2xl:gap-4"
+			class="flex flex-col items-start gap-4 md:mt-2 md:flex-row md:items-center md:gap-2 2xl:gap-4"
 		>
 			{@render badges()}
 		</div>

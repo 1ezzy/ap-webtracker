@@ -37,19 +37,19 @@
 {/snippet}
 
 {#snippet hintsBadges()}
-	<div class="badge badge-lg badge-info">
+	<div class="badge badge-md badge-info md:badge-lg">
 		Hint Points: {activeConnection.hintPoints}pts
 	</div>
-	<div class="badge badge-lg badge-success">
+	<div class="badge badge-md badge-success md:badge-lg">
 		Next Hint Cost: {activeConnection.hintCost}pts
 	</div>
 {/snippet}
 
 {#snippet checksBadges()}
-	<div class="badge badge-lg badge-info">
+	<div class="badge badge-md badge-info md:badge-lg">
 		Checks Obtained: {activeConnection.checksObtained}
 	</div>
-	<div class="badge badge-lg badge-success">
+	<div class="badge badge-md badge-success md:badge-lg">
 		Checks Remaining: {activeConnection.checksTotal - activeConnection.checksObtained}
 	</div>
 {/snippet}
