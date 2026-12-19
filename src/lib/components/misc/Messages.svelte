@@ -14,7 +14,7 @@
 	let message = $state('');
 	let selectedSlot = $state<number>();
 
-	let chatSlotDropdown = $state<HTMLUListElement>();
+	let chatSlotDropdown = $state<HTMLDetailsElement>();
 
 	const handleScroll = () => {
 		if (!scroller) {
@@ -90,44 +90,37 @@
 	<div class="flex flex-col gap-1 2xl:gap-2">
 		<fieldset class="fieldset">
 			<legend class="fieldset-legend">Select Slot for Messaging</legend>
-			<button
-				class="btn w-fit border-base-300 bg-base-100"
-				popovertarget="chat-slot-dropdown"
-				style="anchor-name:--chat-slot-dropdown-anchor"
-			>
-				{selectedSlot ? connectedPlayers[selectedSlot - 1]?.name : 'Select a Slot'}
-				<div class="flex h-full items-center gap-2"></div>
-			</button>
-			<ul
-				class={[
-					'menu dropdown dropdown-top flex w-64 flex-col gap-2',
-					'rounded-md border border-base-300 bg-base-100 shadow-sm'
-				]}
-				popover
-				id="chat-slot-dropdown"
-				style="position-anchor:--chat-slot-dropdown-anchor"
-				bind:this={chatSlotDropdown}
-			>
-				{#each connectedPlayers as player, index (player?.slot)}
-					<li class="p-1" value={player?.slot}>
-						<button
-							class="btn btn-sm"
-							class:text-success={selectedSlot === index + 1}
-							onclick={() => {
-								if (selectedSlot === index + 1) {
-									selectedSlot = undefined;
-								} else {
-									selectedSlot = index + 1;
-								}
+			<details class="dropdown dropdown-top" bind:this={chatSlotDropdown}>
+				<summary class="btn w-fit border-base-300 bg-base-100">
+					{selectedSlot ? connectedPlayers[selectedSlot - 1]?.name : 'Select a Slot'}
+				</summary>
+				<ul
+					class={[
+						'dropdown-content menu flex w-64 flex-col gap-2',
+						'rounded-md border border-base-300 bg-base-100 shadow-sm'
+					]}
+				>
+					{#each connectedPlayers as player, index (player?.slot)}
+						<li class="p-1" value={player?.slot}>
+							<button
+								class="btn btn-sm"
+								class:text-success={selectedSlot === index + 1}
+								onclick={() => {
+									if (selectedSlot === index + 1) {
+										selectedSlot = undefined;
+									} else {
+										selectedSlot = index + 1;
+									}
 
-								chatSlotDropdown?.hidePopover();
-							}}
-						>
-							{player?.name}
-						</button>
-					</li>
-				{/each}
-			</ul>
+									chatSlotDropdown?.removeAttribute('open');
+								}}
+							>
+								{player?.name}
+							</button>
+						</li>
+					{/each}
+				</ul>
+			</details>
 		</fieldset>
 		<form
 			class="grid grid-cols-[auto_min-content] items-center gap-1 2xl:gap-2"

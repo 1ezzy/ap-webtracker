@@ -39,9 +39,11 @@
 		class={[
 			'grid content-start justify-items-center',
 			'h-full min-h-0 w-full',
-			'gap-y-8 md:gap-y-4 2xl:gap-y-8'
+			'gap-y-8 md:gap-y-4 2xl:gap-y-8',
+			'grid-rows-(--mobile-view-rows) md:grid-rows-(--desktop-view-rows)'
 		]}
-		style:grid-template-rows={`min-content ${playerRow} ${messageRow}`}
+		style:--desktop-view-rows={`min-content ${playerRow} ${messageRow}`}
+		style:--mobile-view-rows={`min-content ${playerRow} min-content`}
 		bind:clientWidth={widthManager.measuredWidths[0]}
 	>
 		<ConnectionsPanel bind:open={connectionsOpen}></ConnectionsPanel>
