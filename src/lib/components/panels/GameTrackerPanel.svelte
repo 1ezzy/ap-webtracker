@@ -23,15 +23,16 @@
 	});
 </script>
 
-{#snippet hintTrackerTable()}
-	<HintTrackerTable activeSlotName={activeConnection.slotName} items={mappedHints}
+{#snippet hintTrackerTable(searchString: string | undefined)}
+	<HintTrackerTable activeSlotName={activeConnection.slotName} items={mappedHints} {searchString}
 	></HintTrackerTable>
 {/snippet}
 
-{#snippet checkTrackerTable()}
+{#snippet checkTrackerTable(searchString: string | undefined)}
 	<CheckTrackerTable
 		activeSlotName={activeConnection.slotName}
 		checks={activeConnection.remainingItems}
+		{searchString}
 	></CheckTrackerTable>
 {/snippet}
 

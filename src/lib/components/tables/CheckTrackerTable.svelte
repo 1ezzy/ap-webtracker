@@ -1,7 +1,23 @@
 <script lang="ts">
 	import type { Item } from 'archipelago.js';
 
-	let { checks, activeSlotName }: { checks: Item[]; activeSlotName: string } = $props();
+	let {
+		checks,
+		activeSlotName,
+		searchString
+	}: { checks: Item[]; activeSlotName: string; searchString: string | undefined } = $props();
+
+	let filteredChecks = $derived.by(() => {
+		if (!searchString) {
+			return checks;
+		}
+
+		return checks.filter(
+			(check) =>
+				check.locationName.toLowerCase().includes(searchString.toLowerCase()) ||
+				check.name.toLowerCase().includes(searchString.toLowerCase())
+		);
+	});
 </script>
 
 <div class="flex min-h-0 flex-1 flex-col overflow-x-scroll">
@@ -10,7 +26,7 @@
 	>
 		<table class="table w-full table-sm md:table-md">
 			<thead class="bg-primary text-primary-content">
-				<tr class="h-12">
+				<tr class="md:h-12">
 					<th class="table-cell w-1/4">Receiving Player</th>
 					<th class="table-cell w-1/4">Received Item</th>
 					<th class="table-cell w-1/4">Check</th>
@@ -18,8 +34,8 @@
 				</tr>
 			</thead>
 			<tbody>
-				{#each checks as check (check.locationId)}
-					<tr class="h-8">
+				{#each filteredChecks as check (check.locationId)}
+					<tr class="md:h-8">
 						<td
 							class="table-cell min-w-fit text-nowrap"
 							class:text-green-500={check.receiver.name === activeSlotName}

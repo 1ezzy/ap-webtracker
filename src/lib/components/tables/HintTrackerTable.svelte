@@ -2,7 +2,24 @@
 	import type { TableItem } from '$lib/types/table-item.types';
 	import type { Hint } from 'archipelago.js';
 
-	let { items, activeSlotName }: { items: TableItem<Hint>[]; activeSlotName: string } = $props();
+	let {
+		items,
+		activeSlotName,
+		searchString
+	}: { items: TableItem<Hint>[]; activeSlotName: string; searchString: string | undefined } =
+		$props();
+
+	let filteredItems = $derived.by(() => {
+		if (!searchString) {
+			return items;
+		}
+
+		return items.filter(
+			(items) =>
+				items.item.item.name.toLowerCase().includes(searchString.toLowerCase()) ||
+				items.item.item.locationName.toLowerCase().includes(searchString.toLowerCase())
+		);
+	});
 </script>
 
 <div class="flex min-h-0 flex-1 flex-col overflow-x-scroll">
@@ -20,7 +37,7 @@
 				</tr>
 			</thead>
 			<tbody>
-				{#each items as tableItem (tableItem.item)}
+				{#each filteredItems as tableItem (tableItem.item)}
 					{#if tableItem.visible === true}
 						<tr class="md:h-8">
 							<td

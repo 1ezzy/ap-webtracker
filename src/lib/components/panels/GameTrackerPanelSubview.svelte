@@ -9,8 +9,10 @@
 	}: {
 		badges: Snippet;
 		subviewTitle: string;
-		trackerTable: Snippet;
+		trackerTable: Snippet<[searchString: string | undefined]>;
 	} = $props();
+
+	let searchString = $state<string | undefined>();
 </script>
 
 <div
@@ -29,8 +31,13 @@
 	<div class="flex flex-row items-center gap-4 2xl:gap-8">
 		<label class="input w-full md:w-1/3">
 			<Search width="16" height="16" class="text-base-content/20"></Search>
-			<input type="search" required placeholder={`Search ${subviewTitle.toLowerCase()}`} />
+			<input
+				type="search"
+				required
+				placeholder={`Search ${subviewTitle.toLowerCase()}`}
+				bind:value={searchString}
+			/>
 		</label>
 	</div>
-	{@render trackerTable()}
+	{@render trackerTable(searchString)}
 </div>
