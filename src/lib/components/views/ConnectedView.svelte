@@ -36,11 +36,7 @@
 	bind:clientWidth={widthManager.containerWidth}
 >
 	<section
-		class={[
-			'grid content-start justify-items-center',
-			'h-full min-h-0 w-full overflow-hidden',
-			'gap-4 2xl:gap-8'
-		]}
+		class={['grid content-start justify-items-center', 'h-full min-h-0 w-full', 'gap-4 2xl:gap-8']}
 		style:grid-template-rows={`min-content ${playerRow} ${messageRow}`}
 		bind:clientWidth={widthManager.measuredWidths[0]}
 	>
@@ -56,7 +52,7 @@
 	<section
 		class={[
 			'grid grid-rows-[min-content_1fr] items-center justify-items-center',
-			'h-full min-h-0 overflow-hidden',
+			'h-full min-h-0',
 			'gap-y-8 2xl:gap-y-16'
 		]}
 		bind:clientWidth={widthManager.measuredWidths[1]}

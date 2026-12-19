@@ -16,13 +16,13 @@
 	let modal = $state<HTMLDialogElement | null>(null);
 	let additionalConnectionSlotName = $state<string | null>(null);
 
-	let connectAdditionalSlot = () => {
+	const connectAdditionalSlot = () => {
 		if (additionalConnectionSlotName) {
 			connectionManager.addConnection(additionalConnectionSlotName);
 		}
 	};
 
-	let disconnectSlot = (event: MouseEvent, index: number) => {
+	const disconnectSlot = (event: MouseEvent, index: number) => {
 		event.stopPropagation();
 		if (connections.length > 1) {
 			connectedViewConfiguration.activeGameIndex = 0;
