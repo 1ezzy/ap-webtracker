@@ -1,39 +1,46 @@
 <script lang="ts">
 	import type { Item } from 'archipelago.js';
 
-	let { checks }: { checks: Item[] } = $props();
+	let { checks, activeSlotName }: { checks: Item[]; activeSlotName: string } = $props();
 </script>
 
 <div class="mt-4 flex min-h-0 flex-1 flex-col">
-	<div class="min-h-0 flex-1 overflow-y-auto text-fluid-xs">
-		<table class="w-full table-fixed rounded-2xl border-2 border-white bg-surface-200">
-			<thead class="bg-primary text-black">
+	<div
+		class="min-h-0 flex-1 overflow-y-auto rounded-box border border-base-content/5 bg-base-100 text-fluid-xs"
+	>
+		<table class="table w-full">
+			<thead class="bg-primary text-primary-content">
 				<tr class="h-12">
-					<th class="table-cell w-1/4">Check</th>
-					<th class="table-cell w-1/4">Received Item</th>
 					<th class="table-cell w-1/4">Receiving Player</th>
+					<th class="table-cell w-1/4">Received Item</th>
+					<th class="table-cell w-1/4">Check</th>
 					<th class="table-cell w-1/4">Receiving Game</th>
 				</tr>
 			</thead>
 			<tbody>
 				{#each checks as check (check.locationId)}
-					<tr class="h-8 border-t-2 border-white">
-						<td class="table-cell text-accent">
-							{check.locationName}
-						</td>
+					<tr class="h-8">
 						<td
 							class="table-cell"
-							class:text-surface-700={!check.progression && !check.useful && !check.trap}
-							class:text-success={check.progression}
-							class:text-tertiary={check.useful}
-							class:text-danger={check.trap}
+							class:text-green-500={check.receiver.name === activeSlotName}
+							class:text-white={check.receiver.name !== activeSlotName}
+						>
+							{check.receiver}
+						</td>
+
+						<td
+							class="table-cell"
+							class:text-white={!check.progression && !check.useful && !check.trap}
+							class:text-green-500={check.progression}
+							class:text-yellow-500={check.useful}
+							class:text-red-500={check.trap}
 						>
 							{check.name}
 						</td>
-						<td class="table-cell text-secondary">
-							{check.receiver}
+						<td class="table-cell text-blue-500">
+							{check.locationName}
 						</td>
-						<td class="table-cell text-primary">
+						<td class="table-cell text-white">
 							{check.game}
 						</td>
 					</tr>

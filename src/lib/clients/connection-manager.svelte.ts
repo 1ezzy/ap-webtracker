@@ -19,10 +19,10 @@ class ConnectionManager {
 	feed = $state<FeedMessage[]>([]);
 
 	// connection information (derived from initial connection)
-	private serverUrl: string | null = null;
-	private password: string | undefined;
-	private hostName: string | null = null;
-	private portNum: string | null = null;
+	public serverUrl: string | null = null;
+	public password: string | undefined;
+	public hostName: string | null = null;
+	public portNum: string | null = null;
 
 	// message information
 	private recentMessages = new Map<string, number>();
