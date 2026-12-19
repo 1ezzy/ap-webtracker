@@ -1,133 +1,57 @@
 <script lang="ts">
-	import { connectionManager } from '$lib/clients/connection-manager.svelte';
-	import type { Connection } from '$lib/clients/connection.svelte';
-	import { mapMessageWithColors } from '$lib/messages/color-message';
-	import { parseChatInput } from '$lib/messages/parse-chat-input';
+	import { mount } from 'svelte';
+	import Messages from '$lib/components/misc/Messages.svelte';
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
-	import Send from '@lucide/svelte/icons/send';
+	import AppWindowsMacPlus from '@lucide/svelte/icons/app-window-mac-plus';
+
+	import appCssUrl from '../../../routes/app.css?url';
 
 	let { open = $bindable(true) } = $props();
 
-	let messages = $derived(connectionManager.feed);
-	let connectedPlayers = $derived(connectionManager.connectedPlayers);
-
-	let scroller = $state<HTMLDivElement>();
-	let pinned = true;
-
-	let message = $state('');
-	let selectedSlot = $state<number>();
-
-	const handleScroll = () => {
-		if (!scroller) {
-			return;
-		}
-		pinned = scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight < 24;
-	};
-
-	$effect(() => {
-		const lastMessage = messages.at(-1);
-		if (lastMessage && scroller && pinned) scroller.scrollTop = scroller.scrollHeight;
-	});
-
-	const onMessageSubmit = async (event: SubmitEvent) => {
-		event.preventDefault();
-
-		const parsed = parseChatInput(message);
-		let text: string;
-
-		switch (parsed.type) {
-			case 'message':
-				text = parsed.text;
-				break;
-			case 'hint':
-				text = `!hint ${parsed.itemName}`;
-				break;
-			case 'invalid':
-				return;
-		}
-
-		const connection = connectionManager.getConnectionBySlot(
-			selectedSlot ?? connectedPlayers[0]?.slot ?? -1
+	const handlePopoutClicked = () => {
+		let messageFeed = window.open(
+			'',
+			'AP Webtracker Message Feed',
+			'popup,width=800,height=1200,left=64,top=64'
 		);
 
-		if (!connection) {
+		if (!messageFeed) {
 			return;
 		}
 
-		await sendMessage(connection, text);
-	};
+		const document = messageFeed.document;
+		document.title = 'AP Webtracker Message Feed';
 
-	const sendMessage = async (connection: Connection, text: string) => {
-		try {
-			await connection.client.messages.say(text);
-			message = '';
-		} catch (err) {
-			console.error(err);
-		}
+		const link = document.createElement('link');
+		link.rel = 'stylesheet';
+		link.href = new URL(appCssUrl, location.href).href;
+		document.head.appendChild(link);
+
+		document.documentElement.setAttribute('data-theme', 'archipelago');
+
+		link.onload = () => mount(Messages, { target: document.documentElement });
+		document.documentElement.style.padding = '16px';
 	};
 </script>
 
 <details
 	bind:open
 	class={[
-		'flex h-full w-full flex-col overflow-hidden',
+		'relative flex h-full w-full flex-col',
 		'details-content:flex details-content:min-h-0 details-content:flex-1 details-content:flex-col'
 	]}
 >
-	<summary class="flex h-fit w-full items-center justify-between">
+	<div class="absolute top-14 right-2">
+		<div class="tooltip tooltip-bottom w-fit tooltip-success" data-tip="Open Feed in New Window">
+			<button class="btn btn-square btn-xs" onclick={handlePopoutClicked}>
+				<AppWindowsMacPlus width="16" height="16"></AppWindowsMacPlus>
+			</button>
+		</div>
+	</div>
+	<summary class="mb-4 flex h-fit w-full items-center justify-between">
 		<h2 class="flex items-center gap-2 text-fluid-lg">Multiworld Messages</h2>
 		<ChevronDown class={['icon icon-md transition duration-300', open ? '-scale-y-100' : '']}
 		></ChevronDown>
 	</summary>
-	<div class="mt-4 flex h-full min-h-0 flex-col gap-2 2xl:gap-4">
-		<div
-			bind:this={scroller}
-			onscroll={handleScroll}
-			class={['h-full overflow-y-auto rounded-lg bg-base-100', 'flex flex-col gap-2 p-6']}
-		>
-			{#each messages as message (message.id)}
-				<div class="">
-					{#each mapMessageWithColors(message.nodes) as coloredNode, i (i)}
-						<span class={['font-times', coloredNode.color]}>
-							{coloredNode.node.text}
-						</span>
-					{/each}
-				</div>
-			{/each}
-		</div>
-		<div class="flex flex-col gap-2 2xl:gap-4">
-			<fieldset class="fieldset">
-				<legend class="fieldset-legend">Select Slot for Messaging</legend>
-				<select class="select" bind:value={selectedSlot}>
-					{#if !selectedSlot}
-						<option class="font-open-sans" value={null}> Select a slot </option>
-					{/if}
-					{#each connectedPlayers as player (player?.slot)}
-						<option class="font-open-sans" value={player?.slot}>
-							{player?.name}
-						</option>
-					{/each}
-				</select>
-			</fieldset>
-			<form
-				class="grid grid-cols-[auto_min-content] items-center gap-1 2xl:gap-2"
-				onsubmit={onMessageSubmit}
-			>
-				<input
-					bind:value={message}
-					type="text"
-					class="input w-full"
-					placeholder="!hint <item name> or type a message"
-				/>
-				<button
-					type="submit"
-					class="btn btn-square btn-success"
-					class:btn-disabled={!selectedSlot}
-					disabled={!selectedSlot}
-				>
-					<Send></Send>
-				</button>
-			</form>
-		</div>
-	</div>
+	<Messages></Messages>
 </details>

@@ -64,7 +64,7 @@ class ConnectionManager {
 	}
 
 	getConnectionBySlot(slot: number) {
-		return this.connections.find((connection) => connection.slotId === slot);
+		return this.connections[slot];
 	}
 
 	// create an initial connection to the archipelago multiworld from the webtracker

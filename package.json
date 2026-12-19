@@ -1,7 +1,7 @@
 {
 	"name": "ap-webtracker",
 	"private": true,
-	"version": "0.3.0",
+	"version": "0.3.1",
 	"type": "module",
 	"scripts": {
 		"dev": "vite dev",
@@ -38,7 +38,7 @@
 		"zod": "^4.6.5"
 	},
 	"dependencies": {
-		"@lucide/svelte": "^1.28.0",
+		"@lucide/svelte": "1.94.0",
 		"archipelago.js": "^2.1.0"
 	}
 }
