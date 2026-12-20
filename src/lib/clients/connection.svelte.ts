@@ -15,8 +15,8 @@ export type MessageListener = (connection: Connection, text: string, nodes: Mess
 
 export class Connection {
 	readonly id = `connection-${nextConnectionId++}`;
-	readonly client = new Client();
-	readonly slotName: string;
+	readonly client = $state<Client>(new Client());
+	readonly slotName = $state<string>('');
 
 	// managers from the instance of the client
 	socketManager = $derived<SocketManager>(this.client.socket);
@@ -30,7 +30,7 @@ export class Connection {
 	error = $state<string | null>(null);
 
 	// single slot game-specific information
-	gameName = $derived<string>(this.client.game);
+	gameName = $state<string>(this.client.game);
 	remainingItems = $state<Item[]>([]);
 
 	// single slot slot-specific information
@@ -51,7 +51,6 @@ export class Connection {
 		this.socketManager.on('connected', (packet) => {
 			this.connected = true;
 
-			// this.gameName = packet.slot_data;
 			this.checksObtained = packet.checked_locations.length;
 			this.checksTotal = packet.missing_locations.length + packet.checked_locations.length;
 		});
@@ -99,6 +98,7 @@ export class Connection {
 		} finally {
 			this.connecting = false;
 
+			this.gameName = this.client.game;
 			this.remainingItems = await this.client.scout(this.roomStateManager?.missingLocations ?? []);
 		}
 	}

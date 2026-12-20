@@ -3,7 +3,6 @@
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
 	import { connectionManager } from '$lib/clients/connection-manager.svelte';
 	import { Connection } from '$lib/clients/connection.svelte';
-	import AddConnectionForm from '$lib/components/forms/AddConnectionForm.svelte';
 	import { getUserContext } from '../views/connected-view-context';
 	import X from '@lucide/svelte/icons/x';
 
@@ -14,11 +13,10 @@
 
 	let open = $state(true);
 	let modal = $state<HTMLDialogElement | null>(null);
-	let additionalConnectionSlotName = $state<string | null>(null);
 
 	const connectAdditionalSlot = () => {
-		if (additionalConnectionSlotName) {
-			connectionManager.addConnection(additionalConnectionSlotName);
+		if (selectedSlot) {
+			connectionManager.addConnection(selectedSlot.name);
 		}
 	};
 
@@ -29,6 +27,18 @@
 			connectionManager.removeConnection(connections[index].id);
 		}
 	};
+
+	let connectedPlayers = $derived(connectionManager.connectedPlayers);
+	let disconnectedPlayers = $derived(
+		connectionManager.players?.filter((player) => !connectedPlayers.includes(player))
+	);
+
+	let selectedPlayerConnectionIndex = $state<number | undefined>(undefined);
+	let selectedSlot = $derived.by(() => {
+		if (selectedPlayerConnectionIndex !== undefined) {
+			return disconnectedPlayers?.[selectedPlayerConnectionIndex];
+		}
+	});
 </script>
 
 {#snippet gamePanel(connection: Connection, index: number)}
@@ -44,10 +54,10 @@
 		role="button"
 		tabindex={2}
 		onclick={() => {
+			console.log(connectionManager.connections[index].gameName);
 			connectedViewConfiguration.activeGameIndex = index;
 		}}
 	>
-		<!-- <div class="absolute right-2 bottom-2 badge badge-xs badge-success"></div> -->
 		{#if index > 0}
 			<button
 				class="btn absolute top-1 right-1 btn-square h-4 w-4 btn-error"
@@ -95,19 +105,44 @@
 {/snippet}
 
 <dialog bind:this={modal} class="modal">
-	<div class="modal-box border-4 border-white">
-		<h3 class="text-fluid-xl">Connect Additional Slot</h3>
-		<div class="py-8">
-			<AddConnectionForm bind:additionalConnectionSlotName></AddConnectionForm>
+	<form class="modal-box border-4 border-white" method="dialog">
+		<h3 class="mb-4 text-fluid-xl">Connect Additional Slot</h3>
+		<div class="flex max-h-[50vh] w-full flex-col gap-4 overflow-y-scroll px-2">
+			{#each disconnectedPlayers as player, index (player?.slot)}
+				<label class="card flex-row rounded-md bg-base-300">
+					<input
+						type="radio"
+						name="card-player"
+						value="card-player-{index}"
+						onclick={() => {
+							if (player !== selectedSlot) {
+								selectedPlayerConnectionIndex = index;
+							}
+						}}
+					/>
+					<div class="card-body cursor-pointer flex-row p-4">
+						<input
+							type="radio"
+							name="card-player-radio"
+							value="card-player-radio-{index}"
+							class="radio mt-0.5 radio-xs"
+							checked={player === selectedSlot}
+							onclick={(event) => {
+								event.preventDefault();
+							}}
+						/>
+						<span>{player?.name}</span>
+					</div>
+				</label>
+			{/each}
 		</div>
 		<div class="modal-action">
-			<form method="dialog" class="flex gap-2">
-				<!-- if there is a button in form, it will close the modal -->
+			<div class="flex gap-2">
 				<button class="btn">Close</button>
 				<button class="btn btn-success" onclick={connectAdditionalSlot}>Connect</button>
-			</form>
+			</div>
 		</div>
-	</div>
+	</form>
 </dialog>
 
 <details

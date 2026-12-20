@@ -6,7 +6,7 @@ import type {
 	RoomUpdatePacket
 } from 'archipelago.js';
 import { Connection } from './connection.svelte';
-import { SvelteSet } from 'svelte/reactivity';
+import { SvelteMap, SvelteSet, SvelteURL } from 'svelte/reactivity';
 
 export type FeedMessage = {
 	id: string;
@@ -47,7 +47,7 @@ class ConnectionManager {
 	public portNum: string | null = null;
 
 	// message information
-	private recentMessages = new Map<string, number>();
+	private recentMessages = new SvelteMap<string, number>();
 	private nextMessageId = 0;
 
 	get connecting() {
@@ -167,7 +167,7 @@ class ConnectionManager {
 		}
 
 		const hasProtocol = /^[a-z]+:\/\//i.test(this.serverUrl);
-		const url = new URL(hasProtocol ? this.serverUrl : `wss://${this.serverUrl}`);
+		const url = new SvelteURL(hasProtocol ? this.serverUrl : `wss://${this.serverUrl}`);
 
 		this.hostName = url.hostname;
 		this.portNum = url.port;
