@@ -37,7 +37,7 @@
 >
 	<section
 		class={[
-			'grid content-start justify-items-center',
+			'relative grid content-start justify-items-center',
 			'h-full min-h-0 w-full',
 			'gap-y-8 md:gap-y-4 2xl:gap-y-8',
 			'grid-rows-(--mobile-view-rows) md:grid-rows-(--desktop-view-rows)'

@@ -37,10 +37,10 @@
 <details
 	bind:open
 	class={[
-		'relative flex w-full flex-col overflow-y-hidden max-md:max-h-150 md:h-full',
-		'details-content:flex details-content:min-h-0 details-content:flex-1 details-content:flex-col'
+		'relative flex w-full flex-col max-md:max-h-150 md:h-full md:min-h-0',
+		'details-content:flex details-content:min-h-0 details-content:flex-1 details-content:flex-col',
+		{ 'h-150': open }
 	]}
-	class:h-150={open}
 >
 	<div class="absolute top-14 right-2 hidden md:block">
 		<div class="tooltip tooltip-bottom w-fit tooltip-success" data-tip="Open Feed in New Window">

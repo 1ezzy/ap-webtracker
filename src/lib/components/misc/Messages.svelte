@@ -116,8 +116,7 @@
 					{#each connectedPlayers as player, index (player?.slot)}
 						<li class="p-1" value={player?.slot}>
 							<button
-								class="btn btn-sm"
-								class:text-success={selectedSlot === index + 1}
+								class={['btn btn-sm', { 'text-success': selectedSlot === index + 1 }]}
 								onclick={() => {
 									if (selectedSlot === index + 1) {
 										selectedSlot = undefined;
@@ -147,8 +146,7 @@
 			/>
 			<button
 				type="submit"
-				class="btn btn-square btn-success"
-				class:btn-disabled={!selectedSlot}
+				class={['btn btn-square btn-success', { 'btn-disabled': !selectedSlot }]}
 				disabled={!selectedSlot}
 			>
 				<Send></Send>
