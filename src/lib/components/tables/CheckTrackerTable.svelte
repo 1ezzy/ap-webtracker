@@ -37,18 +37,22 @@
 				{#each filteredChecks as check (check.locationId)}
 					<tr class="md:h-8">
 						<td
-							class="table-cell min-w-fit text-nowrap"
-							class:text-green-500={check.receiver.name === activeSlotName}
-							class:text-white={check.receiver.name !== activeSlotName}
+							class={[
+								'table-cell min-w-fit text-nowrap',
+								{ 'text-green-500': check.receiver.name === activeSlotName },
+								{ 'text-white': check.receiver.name !== activeSlotName }
+							]}
 						>
 							{check.receiver}
 						</td>
 						<td
-							class="table-cell min-w-48"
-							class:text-white={!check.progression && !check.useful && !check.trap}
-							class:text-green-500={check.progression}
-							class:text-yellow-500={check.useful}
-							class:text-red-500={check.trap}
+							class={[
+								'table-cell min-w-48',
+								{ 'text-white': !check.progression && !check.useful && !check.trap },
+								{ 'text-green-500': check.progression },
+								{ 'text-yellow-500': check.useful },
+								{ 'text-red-500': check.trap }
+							]}
 						>
 							{check.name}
 						</td>

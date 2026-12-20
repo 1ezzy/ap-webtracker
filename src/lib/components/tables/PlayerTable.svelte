@@ -37,12 +37,14 @@
 				</thead>
 				<tbody>
 					{#each players as player, index (player?.name)}
-						<tr class="h-8" class:text-green-500={activePlayerSlotIDs.includes(index + 1)}>
+						<tr class={['h-8', { 'text-green-500': activePlayerSlotIDs.includes(index + 1) }]}>
 							<td class="table-cell">
 								<div
-									class="badge badge-xs"
-									class:bg-red-500={playerStatuses[index] !== 5}
-									class:bg-green-500={playerStatuses[index] === 5}
+									class={[
+										'badge badge-xs',
+										{ 'bg-red-500': playerStatuses[index] !== 5 },
+										{ 'bg-green-500': playerStatuses[index] === 5 }
+									]}
 								></div>
 							</td>
 							<td class="table-cell">{player?.name}</td>

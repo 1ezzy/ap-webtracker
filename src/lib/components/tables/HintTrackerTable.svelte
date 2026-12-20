@@ -41,25 +41,31 @@
 					{#if tableItem.visible === true}
 						<tr class="md:h-8">
 							<td
-								class="table-cell min-w-fit text-nowrap"
-								class:text-green-500={tableItem.item.item.receiver.name === activeSlotName}
-								class:text-white={tableItem.item.item.receiver.name !== activeSlotName}
+								class={[
+									'table-cell min-w-fit text-nowrap',
+									{ 'text-green-500': tableItem.item.item.receiver.name === activeSlotName },
+									{ 'text-white': tableItem.item.item.receiver.name !== activeSlotName }
+								]}
 							>
 								{tableItem.item.item.receiver.name}
 							</td>
 							<td class="table-cell min-w-48 text-yellow-500">{tableItem.item.item.name}</td>
 							<td
-								class="table-cell min-w-fit text-nowrap"
-								class:text-green-500={tableItem.item.item.sender.name === activeSlotName}
-								class:text-white={tableItem.item.item.sender.name !== activeSlotName}
+								class={[
+									'table-cell min-w-fit text-nowrap',
+									{ 'text-green-500': tableItem.item.item.sender.name === activeSlotName },
+									{ 'text-white': tableItem.item.item.sender.name !== activeSlotName }
+								]}
 							>
 								{tableItem.item.item.sender.name}
 							</td>
 							<td class="table-cell min-w-48 text-blue-500">{tableItem.item.item.locationName}</td>
 							<td
-								class="table-cell min-w-fit text-nowrap"
-								class:text-green-500={tableItem.item.found}
-								class:text-red-500={!tableItem.item.found}
+								class={[
+									'table-cell min-w-fit text-nowrap',
+									{ 'text-green-500': tableItem.item.found },
+									{ 'text-red-500': !tableItem.item.found }
+								]}
 							>
 								{tableItem.item.found ? 'Found' : 'Not Found'}
 							</td>

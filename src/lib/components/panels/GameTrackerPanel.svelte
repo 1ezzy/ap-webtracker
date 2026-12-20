@@ -68,6 +68,7 @@
 			type="radio"
 			class="tab mb-2"
 			name="tabs-1"
+			value="tab-1"
 			aria-label="Hints"
 			checked
 			onclick={() => {
@@ -79,7 +80,6 @@
 				badges={hintsBadges}
 				subviewTitle={subviewModel.subviews[subviewModel.selectedSubviewIndex]}
 				trackerTable={hintTrackerTable}
-				// tableFilters={hintTrackerTableFilters}
 			></GameTrackerPanelSubview>
 		</div>
 
@@ -87,6 +87,7 @@
 			type="radio"
 			class="tab mb-2"
 			name="tabs-1"
+			value="tab-2"
 			aria-label="Checks"
 			onclick={() => {
 				subviewModel.selectedSubviewIndex = 1;
@@ -97,7 +98,6 @@
 				badges={checksBadges}
 				subviewTitle={subviewModel.subviews[subviewModel.selectedSubviewIndex]}
 				trackerTable={checkTrackerTable}
-				// tableFilters={hintTrackerTableFilters}
 			></GameTrackerPanelSubview>
 		</div>
 	</div>

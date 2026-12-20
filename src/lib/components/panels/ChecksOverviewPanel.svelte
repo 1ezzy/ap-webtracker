@@ -37,6 +37,8 @@
 	let selectedSlot = $derived.by(() => {
 		if (selectedPlayerConnectionIndex !== undefined) {
 			return disconnectedPlayers?.[selectedPlayerConnectionIndex];
+		} else {
+			return undefined;
 		}
 	});
 </script>
@@ -58,7 +60,6 @@
 		role="button"
 		tabindex={2}
 		onclick={() => {
-			console.log(connectionManager.connections[index].gameName);
 			connectedViewConfiguration.activeGameIndex = index;
 		}}
 	>
@@ -163,8 +164,23 @@
 		{@render additionalSlotsList()}
 		<div class="modal-action">
 			<div class="flex gap-2">
-				<button class="btn">Close</button>
-				<button class="btn btn-success" onclick={connectAdditionalSlot}>Connect</button>
+				<button
+					class="btn"
+					onclick={() => {
+						selectedPlayerConnectionIndex = undefined;
+					}}
+				>
+					Close
+				</button>
+				<button
+					class="btn btn-success"
+					onclick={() => {
+						connectAdditionalSlot();
+						selectedPlayerConnectionIndex = undefined;
+					}}
+				>
+					Connect
+				</button>
 			</div>
 		</div>
 	</form>
