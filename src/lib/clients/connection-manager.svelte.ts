@@ -1,6 +1,12 @@
-import type { MessageNode, Player } from 'archipelago.js';
+import type {
+	ConnectedPacket,
+	MessageNode,
+	Player,
+	PlayersManager,
+	RoomUpdatePacket
+} from 'archipelago.js';
 import { Connection } from './connection.svelte';
-import { SvelteSet } from 'svelte/reactivity';
+import { SvelteMap, SvelteSet, SvelteURL } from 'svelte/reactivity';
 
 export type FeedMessage = {
 	id: string;
@@ -13,10 +19,29 @@ const RECENT_MESSAGE_LIMIT = 200;
 const DEDUPE_WINDOW_MS = 500;
 
 class ConnectionManager {
+	// list of connections and reference to origial connection
 	connections = $state<Connection[]>([]);
+	originalConnection = $state<Connection | undefined>();
+
+	// check to see if a slot is currently connecting
+	slotConnecting = $state(false);
 
 	// list of messages from the archipelago multiworld
 	feed = $state<FeedMessage[]>([]);
+
+	// list of all the players in the room
+	originalConnectionPlayersManager = $derived<PlayersManager | undefined>(
+		this.originalConnection?.client.players
+	);
+	players = $derived<(Player | undefined)[] | undefined>(
+		this.originalConnectionPlayersManager?.teams[0].slice(1)
+	);
+
+	// promise to fetch player statuses
+	private loadPlayerStatuses = async () => {
+		return Promise.all(this.players?.map(async (player) => await player?.fetchStatus()) ?? []);
+	};
+	playerStatusesPromise = $derived(this.loadPlayerStatuses());
 
 	// connection information (derived from initial connection)
 	public serverUrl: string | null = null;
@@ -25,7 +50,7 @@ class ConnectionManager {
 	public portNum: string | null = null;
 
 	// message information
-	private recentMessages = new Map<string, number>();
+	private recentMessages = new SvelteMap<string, number>();
 	private nextMessageId = 0;
 
 	get connecting() {
@@ -34,10 +59,6 @@ class ConnectionManager {
 
 	get connected() {
 		return this.connections.some((connection) => connection.connected);
-	}
-
-	get players() {
-		return this.connections.find((connection) => connection.connected)?.players ?? [];
 	}
 
 	// returns a list of all connected slot IDs
@@ -53,15 +74,28 @@ class ConnectionManager {
 
 	// returns a list of all connected slot Player objects
 	get connectedPlayers() {
-		const connectedPlayers: (Player | null)[] = [];
+		const connectedPlayers: (Player | undefined)[] = [];
 		for (const connection of this.connections) {
 			if (connection.slotId !== null) {
-				connectedPlayers.push(this.players[connection.slotId - 1]);
+				connectedPlayers.push(this.players?.[connection.slotId - 1]);
 			}
 		}
 
 		return connectedPlayers;
 	}
+
+	// function to attach event listeners to the message manager from the original
+	// conenction once the conenction has been loaded in `createInitialConnection`
+	attachOriginalConnectionEventListeners = () => {
+		if (this.originalConnection !== undefined) {
+			this.originalConnection?.messageManager.on('connected', () => {
+				this.playerStatusesPromise = this.loadPlayerStatuses();
+			});
+			this.originalConnection?.messageManager.on('disconnected', () => {
+				this.playerStatusesPromise = this.loadPlayerStatuses();
+			});
+		}
+	};
 
 	getConnectionBySlot(slot: number) {
 		return this.connections[slot];
@@ -83,6 +117,9 @@ class ConnectionManager {
 
 		this.setHostNameAndPort();
 
+		this.originalConnection = connection;
+		this.attachOriginalConnectionEventListeners();
+
 		return connection;
 	}
 
@@ -91,6 +128,8 @@ class ConnectionManager {
 		if (!this.serverUrl) {
 			throw new Error('No active server to connect additional slots to.');
 		}
+
+		this.slotConnecting = true;
 
 		const connection = this.createConnection(slotName);
 
@@ -101,6 +140,7 @@ class ConnectionManager {
 			throw err;
 		}
 
+		this.slotConnecting = false;
 		return connection;
 	}
 
@@ -117,6 +157,14 @@ class ConnectionManager {
 		return { hostName: this.hostName, portNum: this.portNum };
 	}
 
+	private getPlayersFromPacket(packet: ConnectedPacket | RoomUpdatePacket) {
+		return (
+			packet.players?.map((networkPlayer) =>
+				this.originalConnectionPlayersManager?.findPlayer(networkPlayer.slot)
+			) ?? undefined
+		);
+	}
+
 	private setHostNameAndPort() {
 		if (!this.serverUrl) {
 			this.hostName = null;
@@ -125,7 +173,7 @@ class ConnectionManager {
 		}
 
 		const hasProtocol = /^[a-z]+:\/\//i.test(this.serverUrl);
-		const url = new URL(hasProtocol ? this.serverUrl : `wss://${this.serverUrl}`);
+		const url = new SvelteURL(hasProtocol ? this.serverUrl : `wss://${this.serverUrl}`);
 
 		this.hostName = url.hostname;
 		this.portNum = url.port;

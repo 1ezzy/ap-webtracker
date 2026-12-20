@@ -37,8 +37,9 @@
 <details
 	bind:open
 	class={[
-		'relative flex h-full w-full flex-col',
-		'details-content:flex details-content:min-h-0 details-content:flex-1 details-content:flex-col'
+		'relative flex w-full flex-col max-md:max-h-150 md:h-full md:min-h-0',
+		'details-content:flex details-content:min-h-0 details-content:flex-1 details-content:flex-col',
+		{ 'h-150': open }
 	]}
 >
 	<div class="absolute top-14 right-2 hidden md:block">
