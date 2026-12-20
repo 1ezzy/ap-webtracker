@@ -20,7 +20,7 @@
 	class={[
 		'bg-surface grid-rows-[min-content_1fr] text-white',
 		'grid w-full',
-		'max-w-md:min-h-screen h-full md:h-screen'
+		'h-full max-md:min-h-screen md:h-screen'
 	]}
 >
 	<!-- DESKTOP HEADER -->
@@ -49,7 +49,7 @@
 	<main
 		class={[
 			'flex h-full flex-1 flex-col',
-			'max-w-md:my-auto md:min-h-0',
+			'max-md:my-auto md:min-h-0',
 			'px-8 py-8 pt-4 2xl:px-16 2xl:py-16 2xl:pt-8'
 		]}
 	>
