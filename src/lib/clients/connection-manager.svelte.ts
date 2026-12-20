@@ -31,7 +31,7 @@ class ConnectionManager {
 		this.originalConnection?.client.players
 	);
 	players = $derived<(Player | undefined)[] | undefined>(
-		this.originalConnectionPlayersManager?.teams[0]
+		this.originalConnectionPlayersManager?.teams[0].slice(1)
 	);
 
 	// promise to fetch player statuses
