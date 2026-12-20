@@ -84,22 +84,15 @@ class ConnectionManager {
 		return connectedPlayers;
 	}
 
-	// function to attach event listeners to the socket manager from the original
+	// function to attach event listeners to the message manager from the original
 	// conenction once the conenction has been loaded in `createInitialConnection`
-	originalConnectionEventListeners = () => {
+	attachOriginalConnectionEventListeners = () => {
 		if (this.originalConnection !== undefined) {
-			this.originalConnection?.socketManager.on('connected', (packet) => {
-				console.log('connected');
-				this.players = this.getPlayersFromPacket(packet);
+			this.originalConnection?.messageManager.on('connected', () => {
+				this.playerStatusesPromise = this.loadPlayerStatuses();
 			});
-			this.originalConnection?.socketManager.on('roomUpdate', (packet) => {
-				console.log('room updated');
-				if (packet.players) {
-					this.players = this.getPlayersFromPacket(packet);
-				}
-			});
-			this.originalConnection?.socketManager.on('disconnected', () => {
-				this.players = [];
+			this.originalConnection?.messageManager.on('disconnected', () => {
+				this.playerStatusesPromise = this.loadPlayerStatuses();
 			});
 		}
 	};
@@ -125,7 +118,7 @@ class ConnectionManager {
 		this.setHostNameAndPort();
 
 		this.originalConnection = connection;
-		this.originalConnectionEventListeners();
+		this.attachOriginalConnectionEventListeners();
 
 		return connection;
 	}
