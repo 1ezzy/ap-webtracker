@@ -21,7 +21,10 @@ const DEDUPE_WINDOW_MS = 500;
 class ConnectionManager {
 	// list of connections and reference to origial connection
 	connections = $state<Connection[]>([]);
-	originalConnection = $state<Connection>();
+	originalConnection = $state<Connection | undefined>();
+
+	// check to see if a slot is currently connecting
+	slotConnecting = $state(false);
 
 	// list of messages from the archipelago multiworld
 	feed = $state<FeedMessage[]>([]);
@@ -81,19 +84,25 @@ class ConnectionManager {
 		return connectedPlayers;
 	}
 
-	constructor() {
-		this.originalConnection?.socketManager.on('connected', (packet) => {
-			this.players = this.getPlayersFromPacket(packet);
-		});
-		this.originalConnection?.socketManager.on('roomUpdate', (packet) => {
-			if (packet.players) {
+	// function to attach event listeners to the socket manager from the original
+	// conenction once the conenction has been loaded in `createInitialConnection`
+	originalConnectionEventListeners = () => {
+		if (this.originalConnection !== undefined) {
+			this.originalConnection?.socketManager.on('connected', (packet) => {
+				console.log('connected');
 				this.players = this.getPlayersFromPacket(packet);
-			}
-		});
-		this.originalConnection?.socketManager.on('disconnected', () => {
-			this.players = [];
-		});
-	}
+			});
+			this.originalConnection?.socketManager.on('roomUpdate', (packet) => {
+				console.log('room updated');
+				if (packet.players) {
+					this.players = this.getPlayersFromPacket(packet);
+				}
+			});
+			this.originalConnection?.socketManager.on('disconnected', () => {
+				this.players = [];
+			});
+		}
+	};
 
 	getConnectionBySlot(slot: number) {
 		return this.connections[slot];
@@ -116,6 +125,7 @@ class ConnectionManager {
 		this.setHostNameAndPort();
 
 		this.originalConnection = connection;
+		this.originalConnectionEventListeners();
 
 		return connection;
 	}
@@ -126,6 +136,8 @@ class ConnectionManager {
 			throw new Error('No active server to connect additional slots to.');
 		}
 
+		this.slotConnecting = true;
+
 		const connection = this.createConnection(slotName);
 
 		try {
@@ -135,6 +147,7 @@ class ConnectionManager {
 			throw err;
 		}
 
+		this.slotConnecting = false;
 		return connection;
 	}
 

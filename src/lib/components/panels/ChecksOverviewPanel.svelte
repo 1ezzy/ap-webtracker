@@ -95,16 +95,31 @@
 {#snippet connectionPanel()}
 	<button
 		class={[
-			'grid h-full w-64 min-w-64 grid-rows-2 justify-items-center gap-2',
-			'rounded-lg border-3 border-dashed border-secondary px-4 py-2',
-			'transition-[background-color] duration-150 hover:bg-secondary/50'
+			'grid h-full w-64 min-w-64  justify-items-center gap-2',
+			'rounded-lg border-3 border-dashed  px-4 py-2',
+			'transition-[background-color] duration-150',
+			{
+				'grid-rows-2': !connectionManager.slotConnecting,
+				'grid-rows-1': connectionManager.slotConnecting
+			},
+			{
+				'border-secondary': !connectionManager.slotConnecting,
+				'border-secondary/50': connectionManager.slotConnecting
+			},
+			{ 'hover:bg-secondary/50': !connectionManager.slotConnecting }
 		]}
 		onclick={() => {
-			modal?.showModal();
+			if (!connectionManager.slotConnecting) {
+				modal?.showModal();
+			}
 		}}
 	>
-		<span class="self-end">Add New Connection</span>
-		<Plus class="h-8 w-8 self-start"></Plus>
+		{#if !connectionManager.slotConnecting}
+			<span class="self-end">Add New Connection</span>
+			<Plus class="h-8 w-8 self-start"></Plus>
+		{:else}
+			<span class="w-3/4 self-center">Connecting another slot...</span>
+		{/if}
 	</button>
 {/snippet}
 
