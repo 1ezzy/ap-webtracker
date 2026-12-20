@@ -48,9 +48,13 @@
 	{let checksTotal = $derived(connection.checksTotal)}
 	<!-- svelte-ignore a11y_click_events_have_key_events -->
 	<div
-		class="relative flex h-full w-64 min-w-64 cursor-pointer flex-col gap-4 rounded-lg bg-secondary px-4 py-2"
-		class:border-4={activeGameIndex === index}
-		class:border-success={activeGameIndex === index}
+		class={[
+			'relative flex h-full w-64 min-w-64 flex-col',
+			'gap-4 rounded-lg bg-secondary px-4 py-2',
+			'cursor-pointer ring-offset-4 ring-offset-base-100',
+			{ 'ring-4': activeGameIndex === index },
+			{ 'ring-success': activeGameIndex === index }
+		]}
 		role="button"
 		tabindex={2}
 		onclick={() => {
@@ -104,38 +108,44 @@
 	</button>
 {/snippet}
 
+{#snippet additionalSlotsList()}
+	<div class="flex max-h-[50vh] w-full flex-col gap-4 overflow-y-scroll p-2">
+		{#each disconnectedPlayers as player, index (player?.slot)}
+			<label class="card flex-row rounded-md bg-base-300">
+				{let inputEl: HTMLInputElement;}
+				<input
+					type="radio"
+					name="card-player"
+					value="card-player-{index}"
+					onclick={() => {
+						if (player !== selectedSlot) {
+							selectedPlayerConnectionIndex = index;
+						}
+					}}
+					bind:this={inputEl}
+				/>
+				<div class="card-body cursor-pointer flex-row p-4">
+					<input
+						type="radio"
+						name="card-player-radio"
+						value="card-player-radio-{index}"
+						class="radio mt-0.5 radio-xs"
+						checked={player === selectedSlot}
+						onclick={() => {
+							inputEl.click();
+						}}
+					/>
+					<span>{player?.name}</span>
+				</div>
+			</label>
+		{/each}
+	</div>
+{/snippet}
+
 <dialog bind:this={modal} class="modal">
 	<form class="modal-box border-4 border-white" method="dialog">
 		<h3 class="mb-4 text-fluid-xl">Connect Additional Slot</h3>
-		<div class="flex max-h-[50vh] w-full flex-col gap-4 overflow-y-scroll px-2">
-			{#each disconnectedPlayers as player, index (player?.slot)}
-				<label class="card flex-row rounded-md bg-base-300">
-					<input
-						type="radio"
-						name="card-player"
-						value="card-player-{index}"
-						onclick={() => {
-							if (player !== selectedSlot) {
-								selectedPlayerConnectionIndex = index;
-							}
-						}}
-					/>
-					<div class="card-body cursor-pointer flex-row p-4">
-						<input
-							type="radio"
-							name="card-player-radio"
-							value="card-player-radio-{index}"
-							class="radio mt-0.5 radio-xs"
-							checked={player === selectedSlot}
-							onclick={(event) => {
-								event.preventDefault();
-							}}
-						/>
-						<span>{player?.name}</span>
-					</div>
-				</label>
-			{/each}
-		</div>
+		{@render additionalSlotsList()}
 		<div class="modal-action">
 			<div class="flex gap-2">
 				<button class="btn">Close</button>
