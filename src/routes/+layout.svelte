@@ -17,9 +17,14 @@
 
 <!-- DESKTOP VIEW -->
 <div
-	class={['bg-surface grid-rows-[min-content_1fr] text-white', 'hidden h-screen w-full md:grid']}
+	class={[
+		'bg-surface grid-rows-[min-content_1fr] text-white',
+		'grid w-full',
+		'max-w-md:min-h-screen h-full md:h-screen'
+	]}
 >
-	<header class="flex h-fit w-full flex-row justify-between">
+	<!-- DESKTOP HEADER -->
+	<header class="hidden h-fit w-full flex-row justify-between md:flex">
 		<div
 			class={[
 				'flex w-fit flex-row items-center justify-center gap-4',
@@ -35,25 +40,19 @@
 			</a>
 		</div>
 	</header>
-	<main
-		class={['flex h-full min-h-0 flex-1 flex-col', 'px-8 py-8 pt-4 2xl:px-16 2xl:py-16 2xl:pt-8']}
-	>
-		{@render children()}
-	</main>
-</div>
 
-<!-- MOBILE VIEW -->
-<div
-	class={[
-		'bg-surface grid-rows-[min-content_1fr] text-white',
-		'grid h-full min-h-screen w-full md:hidden'
-	]}
->
-	<header class="flex h-fit w-full flex-row justify-center gap-4 px-8 py-4">
+	<!-- MOBILE HEADER -->
+	<header class="flex h-fit w-full flex-row justify-center gap-4 px-8 py-4 md:hidden">
 		<img class="aspect-square h-8 w-fit" src={logo} alt="Archipelago Logo" />
 		<h1 class="text-fluid-lg">Archipelago Webtracker</h1>
 	</header>
-	<main class={['my-auto flex h-full flex-1 flex-col', 'px-8 py-8 pt-4']}>
+	<main
+		class={[
+			'flex h-full flex-1 flex-col',
+			'max-w-md:my-auto md:min-h-0',
+			'px-8 py-8 pt-4 2xl:px-16 2xl:py-16 2xl:pt-8'
+		]}
+	>
 		{@render children()}
 	</main>
 </div>
