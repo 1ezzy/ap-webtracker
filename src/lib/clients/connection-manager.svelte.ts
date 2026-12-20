@@ -1,4 +1,10 @@
-import type { MessageNode, Player } from 'archipelago.js';
+import type {
+	ConnectedPacket,
+	MessageNode,
+	Player,
+	PlayersManager,
+	RoomUpdatePacket
+} from 'archipelago.js';
 import { Connection } from './connection.svelte';
 import { SvelteSet } from 'svelte/reactivity';
 
@@ -13,10 +19,26 @@ const RECENT_MESSAGE_LIMIT = 200;
 const DEDUPE_WINDOW_MS = 500;
 
 class ConnectionManager {
+	// list of connections and reference to origial connection
 	connections = $state<Connection[]>([]);
+	originalConnection = $state<Connection>();
 
 	// list of messages from the archipelago multiworld
 	feed = $state<FeedMessage[]>([]);
+
+	// list of all the players in the room
+	originalConnectionPlayersManager = $derived<PlayersManager | undefined>(
+		this.originalConnection?.client.players
+	);
+	players = $derived<(Player | undefined)[] | undefined>(
+		this.originalConnectionPlayersManager?.teams[0]
+	);
+
+	// promise to fetch player statuses
+	private loadPlayerStatuses = async () => {
+		return Promise.all(this.players?.map(async (player) => await player?.fetchStatus()) ?? []);
+	};
+	playerStatusesPromise = $derived(this.loadPlayerStatuses());
 
 	// connection information (derived from initial connection)
 	public serverUrl: string | null = null;
@@ -36,10 +58,6 @@ class ConnectionManager {
 		return this.connections.some((connection) => connection.connected);
 	}
 
-	get players() {
-		return this.connections.find((connection) => connection.connected)?.players ?? [];
-	}
-
 	// returns a list of all connected slot IDs
 	get connectedSlots() {
 		const slots = new SvelteSet<number>();
@@ -53,14 +71,28 @@ class ConnectionManager {
 
 	// returns a list of all connected slot Player objects
 	get connectedPlayers() {
-		const connectedPlayers: (Player | null)[] = [];
+		const connectedPlayers: (Player | undefined)[] = [];
 		for (const connection of this.connections) {
 			if (connection.slotId !== null) {
-				connectedPlayers.push(this.players[connection.slotId - 1]);
+				connectedPlayers.push(this.players?.[connection.slotId - 1]);
 			}
 		}
 
 		return connectedPlayers;
+	}
+
+	constructor() {
+		this.originalConnection?.socketManager.on('connected', (packet) => {
+			this.players = this.getPlayersFromPacket(packet);
+		});
+		this.originalConnection?.socketManager.on('roomUpdate', (packet) => {
+			if (packet.players) {
+				this.players = this.getPlayersFromPacket(packet);
+			}
+		});
+		this.originalConnection?.socketManager.on('disconnected', () => {
+			this.players = [];
+		});
 	}
 
 	getConnectionBySlot(slot: number) {
@@ -82,6 +114,8 @@ class ConnectionManager {
 		this.password = password;
 
 		this.setHostNameAndPort();
+
+		this.originalConnection = connection;
 
 		return connection;
 	}
@@ -115,6 +149,14 @@ class ConnectionManager {
 	// returns information needed for the "add connection" UI functionality
 	getConnectionFormInfo() {
 		return { hostName: this.hostName, portNum: this.portNum };
+	}
+
+	private getPlayersFromPacket(packet: ConnectedPacket | RoomUpdatePacket) {
+		return (
+			packet.players?.map((networkPlayer) =>
+				this.originalConnectionPlayersManager?.findPlayer(networkPlayer.slot)
+			) ?? undefined
+		);
 	}
 
 	private setHostNameAndPort() {

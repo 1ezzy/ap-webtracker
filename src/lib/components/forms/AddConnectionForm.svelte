@@ -5,7 +5,7 @@
 
 	let connectedPlayers = $derived(connectionManager.connectedPlayers);
 	let disconnectedPlayers = $derived(
-		connectionManager.players.filter((player) => !connectedPlayers.includes(player))
+		connectionManager.players?.filter((player) => !connectedPlayers.includes(player))
 	);
 </script>
 

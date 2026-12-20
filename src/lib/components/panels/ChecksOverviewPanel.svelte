@@ -55,7 +55,7 @@
 					disconnectSlot(event, index);
 				}}
 			>
-				<X></X>
+				<X class="text-white"></X>
 			</button>
 		{/if}
 		<div class="flex flex-col">
