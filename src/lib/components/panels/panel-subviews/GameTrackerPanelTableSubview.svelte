@@ -5,11 +5,11 @@
 	let {
 		badges,
 		subviewTitle,
-		trackerTable
+		trackerWidget
 	}: {
-		badges: Snippet;
+		badges?: Snippet;
 		subviewTitle: string;
-		trackerTable: Snippet<[searchString: string | undefined]>;
+		trackerWidget: Snippet<[searchString?: string | undefined]>;
 	} = $props();
 
 	let searchString = $state<string | undefined>();
@@ -22,11 +22,13 @@
 		<h2 class="text-fluid-3xl leading-tight">
 			Game {subviewTitle}
 		</h2>
-		<div
-			class="flex flex-col items-start gap-4 md:mt-2 md:flex-row md:items-center md:gap-2 2xl:gap-4"
-		>
-			{@render badges()}
-		</div>
+		{#if badges}
+			<div
+				class="flex flex-col items-start gap-4 md:mt-2 md:flex-row md:items-center md:gap-2 2xl:gap-4"
+			>
+				{@render badges()}
+			</div>
+		{/if}
 	</div>
 	<div class="flex flex-row items-center gap-4 2xl:gap-8">
 		<label class="input w-full md:w-1/3">
@@ -39,5 +41,5 @@
 			/>
 		</label>
 	</div>
-	{@render trackerTable(searchString)}
+	{@render trackerWidget(searchString)}
 </div>
