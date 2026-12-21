@@ -82,8 +82,8 @@
 	<div class="w-full rounded-md border-4 border-primary p-4">
 		<button
 			class="btn btn-primary"
-			onclick={() => {
-				activeConnection.hintLocation();
+			onclick={async () => {
+				await activeConnection.hintLocation();
 			}}>Send Hint</button
 		>
 	</div>

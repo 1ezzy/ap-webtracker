@@ -21,7 +21,7 @@
 
 	let filteredChecks = $derived.by(() => {
 		let allChecksWithHinitedChecksMapped = checks.map((check) => {
-			return { hinted: activeConnection.hintedRemainingItems.includes(check), item: check };
+			return { hinted: activeConnection.remainingHintedItems.includes(check), item: check };
 		});
 
 		if (hideUnhinted) {

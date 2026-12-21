@@ -29,7 +29,7 @@
 </script>
 
 <div class="grid h-full grid-rows-[min-content_minmax(0,1fr)] gap-4 md:gap-2 2xl:gap-4">
-	<div class="flex flex-row items-center gap-4 2xl:gap-8">
+	<div class="flex flex-col items-center gap-4 py-1 md:flex-row md:gap-2 2xl:gap-4">
 		<label class="input w-full md:w-1/3">
 			<Search width="16" height="16" class="text-base-content/20"></Search>
 			<input

@@ -32,7 +32,7 @@ export class Connection {
 	// single slot game-specific information
 	gameName = $state<string>(this.client.game);
 	remainingItems = $state<Item[]>([]);
-	hintedRemainingItems = $derived(
+	remainingHintedItems = $derived(
 		this.remainingItems.filter((item) => {
 			return this.hints.map((hint) => hint.item.locationId).includes(item.locationId);
 		})
@@ -116,9 +116,11 @@ export class Connection {
 
 	// scouts a location in the multiworld from the list
 	// of missing locations and creates a hint for it
-	hintLocation() {
-		// if (this.allRoomGames) {
-		// 	console.log(this.allRoomGames);
-		// }
+	async hintLocation() {
+		const remainingUnhintedItems = this.remainingItems.filter(
+			(item) => !this.remainingHintedItems.includes(item)
+		);
+		const randomUnhintedItemIndex = Math.floor(Math.random() * remainingUnhintedItems.length);
+		await this.client.scout([remainingUnhintedItems[randomUnhintedItemIndex].locationId], 1);
 	}
 }
