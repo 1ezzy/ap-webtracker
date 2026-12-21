@@ -1,10 +1,4 @@
-import type {
-	ConnectedPacket,
-	MessageNode,
-	Player,
-	PlayersManager,
-	RoomUpdatePacket
-} from 'archipelago.js';
+import type { MessageNode, Player, PlayersManager } from 'archipelago.js';
 import { Connection } from './connection.svelte';
 import { SvelteMap, SvelteSet, SvelteURL } from 'svelte/reactivity';
 
@@ -155,14 +149,6 @@ class ConnectionManager {
 	// returns information needed for the "add connection" UI functionality
 	getConnectionFormInfo() {
 		return { hostName: this.hostName, portNum: this.portNum };
-	}
-
-	private getPlayersFromPacket(packet: ConnectedPacket | RoomUpdatePacket) {
-		return (
-			packet.players?.map((networkPlayer) =>
-				this.originalConnectionPlayersManager?.findPlayer(networkPlayer.slot)
-			) ?? undefined
-		);
 	}
 
 	private setHostNameAndPort() {

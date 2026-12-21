@@ -57,10 +57,10 @@
 
 {#snippet checksBadges()}
 	<div class="badge badge-md badge-secondary md:badge-lg">
-		Checks Obtained: {activeConnection.checksObtained}
+		Checks Obtained: {activeConnection.numChecksObtained}
 	</div>
 	<div class="badge badge-md badge-success md:badge-lg">
-		Checks Remaining: {activeConnection.checksTotal - activeConnection.checksObtained}
+		Checks Remaining: {activeConnection.checksTotal - activeConnection.numChecksObtained}
 	</div>
 {/snippet}
 

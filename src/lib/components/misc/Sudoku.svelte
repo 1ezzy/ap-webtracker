@@ -1,5 +1,11 @@
 <script lang="ts">
 	import { getSudoku } from 'sudoku-gen';
+	import { connectionManager } from '$lib/clients/connection-manager.svelte';
+	import { getUserContext } from '../views/connected-view-context';
+
+	const connectedViewConfiguration = $derived(getUserContext());
+	let activeGameIndex = $derived(connectedViewConfiguration.activeGameIndex);
+	let activeConnection = $derived(connectionManager.connections[activeGameIndex]);
 
 	let sudoku = $state(getSudoku('easy'));
 	let sudokuPuzzleInitial = $state(sudoku.puzzle);
@@ -74,6 +80,11 @@
 		</div>
 	</div>
 	<div class="w-full rounded-md border-4 border-primary p-4">
-		<button class="btn btn-primary">Send Hint</button>
+		<button
+			class="btn btn-primary"
+			onclick={() => {
+				activeConnection.hintLocation();
+			}}>Send Hint</button
+		>
 	</div>
 </div>

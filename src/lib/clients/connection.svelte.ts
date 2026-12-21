@@ -1,5 +1,6 @@
-import { Client, Item } from 'archipelago.js';
+import { Client, DataPackageManager, Item } from 'archipelago.js';
 import type {
+	GamePackage,
 	Hint,
 	ItemsManager,
 	MessageManager,
@@ -35,7 +36,7 @@ export class Connection {
 
 	// single slot slot-specific information
 	checksTotal = $state<number>(0);
-	checksObtained = $state<number>(0);
+	numChecksObtained = $state<number>(0);
 	hints = $state<Hint[]>([]);
 	hintCost = $state<number>(0);
 	hintPoints = $state<number>(0);
@@ -51,7 +52,7 @@ export class Connection {
 		this.socketManager.on('connected', (packet) => {
 			this.connected = true;
 
-			this.checksObtained = packet.checked_locations.length;
+			this.numChecksObtained = packet.checked_locations.length;
 			this.checksTotal = packet.missing_locations.length + packet.checked_locations.length;
 		});
 		this.socketManager.on('disconnected', () => {
@@ -63,7 +64,7 @@ export class Connection {
 
 		// messages received by the room manager
 		const syncRoomState = () => {
-			this.checksObtained = this.roomStateManager.checkedLocations.length;
+			this.numChecksObtained = this.roomStateManager.checkedLocations.length;
 			this.hintPoints = this.roomStateManager.hintPoints;
 			this.hintCost = this.roomStateManager.hintCost;
 
@@ -105,5 +106,13 @@ export class Connection {
 
 	disconnect() {
 		this.client.socket.disconnect();
+	}
+
+	// scouts a location in the multiworld from the list
+	// of missing locations and creates a hint for it
+	hintLocation() {
+		// if (this.allRoomGames) {
+		// 	console.log(this.allRoomGames);
+		// }
 	}
 }
