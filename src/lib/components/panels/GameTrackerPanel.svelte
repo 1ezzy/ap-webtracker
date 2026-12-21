@@ -35,10 +35,7 @@
 {/snippet}
 
 {#snippet checkTrackerTable(searchString: string | undefined)}
-	<CheckTrackerTable
-		activeSlotName={activeConnection.slotName}
-		checks={activeConnection.remainingItems}
-		{searchString}
+	<CheckTrackerTable {activeConnection} checks={activeConnection.remainingItems} {searchString}
 	></CheckTrackerTable>
 {/snippet}
 

@@ -1,21 +1,32 @@
 <script lang="ts">
 	import type { Item } from 'archipelago.js';
+	import type { Connection } from '$lib/clients/connection.svelte';
 
 	let {
 		checks,
-		activeSlotName,
+		activeConnection,
 		searchString
-	}: { checks: Item[]; activeSlotName: string; searchString: string | undefined } = $props();
+	}: {
+		checks: Item[];
+		activeConnection: Connection;
+		searchString: string | undefined;
+	} = $props();
+
+	let activeConnectionSlotName = $derived(activeConnection.slotName);
 
 	let filteredChecks = $derived.by(() => {
+		let allChecksWithHinitedChecksMapped = checks.map((check) => {
+			return { hinted: activeConnection.hintedRemainingItems.includes(check), item: check };
+			// return { hinted: true, item: check };
+		});
 		if (!searchString) {
-			return checks;
+			return allChecksWithHinitedChecksMapped;
 		}
 
-		return checks.filter(
+		return allChecksWithHinitedChecksMapped.filter(
 			(check) =>
-				check.locationName.toLowerCase().includes(searchString.toLowerCase()) ||
-				check.name.toLowerCase().includes(searchString.toLowerCase())
+				check.item.locationName.toLowerCase().includes(searchString.toLowerCase()) ||
+				check.item.name.toLowerCase().includes(searchString.toLowerCase())
 		);
 	});
 </script>
@@ -27,40 +38,50 @@
 		<table class="table w-full table-sm md:table-md">
 			<thead class="bg-primary text-primary-content">
 				<tr class="md:h-12">
-					<th class="table-cell w-1/4">Receiving Player</th>
-					<th class="table-cell w-1/4">Received Item</th>
 					<th class="table-cell w-1/4">Location Name (Check)</th>
+					<th class="table-cell w-1/4">Received Item</th>
+					<th class="table-cell w-1/4">Receiving Player</th>
 					<th class="table-cell w-1/4">Receiving Game</th>
 				</tr>
 			</thead>
 			<tbody>
-				{#each filteredChecks as check (check.locationId)}
+				{#each filteredChecks as check (check.item.locationId)}
 					<tr class="md:h-8">
-						<td
-							class={[
-								'table-cell min-w-fit text-nowrap',
-								{ 'text-green-500': check.receiver.name === activeSlotName },
-								{ 'text-white': check.receiver.name !== activeSlotName }
-							]}
-						>
-							{check.receiver}
+						<td class="table-cell min-w-48 text-blue-500">
+							{check.item.locationName}
 						</td>
 						<td
 							class={[
 								'table-cell min-w-48',
-								{ 'text-white': !check.progression && !check.useful && !check.trap },
-								{ 'text-green-500': check.progression },
-								{ 'text-yellow-500': check.useful },
-								{ 'text-red-500': check.trap }
+								{
+									'text-white':
+										!check.hinted ||
+										(!check.item.progression && !check.item.useful && !check.item.trap)
+								},
+								{ 'text-green-500': check.hinted && check.item.progression },
+								{ 'text-yellow-500': check.hinted && check.item.useful },
+								{ 'text-red-500': check.hinted && check.item.trap }
 							]}
 						>
-							{check.name}
+							{check.hinted ? check.item.name : 'Hint to see item'}
 						</td>
-						<td class="table-cell min-w-48 text-blue-500">
-							{check.locationName}
+						<td
+							class={[
+								'table-cell min-w-fit text-nowrap',
+								{
+									'text-white':
+										!check.hinted || check.item.receiver.name !== activeConnectionSlotName
+								},
+								{
+									'text-green-500':
+										check.hinted && check.item.receiver.name === activeConnectionSlotName
+								}
+							]}
+						>
+							{check.hinted ? check.item.receiver : 'Hint to see receiver'}
 						</td>
 						<td class="table-cell min-w-fit text-nowrap text-white">
-							{check.game}
+							{check.hinted ? check.item.game : 'Hint to see receiving game'}
 						</td>
 					</tr>
 				{/each}

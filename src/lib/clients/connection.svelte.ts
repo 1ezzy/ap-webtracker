@@ -1,6 +1,5 @@
-import { Client, DataPackageManager, Item } from 'archipelago.js';
+import { Client, Item } from 'archipelago.js';
 import type {
-	GamePackage,
 	Hint,
 	ItemsManager,
 	MessageManager,
@@ -33,6 +32,11 @@ export class Connection {
 	// single slot game-specific information
 	gameName = $state<string>(this.client.game);
 	remainingItems = $state<Item[]>([]);
+	hintedRemainingItems = $derived(
+		this.remainingItems.filter((item) => {
+			return this.hints.map((hint) => hint.item.locationId).includes(item.locationId);
+		})
+	);
 
 	// single slot slot-specific information
 	checksTotal = $state<number>(0);
@@ -69,7 +73,9 @@ export class Connection {
 			this.hintCost = this.roomStateManager.hintCost;
 
 			const missingItems = new SvelteSet(this.roomStateManager.missingLocations);
-			this.remainingItems = this.remainingItems.filter((item) => missingItems.has(item.locationId));
+			this.remainingItems = this.remainingItems?.filter((item) =>
+				missingItems.has(item.locationId)
+			);
 		};
 		this.roomStateManager.on('locationsChecked', syncRoomState);
 		this.roomStateManager.on('hintPointsUpdated', syncRoomState);
@@ -100,7 +106,7 @@ export class Connection {
 			this.connecting = false;
 
 			this.gameName = this.client.game;
-			this.remainingItems = await this.client.scout(this.roomStateManager?.missingLocations ?? []);
+			this.remainingItems = await this.client.scout(this.roomStateManager?.missingLocations);
 		}
 	}
 
