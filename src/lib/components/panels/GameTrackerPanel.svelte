@@ -29,13 +29,21 @@
 	});
 </script>
 
-{#snippet hintTrackerTable(searchString: string | undefined)}
-	<HintTrackerTable activeSlotName={activeConnection.slotName} items={mappedHints} {searchString}
+{#snippet hintTrackerTable(searchString: string)}
+	<HintTrackerTable
+		activeSlotName={activeConnection.slotName}
+		subviewTitle={subviewModel.subviews[0].subviewTitle}
+		items={mappedHints}
+		{searchString}
 	></HintTrackerTable>
 {/snippet}
 
-{#snippet checkTrackerTable(searchString: string | undefined)}
-	<CheckTrackerTable {activeConnection} checks={activeConnection.remainingItems} {searchString}
+{#snippet checkTrackerTable(searchString: string)}
+	<CheckTrackerTable
+		{activeConnection}
+		subviewTitle={subviewModel.subviews[1].subviewTitle}
+		checks={activeConnection.remainingItems}
+		{searchString}
 	></CheckTrackerTable>
 {/snippet}
 
