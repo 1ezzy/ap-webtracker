@@ -73,5 +73,7 @@
 			{/each}
 		</div>
 	</div>
-	<div class="w-full bg-amber-300"></div>
+	<div class="w-full rounded-md border-4 border-primary p-4">
+		<button class="btn btn-primary">Send Hint</button>
+	</div>
 </div>

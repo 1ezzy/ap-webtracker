@@ -29,7 +29,7 @@
 				<tr class="md:h-12">
 					<th class="table-cell w-1/4">Receiving Player</th>
 					<th class="table-cell w-1/4">Received Item</th>
-					<th class="table-cell w-1/4">Check</th>
+					<th class="table-cell w-1/4">Location Name (Check)</th>
 					<th class="table-cell w-1/4">Receiving Game</th>
 				</tr>
 			</thead>

@@ -3,11 +3,11 @@
 
 	let {
 		badges,
-		gameName,
+		subviewTitle,
 		trackerWidget
 	}: {
 		badges?: Snippet;
-		gameName: string;
+		subviewTitle: string;
 		trackerWidget: Snippet<[searchString?: string | undefined]>;
 	} = $props();
 
@@ -17,7 +17,7 @@
 <div class="grid h-full grid-rows-[min-content_minmax(0,1fr)] gap-4 md:gap-2 2xl:gap-4">
 	<div class="flex flex-col items-start gap-4 md:flex-row md:items-center 2xl:gap-8">
 		<h2 class="text-fluid-3xl leading-tight">
-			Hint Game - {gameName}
+			{subviewTitle}
 		</h2>
 		{#if badges}
 			<div

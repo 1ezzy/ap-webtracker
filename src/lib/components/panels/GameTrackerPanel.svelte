@@ -14,7 +14,11 @@
 	let activeConnection = $derived(connectionManager.connections[activeGameIndex]);
 
 	let subviewModel = $state({
-		subviews: ['Hints', 'Checks', 'Sudoku'],
+		subviews: [
+			{ tabLabel: 'Hints', subviewTitle: 'Hints' },
+			{ tabLabel: 'Checks', subviewTitle: 'Remaining Checks' },
+			{ tabLabel: 'Sudoku', subviewTitle: 'Sudoku Hintgame' }
+		],
 		selectedSubviewIndex: 0
 	});
 
@@ -43,7 +47,7 @@
 {/snippet}
 
 {#snippet hintsBadges()}
-	<div class="badge badge-md badge-info md:badge-lg">
+	<div class="badge badge-md badge-secondary md:badge-lg">
 		Hint Points: {activeConnection.hintPoints}pts
 	</div>
 	<div class="badge badge-md badge-success md:badge-lg">
@@ -52,7 +56,7 @@
 {/snippet}
 
 {#snippet checksBadges()}
-	<div class="badge badge-md badge-info md:badge-lg">
+	<div class="badge badge-md badge-secondary md:badge-lg">
 		Checks Obtained: {activeConnection.checksObtained}
 	</div>
 	<div class="badge badge-md badge-success md:badge-lg">
@@ -78,7 +82,7 @@
 	/>
 	<div class="tab-content overflow-y-hidden">
 		<GameTrackerPanelTableSubview
-			subviewTitle={subviewModel.subviews[subviewModel.selectedSubviewIndex]}
+			subviewTitle={subviewModel.subviews[subviewModel.selectedSubviewIndex].subviewTitle}
 			badges={hintsBadges}
 			trackerWidget={hintTrackerTable}
 		></GameTrackerPanelTableSubview>
@@ -98,7 +102,7 @@
 	/>
 	<div class="tab-content overflow-y-hidden">
 		<GameTrackerPanelTableSubview
-			subviewTitle={subviewModel.subviews[subviewModel.selectedSubviewIndex]}
+			subviewTitle={subviewModel.subviews[subviewModel.selectedSubviewIndex].subviewTitle}
 			badges={checksBadges}
 			trackerWidget={checkTrackerTable}
 		></GameTrackerPanelTableSubview>
@@ -118,7 +122,7 @@
 	/>
 	<div class="tab-content overflow-y-hidden">
 		<GameTrackerPanelGameSubview
-			gameName={subviewModel.subviews[subviewModel.selectedSubviewIndex]}
+			subviewTitle={subviewModel.subviews[subviewModel.selectedSubviewIndex].subviewTitle}
 			badges={sudokuBadges}
 			trackerWidget={sudokuGame}
 		></GameTrackerPanelGameSubview>

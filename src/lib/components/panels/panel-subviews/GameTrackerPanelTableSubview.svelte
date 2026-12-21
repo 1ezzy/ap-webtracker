@@ -20,7 +20,7 @@
 >
 	<div class="flex flex-col items-start gap-4 md:flex-row md:items-center 2xl:gap-8">
 		<h2 class="text-fluid-3xl leading-tight">
-			Game {subviewTitle}
+			{subviewTitle}
 		</h2>
 		{#if badges}
 			<div
