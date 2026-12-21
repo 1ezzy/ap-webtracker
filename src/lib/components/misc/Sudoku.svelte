@@ -1,8 +1,9 @@
 <script lang="ts">
 	import { getSudoku } from 'sudoku-gen';
 
-	const sudoku = $state(getSudoku('easy'));
-	const sudokuRows = $derived.by(() => {
+	let sudoku = $state(getSudoku('easy'));
+	let sudokuPuzzleInitial = $state(sudoku.puzzle);
+	let sudokuPuzzle = $derived.by(() => {
 		let rows = [];
 		let sudokuPuzzle = sudoku.puzzle;
 
@@ -12,7 +13,7 @@
 		return rows;
 	});
 
-	const getCellBorderClasses = (i: number, j: number) => {
+	const getCellBorderClasses = (i: number, j: number): string => {
 		let classes = '';
 
 		if (i !== 8) {
@@ -35,6 +36,10 @@
 
 		return classes;
 	};
+
+	const checkCellDisabled = (i: number, j: number): boolean => {
+		return sudokuPuzzleInitial.at(i * 9 + j) === '-' ? false : true;
+	};
 </script>
 
 <div class="flex h-full gap-4 2xl:gap-8">
@@ -42,7 +47,7 @@
 		<div
 			class="grid aspect-square grid-cols-9 grid-rows-9 items-center justify-items-center border-4 border-black bg-white"
 		>
-			{#each sudokuRows as row, i (i)}
+			{#each sudokuPuzzle as row, i (i)}
 				{#each row as cell, j (j)}
 					<div
 						class={[
@@ -51,13 +56,17 @@
 							getCellBorderClasses(i, j)
 						]}
 					>
+						{let isCellDisabled = $state(checkCellDisabled(i, j))}
 						<input
 							class={[
 								'h-full w-full text-center',
-								'inset-ring-success outline-none focus:inset-ring-4'
+								'inset-ring-success outline-none focus:inset-ring-4',
+								{ 'cursor-pointer': !isCellDisabled },
+								{ 'cursor-not-allowed': isCellDisabled }
 							]}
 							value={cell !== '-' ? cell : ''}
 							maxlength="1"
+							disabled={isCellDisabled}
 						/>
 					</div>
 				{/each}
