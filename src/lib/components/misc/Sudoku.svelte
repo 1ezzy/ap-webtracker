@@ -46,12 +46,19 @@
 				{#each row as cell, j (j)}
 					<div
 						class={[
-							'flex h-full w-full items-center justify-center',
+							'flex h-full w-full items-center justify-center p-px',
 							'text-fluid-base text-black',
 							getCellBorderClasses(i, j)
 						]}
 					>
-						{cell !== '-' ? cell : ''}
+						<input
+							class={[
+								'h-full w-full text-center',
+								'inset-ring-success outline-none focus:inset-ring-4'
+							]}
+							value={cell !== '-' ? cell : ''}
+							maxlength="1"
+						/>
 					</div>
 				{/each}
 			{/each}
