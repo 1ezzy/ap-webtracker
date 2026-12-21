@@ -85,7 +85,7 @@
 			subviewModel.selectedSubviewIndex = 0;
 		}}
 	/>
-	<div class="tab-content overflow-y-hidden">
+	<div class="tab-content">
 		<GameTrackerPanelTableSubview
 			subviewTitle={subviewModel.subviews[subviewModel.selectedSubviewIndex].subviewTitle}
 			badges={hintsBadges}
@@ -105,7 +105,7 @@
 			subviewModel.selectedSubviewIndex = 1;
 		}}
 	/>
-	<div class="tab-content overflow-y-hidden">
+	<div class="tab-content">
 		<GameTrackerPanelTableSubview
 			subviewTitle={subviewModel.subviews[subviewModel.selectedSubviewIndex].subviewTitle}
 			badges={checksBadges}
@@ -125,7 +125,7 @@
 			subviewModel.selectedSubviewIndex = 2;
 		}}
 	/>
-	<div class="tab-content overflow-y-hidden">
+	<div class="tab-content">
 		<GameTrackerPanelGameSubview
 			subviewTitle={subviewModel.subviews[subviewModel.selectedSubviewIndex].subviewTitle}
 			badges={sudokuBadges}
@@ -138,7 +138,7 @@
 	<h2
 		class={[
 			'w-full items-center gap-2 text-fluid-base md:flex md:text-fluid-lg',
-			'overflow-hidden  text-nowrap text-ellipsis'
+			'text-nowrap text-ellipsis'
 		]}
 	>
 		Game Tracker - {activeConnection.gameName}

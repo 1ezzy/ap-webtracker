@@ -2,6 +2,8 @@
 	import type { Item } from 'archipelago.js';
 	import type { Connection } from '$lib/clients/connection.svelte';
 	import Search from '@lucide/svelte/icons/search';
+	import Eye from '@lucide/svelte/icons/eye';
+	import EyeOff from '@lucide/svelte/icons/eye-off';
 
 	let {
 		checks,
@@ -20,8 +22,14 @@
 	let filteredChecks = $derived.by(() => {
 		let allChecksWithHinitedChecksMapped = checks.map((check) => {
 			return { hinted: activeConnection.hintedRemainingItems.includes(check), item: check };
-			// return { hinted: true, item: check };
 		});
+
+		if (hideUnhinted) {
+			allChecksWithHinitedChecksMapped = [
+				...allChecksWithHinitedChecksMapped.filter((check) => check.hinted === true)
+			];
+		}
+
 		if (!searchString) {
 			return allChecksWithHinitedChecksMapped;
 		}
@@ -32,12 +40,12 @@
 				check.item.name.toLowerCase().includes(searchString.toLowerCase())
 		);
 	});
+
+	let hideUnhinted = $state(true);
 </script>
 
-<div
-	class="grid h-full grid-rows-[min-content_minmax(0,1fr)] gap-4 overflow-x-hidden md:gap-2 2xl:gap-4"
->
-	<div class="flex flex-row items-center gap-4 2xl:gap-8">
+<div class="grid h-full grid-rows-[min-content_minmax(0,1fr)] gap-4 md:gap-2 2xl:gap-4">
+	<div class="flex flex-col items-center gap-4 py-1 md:flex-row md:gap-2 2xl:gap-4">
 		<label class="input w-full md:w-1/3">
 			<Search width="16" height="16" class="text-base-content/20"></Search>
 			<input
@@ -47,6 +55,19 @@
 				bind:value={searchString}
 			/>
 		</label>
+		<button
+			class="btn w-full border-2 btn-outline btn-primary md:w-fit"
+			onclick={() => {
+				hideUnhinted = !hideUnhinted;
+			}}
+		>
+			{#if hideUnhinted}
+				<Eye></Eye>
+			{:else}
+				<EyeOff></EyeOff>
+			{/if}
+			{hideUnhinted ? 'Show Unhinted' : 'Hide Unhinted'}
+		</button>
 	</div>
 	<div class="flex min-h-0 flex-1 flex-col overflow-x-scroll">
 		<div
