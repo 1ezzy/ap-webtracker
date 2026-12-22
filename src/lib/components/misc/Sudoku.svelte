@@ -253,146 +253,138 @@
 </script>
 
 {#snippet sudokuStartView()}
-	<div class="flex h-full items-center justify-center bg-white">
-		<form class="flex flex-col items-center justify-center gap-8 p-8">
-			<div class="flex flex-col items-center justify-center gap-4">
-				<span class="text-fluid-lg text-black">AP Webtracker Sudoku</span>
-				<button
-					class="btn btn-success"
-					onclick={() => {
-						generatePuzzle();
-					}}
-				>
-					Start Puzzle
-				</button>
-			</div>
-			<div
-				class="flex h-full w-full flex-col items-start justify-center gap-4 rounded-md bg-primary p-4"
+	<form class="flex flex-col items-center justify-center gap-8 p-8">
+		<div class="flex flex-col items-center justify-center gap-4">
+			<span class="text-fluid-lg text-black">AP Webtracker Sudoku</span>
+			<button
+				class="btn btn-success"
+				onclick={() => {
+					generatePuzzle();
+				}}
 			>
-				{#each difficulties as difficulty (difficulty.value)}
-					<div class="flex flex-col gap-1">
-						<div class="flex items-center gap-2">
-							<input
-								type="radio"
-								name="sudoku-difficulty-radios"
-								class="radio border-2 radio-sm"
-								checked={selectedDifficulty.value === difficulty.value}
-								bind:value={difficulty.value}
-								onclick={() => {
-									selectedDifficulty = difficulty;
-								}}
-							/>
-							<span class="text-fluid-sm text-primary-content">{difficulty.label}</span>
-						</div>
-						<div class="ml-8 text-fluid-xs">
-							<span>{difficulty.description}</span>
-						</div>
+				Start Puzzle
+			</button>
+		</div>
+		<div
+			class="flex h-full w-full flex-col items-start justify-center gap-4 rounded-md bg-primary p-4"
+		>
+			{#each difficulties as difficulty (difficulty.value)}
+				<div class="flex flex-col gap-1">
+					<div class="flex items-center gap-2">
+						<input
+							type="radio"
+							name="sudoku-difficulty-radios"
+							class="radio border-2 radio-sm"
+							checked={selectedDifficulty.value === difficulty.value}
+							bind:value={difficulty.value}
+							onclick={() => {
+								selectedDifficulty = difficulty;
+							}}
+						/>
+						<span class="text-fluid-sm text-primary-content">{difficulty.label}</span>
 					</div>
-				{/each}
-			</div>
-		</form>
-	</div>
+					<div class="ml-8 text-fluid-xs">
+						<span>{difficulty.description}</span>
+					</div>
+				</div>
+			{/each}
+		</div>
+	</form>
 {/snippet}
 
 {#snippet sudokuStartPanel()}
-	<div class="flex h-full w-full flex-col items-center gap-8">
-		<span class="text-center text-fluid-xl">Slot Information for Sudoku</span>
-		<div class="flex flex-col gap-2 rounded-md bg-accent p-4 text-center text-accent-content">
-			<span class="text-fluid-lg underline">{activeConnection.slotName}</span>
-			<span class="text-fluid-base">{checksRemaining} checks remaining</span>
-		</div>
+	<span class="text-center text-fluid-xl">Slot Information for Sudoku</span>
+	<div class="flex flex-col gap-2 rounded-md bg-accent p-4 text-center text-accent-content">
+		<span class="text-fluid-lg underline">{activeConnection.slotName}</span>
+		<span class="text-fluid-base">{checksRemaining} checks remaining</span>
 	</div>
 {/snippet}
 
 {#snippet sudokuBoard()}
-	<div class="flex h-full items-center justify-center bg-white">
-		<div
-			class="grid aspect-square grid-cols-9 grid-rows-9 items-center justify-items-center border-4 border-black"
-		>
-			{#each puzzleActive as row, i (i)}
-				{#each row as cell, j (j)}
-					{let cellValue = $derived(cell)}
-					<div
+	<div
+		class="grid aspect-square grid-cols-9 grid-rows-9 items-center justify-items-center border-4 border-black"
+	>
+		{#each puzzleActive as row, i (i)}
+			{#each row as cell, j (j)}
+				{let cellValue = $derived(cell)}
+				<div
+					class={[
+						'flex h-full w-full items-center justify-center p-px',
+						'text-fluid-base text-black',
+						getCellBorderTailwindClasses(i, j)
+					]}
+				>
+					{let isCellDisabled = $state(checkCellDisabled(i, j))}
+					<input
 						class={[
-							'flex h-full w-full items-center justify-center p-px',
-							'text-fluid-base text-black',
-							getCellBorderTailwindClasses(i, j)
+							'h-full w-full appearance-none text-center',
+							'inset-ring-success outline-none focus:inset-ring-4',
+							{ 'cursor-pointer': !isCellDisabled },
+							{ 'cursor-not-allowed': isCellDisabled }
 						]}
-					>
-						{let isCellDisabled = $state(checkCellDisabled(i, j))}
-						<input
-							class={[
-								'h-full w-full appearance-none text-center',
-								'inset-ring-success outline-none focus:inset-ring-4',
-								{ 'cursor-pointer': !isCellDisabled },
-								{ 'cursor-not-allowed': isCellDisabled }
-							]}
-							bind:value={cellValue}
-							type="number"
-							disabled={isCellDisabled}
-							onkeydown={(event) => handleCellKeydown(cellValue, event)}
-							oninput={(event) => handleCellInput(i, j, event)}
-						/>
-					</div>
-				{/each}
+						bind:value={cellValue}
+						type="number"
+						disabled={isCellDisabled}
+						onkeydown={(event) => handleCellKeydown(cellValue, event)}
+						oninput={(event) => handleCellInput(i, j, event)}
+					/>
+				</div>
 			{/each}
-		</div>
+		{/each}
 	</div>
 {/snippet}
 
 {#snippet sudokuBoardPanel()}
-	<div class="flex h-full w-full flex-col items-center gap-16">
-		<div class="flex flex-col items-center gap-2">
-			<span class="text-center text-fluid-xl">{selectedDifficulty.label} Sudoku</span>
-			<span class="flex w-fit gap-1 text-center text-fluid-base">
-				{puzzleTimerFormatted[0].toString().padStart(2, '0')}
-				<span class="animate-pulse">:</span>
-				{puzzleTimerFormatted[1].toString().padStart(2, '0')}
-				<span class="animate-pulse">:</span>
-				{puzzleTimerFormatted[2].toString().padStart(2, '0')}
-			</span>
-		</div>
-		<div class="my-auto flex flex-col gap-2 text-center">
-			{#if puzzleValid}
-				<button
-					class="btn btn-accent btn-lg"
-					onclick={() => {
-						forefitPuzzle();
-					}}
-				>
-					Start New Puzzle
-				</button>
-			{:else}
-				<button
-					class="btn btn-accent btn-lg"
-					onclick={() => {
-						checkPuzzleValid();
-					}}
-				>
-					Check Puzzle
-				</button>
-				<button
-					class="btn btn-accent btn-lg"
-					onclick={() => {
-						forefitPuzzle();
-					}}
-				>
-					Forefit
-				</button>
-			{/if}
-		</div>
-		<div class="flex flex-col gap-2 text-center">
-			<span class="text-center text-fluid-xl">Completion Status</span>
-			<span
-				class={[
-					'text-center text-fluid-base',
-					{ 'text-error': !puzzleValid },
-					{ 'text-success': puzzleValid }
-				]}
+	<div class="flex flex-col items-center gap-2">
+		<span class="text-center text-fluid-xl">{selectedDifficulty.label} Sudoku</span>
+		<span class="flex w-fit gap-1 text-center text-fluid-base">
+			{puzzleTimerFormatted[0].toString().padStart(2, '0')}
+			<span class="animate-pulse">:</span>
+			{puzzleTimerFormatted[1].toString().padStart(2, '0')}
+			<span class="animate-pulse">:</span>
+			{puzzleTimerFormatted[2].toString().padStart(2, '0')}
+		</span>
+	</div>
+	<div class="my-auto flex flex-col gap-4 text-center">
+		{#if puzzleValid}
+			<button
+				class="btn btn-accent btn-lg"
+				onclick={() => {
+					forefitPuzzle();
+				}}
 			>
-				{puzzleValid ? 'Complete!' : 'Incomplete'}
-			</span>
-		</div>
+				Start New Puzzle
+			</button>
+		{:else}
+			<button
+				class="btn btn-accent btn-lg"
+				onclick={() => {
+					checkPuzzleValid();
+				}}
+			>
+				Check Puzzle
+			</button>
+			<button
+				class="btn btn-accent btn-lg"
+				onclick={() => {
+					forefitPuzzle();
+				}}
+			>
+				Forefit
+			</button>
+		{/if}
+	</div>
+	<div class="flex flex-col gap-2 text-center">
+		<span class="text-center text-fluid-xl">Completion Status</span>
+		<span
+			class={[
+				'text-center text-fluid-base',
+				{ 'text-error': !puzzleValid },
+				{ 'text-success': puzzleValid }
+			]}
+		>
+			{puzzleValid ? 'Complete!' : 'Incomplete'}
+		</span>
 	</div>
 {/snippet}
 
@@ -461,7 +453,7 @@
 	}}
 >
 	<form class="modal-box max-w-fit border-4 border-white p-12" method="dialog">
-		<h3 class="mb-4 text-fluid-xl">Select Hint Reward</h3>
+		<h3 class="mb-4 text-fluid-xl">Select Hint Reward - {selectedDifficulty.label}</h3>
 		{@render hintRewardSelections()}
 		<div class="modal-action">
 			<div class="flex gap-2">
@@ -479,22 +471,28 @@
 	</form>
 </dialog>
 <div
-	class="grid w-full grid-cols-1 grid-rows-[1fr_auto] gap-4 2xl:h-full 2xl:w-fit 2xl:grid-cols-[auto_1fr] 2xl:grid-rows-1 2xl:gap-8"
+	class="grid w-full grid-cols-1 grid-rows-[1fr_auto] gap-4 2xl:h-full 2xl:grid-cols-[auto_1fr] 2xl:grid-rows-1 2xl:gap-8"
 >
 	<div
 		class="m-auto aspect-square h-full min-h-0 rounded-md border-4 border-primary 2xl:max-h-full"
 	>
-		{#if !sudoku}
-			{@render sudokuStartView()}
-		{:else}
-			{@render sudokuBoard()}
-		{/if}
+		<div class="flex h-full items-center justify-center bg-white">
+			{#if !sudoku}
+				{@render sudokuStartView()}
+			{:else}
+				{@render sudokuBoard()}
+			{/if}
+		</div>
 	</div>
-	<div class="px-4 max-2xl:min-h-40 2xl:w-2xs">
-		{#if !sudoku}
-			{@render sudokuStartPanel()}
-		{:else}
-			{@render sudokuBoardPanel()}
-		{/if}
+	<div class="px-4 max-2xl:min-h-40 2xl:w-full">
+		<div
+			class="flex h-full w-full flex-row items-center justify-center gap-8 2xl:flex-col 2xl:justify-start"
+		>
+			{#if !sudoku}
+				{@render sudokuStartPanel()}
+			{:else}
+				{@render sudokuBoardPanel()}
+			{/if}
+		</div>
 	</div>
 </div>
