@@ -188,18 +188,35 @@
 		if (i % 3 === 2) {
 			classes = classes.concat('border-b-black ');
 		} else {
-			classes = classes.concat('border-b-zinc-500 ');
+			classes = classes.concat('border-b-zinc-400 ');
 		}
 		if (j % 3 === 2) {
 			classes = classes.concat('border-r-black ');
 		} else {
-			classes = classes.concat('border-r-zinc-500 ');
+			classes = classes.concat('border-r-zinc-400 ');
 		}
 
 		return classes;
 	};
 
-	const checkCellDisabled = (i: number, j: number): boolean => {
+	const getCellWrapperBorderTailwindClasses = (i: number, j: number): string => {
+		let borderClassesBottom =
+			'before:content-[""] before:absolute before:bg-black before:bottom-0 before:left-0 before:w-full before:h-1 ';
+		let borderClassesRight =
+			'after:bottom-0 after:right-0 after:w-1 after:h-full after:content-[""] after:absolute after:bg-black  ';
+
+		let returnString = '';
+		if (i % 3 === 2 && i !== 8) {
+			returnString += borderClassesBottom;
+		}
+		if (j % 3 === 2 && j !== 8) {
+			returnString += borderClassesRight;
+		}
+
+		return returnString;
+	};
+
+	const checkCellStartingCell = (i: number, j: number): boolean => {
 		if (!puzzleInitial) {
 			return true;
 		}
@@ -325,30 +342,63 @@
 	<div
 		class="grid aspect-square grid-cols-9 grid-rows-9 items-center justify-items-center border-4 border-black"
 	>
+		{let focusedNumber = $state(0)}
 		{#each puzzleActive as row, i (i)}
 			{#each row as cell, j (j)}
-				{let cellValue = $derived(cell)}
-				<div
-					class={[
-						'flex h-full w-full items-center justify-center p-px',
-						'text-fluid-base text-black',
-						getCellBorderTailwindClasses(i, j)
-					]}
-				>
-					{let isCellDisabled = $state(checkCellDisabled(i, j))}
-					<input
+				<div class={['relative flex h-full w-full', getCellWrapperBorderTailwindClasses(i, j)]}>
+					{let cellValue = $derived(cell)}
+					{let isCellStartingCell = $state(checkCellStartingCell(i, j))}
+					<div
 						class={[
-							'h-full w-full appearance-none text-center',
-							'inset-ring-success outline-none focus:inset-ring-4',
-							{ 'cursor-pointer': !isCellDisabled },
-							{ 'cursor-not-allowed': isCellDisabled }
+							'flex h-full w-full items-center justify-center p-px',
+							'text-fluid-base text-black',
+							{ 'cursor-text': !isCellStartingCell },
+							getCellBorderTailwindClasses(i, j)
 						]}
-						bind:value={cellValue}
-						type="number"
-						disabled={isCellDisabled}
-						onkeydown={(event) => handleCellKeydown(cellValue, event)}
-						oninput={(event) => handleCellInput(i, j, event)}
-					/>
+					>
+						{#if isCellStartingCell}
+							<button
+								class={[
+									'h-full w-full cursor-pointer text-primary',
+									{ 'inset-ring-4 inset-ring-primary': focusedNumber === cellValue }
+								]}
+								onmousedown={() => {
+									if (cellValue) {
+										if (focusedNumber && focusedNumber === cellValue) {
+											focusedNumber = 0;
+										} else {
+											focusedNumber = cellValue;
+										}
+									}
+								}}
+							>
+								{cellValue}
+							</button>
+						{:else}
+							<input
+								class={[
+									'h-full w-full appearance-none text-center',
+									{ 'inset-ring-4 inset-ring-primary': focusedNumber === cellValue },
+									'outline-none focus:inset-ring-4 focus:inset-ring-success'
+								]}
+								type="number"
+								bind:value={cellValue}
+								onkeydown={(event) => handleCellKeydown(cellValue, event)}
+								oninput={(event) => handleCellInput(i, j, event)}
+								onmousedown={() => {
+									if (cellValue) {
+										if (focusedNumber && focusedNumber === cellValue) {
+											focusedNumber = 0;
+										} else {
+											focusedNumber = cellValue;
+										}
+									} else {
+										focusedNumber = 0;
+									}
+								}}
+							/>
+						{/if}
+					</div>
 				</div>
 			{/each}
 		{/each}
