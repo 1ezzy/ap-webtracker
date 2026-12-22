@@ -1,11 +1,12 @@
 <script lang="ts">
+	import { Item } from 'archipelago.js';
 	import { getSudoku } from 'sudoku-gen';
 	import logo from '$lib/assets/images/archipelago-logo.webp';
 	import { connectionManager } from '$lib/clients/connection-manager.svelte';
 	import { getUserContext } from '../views/connected-view-context';
+	import Trophy from '@lucide/svelte/icons/trophy';
 	import type { Difficulty } from 'sudoku-gen/dist/types/difficulty.type';
 	import type { Sudoku } from 'sudoku-gen/dist/types/sudoku.type';
-	import { Item } from 'archipelago.js';
 
 	let modal = $state<HTMLDialogElement | null>(null);
 
@@ -43,8 +44,8 @@
 	let puzzleValidError = $state(false);
 	let puzzleActive = $derived.by(() => {
 		let rows = [];
-		// let sudokuPuzzle = sudoku?.puzzle;
 		let sudokuPuzzle = sudoku?.puzzle;
+		// let sudokuPuzzle = sudoku?.solution;
 
 		if (!sudokuPuzzle) {
 			return;
@@ -123,18 +124,40 @@
 		puzzleValid = puzzleFlatToString === puzzleSolution;
 
 		if (puzzleValid) {
-			if (puzzleTimerInterval) {
-				clearInterval(puzzleTimerInterval);
-			}
-
-			hintLocationOptionsLocationIds = activeConnection.generateRandomUnhintedLocations(3);
-			modal?.showModal();
+			completePuzzle();
 		} else {
 			puzzleValidError = true;
 			setTimeout(() => {
 				puzzleValidError = false;
 			}, 5000);
 		}
+	};
+
+	const completePuzzle = (): void => {
+		if (puzzleTimerInterval) {
+			clearInterval(puzzleTimerInterval);
+		}
+
+		hintLocationOptionsLocationIds = activeConnection.generateRandomUnhintedLocations(
+			determineHintCountFromDifficulty()
+		);
+
+		if (hintLocationOptionsLocationIds.length > 0) {
+			modal?.showModal();
+		}
+	};
+
+	const determineHintCountFromDifficulty = (): number => {
+		let hintsToGenerate = 0;
+		if (selectedDifficulty.value === 'easy') {
+			hintsToGenerate = 1;
+		} else if (selectedDifficulty.value === 'medium' || selectedDifficulty.value === 'hard') {
+			hintsToGenerate = 3;
+		} else if (selectedDifficulty.value === 'expert') {
+			hintsToGenerate = 4;
+		}
+
+		return hintsToGenerate;
 	};
 
 	const forefitPuzzle = (): void => {
@@ -471,11 +494,20 @@
 {/snippet}
 
 {#snippet hintRewardSelections()}
+	{#if hintRewardOptions.length > 3}
+		{let hintRewardOptionsBonusOption = $derived(hintRewardOptions[3])}
+		<div role="alert" class="mb-2 alert alert-success">
+			<Trophy></Trophy>
+			<span>
+				Bonus Hint: {hintRewardOptionsBonusOption.name} for {hintRewardOptionsBonusOption.receiver}
+			</span>
+		</div>
+	{/if}
 	<div
-		class="grid grid-cols-(--reward-cols) flex-row gap-8 py-16"
-		style:--reward-cols={`repeat(${hintRewardOptions.length},minmax(0, 1fr))`}
+		class={['grid grid-cols-(--reward-cols) flex-row justify-items-center gap-8']}
+		style:--reward-cols={`repeat(${Math.min(3, hintRewardOptions.length)},minmax(0, 1fr))`}
 	>
-		{#each hintRewardOptions as option, index (index)}
+		{#each hintRewardOptions.slice(0, 3) as option, index (index)}
 			{@render hoverRewardCard(option, index)}
 		{/each}
 	</div>
@@ -501,7 +533,7 @@
 			]}
 		>
 			<div class="flex h-fit w-full items-start justify-center rounded-md bg-black/80 p-2">
-				<span class="line-clamp-2 text-center text-fluid-sm break-all">{item.name}</span>
+				<span class="line-clamp-2 text-center text-fluid-sm wrap-break-word">{item.name}</span>
 			</div>
 			<div class="h-full max-h-full self-center">
 				<img class="aspect-square h-full" src={logo} alt="Archipelago Logo" />
@@ -534,8 +566,15 @@
 		}
 	}}
 >
-	<form class="modal-box max-w-fit border-4 border-white p-12" method="dialog">
-		<h3 class="mb-4 text-fluid-xl">Select Hint Reward - {selectedDifficulty.label}</h3>
+	<form
+		class={[
+			'modal-box flex max-w-fit flex-col border-4 border-white p-12',
+			{ 'gap-12': hintRewardOptions.length < 4 },
+			{ 'gap-8': hintRewardOptions.length === 4 }
+		]}
+		method="dialog"
+	>
+		<h3 class="text-fluid-xl">Select Hint Reward - {selectedDifficulty.label}</h3>
 		{@render hintRewardSelections()}
 		<div class="modal-action">
 			<div class="flex gap-2">
