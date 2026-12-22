@@ -138,8 +138,6 @@
 	};
 
 	const forefitPuzzle = (): void => {
-		sudoku = undefined;
-
 		if (puzzleTimerInterval) {
 			clearInterval(puzzleTimerInterval);
 		}
@@ -147,11 +145,18 @@
 	};
 
 	const clearPuzzleState = (): void => {
+		// clear puzzle state
+		sudoku = undefined;
+
+		// clear derived active puzzle state
 		puzzleTimer = 0;
 		puzzleTimerInterval = undefined;
 		puzzleValid = false;
 		puzzleValidError = false;
+
+		// clear hint information
 		hintRewardSelectionIndex = -1;
+		hintLocationOptionsLocationIds = [];
 	};
 
 	const updateSudokuPuzzleCell = (i: number, j: number, value: string): void => {
