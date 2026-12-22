@@ -543,12 +543,17 @@
 			<div class="h-full max-h-full self-center">
 				<img class="aspect-square h-full" src={logo} alt="Archipelago Logo" />
 			</div>
+
 			<div
 				class="flex h-fit w-full items-center justify-center self-end rounded-md bg-white/80 p-2"
 			>
-				<span class={['text-center text-fluid-xs', getItemClassificationTailwindClass(item)]}>
-					{getItemClassification(item)}
-				</span>
+				{#if selectedDifficulty.value === 'hard' || selectedDifficulty.value === 'expert'}
+					<span class={['text-center text-fluid-xs', getItemClassificationTailwindClass(item)]}>
+						{getItemClassification(item)}
+					</span>
+				{:else}
+					<span class="text-center text-fluid-xs text-black"> Unknown item type </span>
+				{/if}
 			</div>
 		</div>
 		<div></div>
