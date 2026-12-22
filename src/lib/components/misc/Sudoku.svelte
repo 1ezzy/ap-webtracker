@@ -68,7 +68,45 @@
 	const updateSudokuPuzzleCell = (i: number, j: number, value: string): void => {
 		sudokuPuzzleArray[i][j] = Number(value);
 		sudokuPuzzleArray = [...sudokuPuzzleArray];
-		console.log(sudokuPuzzleArray);
+	};
+
+	const handleCellKeydown = (value: number | null, event: KeyboardEvent) => {
+		if (
+			event.getModifierState('Meta') ||
+			event.getModifierState('Control') ||
+			event.getModifierState('Alt')
+		) {
+			return;
+		}
+
+		if (event.key.length !== 1 || event.key === '\x00') {
+			return;
+		}
+
+		if ((event.key < '0' || event.key > '9') && event.key !== '.' && event.key !== '-') {
+			event.preventDefault();
+		}
+
+		if (value) {
+			event.preventDefault();
+		}
+	};
+
+	const handleCellInput = (
+		i: number,
+		j: number,
+		event: Event & {
+			currentTarget: EventTarget & HTMLInputElement;
+		}
+	) => {
+		const inputValue = event.currentTarget.value;
+		console.log(inputValue);
+		if (inputValue.length > 1) {
+			console.log(inputValue);
+			event.preventDefault();
+		} else {
+			updateSudokuPuzzleCell(i, j, inputValue);
+		}
 	};
 </script>
 
@@ -97,13 +135,9 @@
 							]}
 							bind:value={cellValue}
 							type="number"
-							min="0"
-							max="9"
-							maxlength="1"
 							disabled={isCellDisabled}
-							oninput={(event) => {
-								updateSudokuPuzzleCell(i, j, event.currentTarget.value);
-							}}
+							onkeydown={(event) => handleCellKeydown(cellValue, event)}
+							oninput={(event) => handleCellInput(i, j, event)}
 						/>
 					</div>
 				{/each}

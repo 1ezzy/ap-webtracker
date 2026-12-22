@@ -51,7 +51,6 @@
 		const connection = connectionManager.getConnectionBySlot(selectedSlot - 1);
 
 		if (!connection) {
-			console.log('returning 2!');
 			return;
 		}
 
