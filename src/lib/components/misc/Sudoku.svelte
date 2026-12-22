@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { getSudoku } from 'sudoku-gen';
+	import logo from '$lib/assets/images/archipelago-logo.webp';
 	import { connectionManager } from '$lib/clients/connection-manager.svelte';
 	import { getUserContext } from '../views/connected-view-context';
 	import type { Difficulty } from 'sudoku-gen/dist/types/difficulty.type';
@@ -113,7 +114,47 @@
 		}, 1000);
 	};
 
-	const getCellBorderClasses = (i: number, j: number): string => {
+	const checkPuzzleValid = (): void => {
+		if (!puzzleActive) {
+			return;
+		}
+		const puzzleFlatToString = puzzleActive.flat().join('');
+		puzzleValid = puzzleFlatToString === puzzleSolution;
+
+		if (puzzleValid) {
+			if (puzzleTimerInterval) {
+				clearInterval(puzzleTimerInterval);
+			}
+			hintLocationOptionsLocationIds = activeConnection.generateRandomUnhintedLocations(3);
+			modal?.showModal();
+		}
+	};
+
+	const forefitPuzzle = (): void => {
+		sudoku = undefined;
+
+		if (puzzleTimerInterval) {
+			clearInterval(puzzleTimerInterval);
+		}
+		puzzleTimer = 0;
+		puzzleTimerInterval = undefined;
+		puzzleValid = false;
+	};
+
+	const updateSudokuPuzzleCell = (i: number, j: number, value: string): void => {
+		if (!puzzleActive) {
+			return;
+		}
+		puzzleActive[i][j] = Number(value);
+		puzzleActive = [...puzzleActive];
+	};
+
+	const confirmHintRewardSelections = () => {
+		hintRewardSelectionIndex = -1;
+		modal?.close();
+	};
+
+	const getCellBorderTailwindClasses = (i: number, j: number): string => {
 		let classes = '';
 
 		if (i !== 8) {
@@ -144,37 +185,33 @@
 		return puzzleInitial.at(i * 9 + j) === '-' ? false : true;
 	};
 
-	const checkPuzzleValid = (): void => {
-		if (!puzzleActive) {
-			return;
+	const getItemClassification = (option: Item): string => {
+		if (option.progression) {
+			return 'Progression Item';
+		} else if (option.useful) {
+			return 'Useful Item';
+		} else if (option.trap) {
+			return 'Trap';
+		} else if (option.filler) {
+			return 'Filler Item';
 		}
-		const puzzleFlatToString = puzzleActive.flat().join('');
-		puzzleValid = puzzleFlatToString === puzzleSolution;
 
-		if (puzzleValid) {
-			hintLocationOptionsLocationIds = activeConnection.generateRandomUnhintedLocations(3);
-			modal?.showModal();
-		}
+		return 'Unknown Item';
 	};
 
-	const forefitPuzzle = (): void => {
-		sudoku = undefined;
-
-		clearInterval(puzzleTimerInterval);
-		puzzleTimer = 0;
-		puzzleTimerInterval = undefined;
-		puzzleValid = false;
-	};
-
-	const updateSudokuPuzzleCell = (i: number, j: number, value: string): void => {
-		if (!puzzleActive) {
-			return;
+	const getItemClassificationTailwindClass = (option: Item): string => {
+		if (option.progression) {
+			return 'text-green-500';
+		} else if (option.useful) {
+			return 'text-yellow-500';
+		} else if (option.trap) {
+			return 'text-red-500';
+		} else if (option.filler) {
+			return 'text-black';
 		}
-		puzzleActive[i][j] = Number(value);
-		puzzleActive = [...puzzleActive];
-	};
 
-	const confirmHintRewardSelections = () => {};
+		return 'text-black';
+	};
 
 	const handleCellKeydown = (value: number | null, event: KeyboardEvent) => {
 		if (
@@ -279,7 +316,7 @@
 						class={[
 							'flex h-full w-full items-center justify-center p-px',
 							'text-fluid-base text-black',
-							getCellBorderClasses(i, j)
+							getCellBorderTailwindClasses(i, j)
 						]}
 					>
 						{let isCellDisabled = $state(checkCellDisabled(i, j))}
@@ -365,22 +402,52 @@
 		style:--reward-cols={`repeat(${hintRewardOptions.length},minmax(0, 1fr))`}
 	>
 		{#each hintRewardOptions as option, index (index)}
-			<!-- svelte-ignore a11y_click_events_have_key_events -->
-			<div
-				class={[
-					'h-100 w-70 rounded-md bg-primary p-4',
-					'ring-offset-2 ring-offset-base-100',
-					{ 'ring-4 ring-success ': hintRewardSelectionIndex === index }
-				]}
-				role="button"
-				tabindex={1}
-				onclick={() => {
-					hintRewardSelectionIndex = index;
-				}}
-			>
-				{option}
-			</div>
+			{@render hoverRewardCard(option, index)}
 		{/each}
+	</div>
+{/snippet}
+
+{#snippet hoverRewardCard(item: Item, index: number)}
+	<!-- svelte-ignore a11y_click_events_have_key_events -->
+	<div
+		class="hover-3d"
+		role="button"
+		tabindex={1}
+		onclick={() => {
+			hintRewardSelectionIndex = index;
+		}}
+	>
+		<div
+			class={[
+				'h-80 w-60 p-4',
+				'grid grid-rows-3 justify-items-center gap-8',
+				'rounded-md border-4 border-white bg-white/70',
+				'ring-offset-2 ring-offset-base-100',
+				{ 'ring-4 ring-success ': hintRewardSelectionIndex === index }
+			]}
+		>
+			<div class="flex h-fit w-full items-start justify-center rounded-md bg-black/80 p-2">
+				<span class="line-clamp-2 text-center text-fluid-sm break-all">{item.name}</span>
+			</div>
+			<div class="h-full max-h-full self-center">
+				<img class="aspect-square h-full" src={logo} alt="Archipelago Logo" />
+			</div>
+			<div
+				class="flex h-fit w-full items-center justify-center self-end rounded-md bg-white/80 p-2"
+			>
+				<span class={['text-center text-fluid-xs', getItemClassificationTailwindClass(item)]}>
+					{getItemClassification(item)}
+				</span>
+			</div>
+		</div>
+		<div></div>
+		<div></div>
+		<div></div>
+		<div></div>
+		<div></div>
+		<div></div>
+		<div></div>
+		<div></div>
 	</div>
 {/snippet}
 
@@ -398,7 +465,6 @@
 		{@render hintRewardSelections()}
 		<div class="modal-action">
 			<div class="flex gap-2">
-				<button class="btn" disabled={hintRewardSelectionIndex < 0}> Close </button>
 				<button
 					class="btn btn-success"
 					disabled={hintRewardSelectionIndex < 0}
