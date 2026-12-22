@@ -46,7 +46,7 @@
 {#snippet gamePanel(connection: Connection, index: number)}
 	{let gameName = $derived(connection.gameName)}
 	{let slotName = $derived(connection.slotName)}
-	{let checksObtained = $derived(connection.checksObtained)}
+	{let numChecksObtained = $derived(connection.numChecksObtained)}
 	{let checksTotal = $derived(connection.checksTotal)}
 	<!-- svelte-ignore a11y_click_events_have_key_events -->
 	<div
@@ -58,7 +58,7 @@
 			{ 'ring-success': activeGameIndex === index }
 		]}
 		role="button"
-		tabindex={2}
+		tabindex={1}
 		onclick={() => {
 			connectedViewConfiguration.activeGameIndex = index;
 		}}
@@ -86,7 +86,7 @@
 		</div>
 		<div class="flex h-fit flex-col items-start justify-end leading-snug">
 			<div class="flex h-fit items-center gap-2">
-				<span class="text-fluid-xl">{checksObtained} / {checksTotal}</span>
+				<span class="text-fluid-xl">{numChecksObtained} / {checksTotal}</span>
 			</div>
 			<span class="text-fluid-xs text-base-100">checks</span>
 		</div>

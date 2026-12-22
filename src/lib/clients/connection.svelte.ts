@@ -32,10 +32,15 @@ export class Connection {
 	// single slot game-specific information
 	gameName = $state<string>(this.client.game);
 	remainingItems = $state<Item[]>([]);
+	remainingHintedItems = $derived(
+		this.remainingItems.filter((item) => {
+			return this.hints.map((hint) => hint.item.locationId).includes(item.locationId);
+		})
+	);
 
 	// single slot slot-specific information
 	checksTotal = $state<number>(0);
-	checksObtained = $state<number>(0);
+	numChecksObtained = $state<number>(0);
 	hints = $state<Hint[]>([]);
 	hintCost = $state<number>(0);
 	hintPoints = $state<number>(0);
@@ -51,7 +56,7 @@ export class Connection {
 		this.socketManager.on('connected', (packet) => {
 			this.connected = true;
 
-			this.checksObtained = packet.checked_locations.length;
+			this.numChecksObtained = packet.checked_locations.length;
 			this.checksTotal = packet.missing_locations.length + packet.checked_locations.length;
 		});
 		this.socketManager.on('disconnected', () => {
@@ -63,12 +68,14 @@ export class Connection {
 
 		// messages received by the room manager
 		const syncRoomState = () => {
-			this.checksObtained = this.roomStateManager.checkedLocations.length;
+			this.numChecksObtained = this.roomStateManager.checkedLocations.length;
 			this.hintPoints = this.roomStateManager.hintPoints;
 			this.hintCost = this.roomStateManager.hintCost;
 
 			const missingItems = new SvelteSet(this.roomStateManager.missingLocations);
-			this.remainingItems = this.remainingItems.filter((item) => missingItems.has(item.locationId));
+			this.remainingItems = this.remainingItems?.filter((item) =>
+				missingItems.has(item.locationId)
+			);
 		};
 		this.roomStateManager.on('locationsChecked', syncRoomState);
 		this.roomStateManager.on('hintPointsUpdated', syncRoomState);
@@ -99,11 +106,35 @@ export class Connection {
 			this.connecting = false;
 
 			this.gameName = this.client.game;
-			this.remainingItems = await this.client.scout(this.roomStateManager?.missingLocations ?? []);
+			this.remainingItems = await this.client.scout(this.roomStateManager?.missingLocations);
 		}
 	}
 
 	disconnect() {
 		this.client.socket.disconnect();
+	}
+
+	// scouts a location in the multiworld from the list
+	// of missing locations and creates a hint for it
+	async hintLocations(locationsIds: number[]) {
+		await this.client.scout(locationsIds, 1);
+	}
+
+	// generates a random list of unhinted locations IDs
+	generateRandomUnhintedLocations(locationCount: number) {
+		const remainingUnhintedItems = this.remainingItems.filter(
+			(item) => !this.remainingHintedItems.includes(item)
+		);
+
+		const locations: number[] = [];
+		for (let i = 0; i < locationCount; i++) {
+			while (!locations[i]) {
+				const newRandomInt = Math.floor(Math.random() * remainingUnhintedItems.length);
+				if (!locations.includes(newRandomInt)) {
+					locations.push(remainingUnhintedItems[newRandomInt].locationId);
+				}
+			}
+		}
+		return locations;
 	}
 }

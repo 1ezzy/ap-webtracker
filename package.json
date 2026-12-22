@@ -1,7 +1,7 @@
 {
 	"name": "ap-webtracker",
 	"private": true,
-	"version": "0.3.3",
+	"version": "0.4.0",
 	"type": "module",
 	"scripts": {
 		"dev": "vite dev",
@@ -39,6 +39,7 @@
 	},
 	"dependencies": {
 		"@lucide/svelte": "1.94.0",
-		"archipelago.js": "^2.1.0"
+		"archipelago.js": "^2.1.0",
+		"sudoku-gen": "^1.0.3"
 	}
 }
