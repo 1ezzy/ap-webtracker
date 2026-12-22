@@ -37,7 +37,7 @@
 <details
 	bind:open
 	class={[
-		'relative flex w-full flex-col max-md:max-h-150 md:h-full md:min-h-0',
+		'relative flex w-full flex-col max-lg:max-h-150 lg:h-full lg:min-h-0',
 		'details-content:flex details-content:min-h-0 details-content:flex-1 details-content:flex-col',
 		{ 'h-150': open }
 	]}

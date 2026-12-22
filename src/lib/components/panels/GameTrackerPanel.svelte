@@ -134,7 +134,7 @@
 	</div>
 {/snippet}
 
-<div class={['flex h-full w-full flex-col gap-4 overflow-hidden']}>
+<div class={['flex h-256 w-full flex-col gap-4 overflow-hidden max-lg:max-h-256 lg:h-full']}>
 	<h2
 		class={[
 			'w-full items-center gap-2 text-fluid-base md:flex md:text-fluid-lg',
