@@ -3,39 +3,39 @@
 
 @plugin 'daisyui' {
 }
-@plugin "daisyui/theme" {
-  name: "archipelago";
-  default: true;
-  prefersdark: true;
-  color-scheme: "dark";
-  --color-base-100: oklch(21% 0.006 285.885);
-  --color-base-200: oklch(27% 0.006 286.033);
-  --color-base-300: oklch(37% 0.013 285.805);
-  --color-base-content: oklch(96% 0.001 286.375);
-  --color-primary: hsl(351, 43%, 63%);
-  --color-primary-content: oklch(25% 0.092 26.042);
-  --color-secondary: hsl(233, 35%, 60%);
-  --color-secondary-content: oklch(21.7% 0.149 302.717);
-  --color-accent: hsl(53, 73%, 75%);
-  --color-accent-content: oklch(27% 0.046 192.524);
-  --color-neutral: oklch(37% 0.013 285.805);
-  --color-neutral-content: oklch(98% 0 0);
-  --color-info: oklch(82% 0.111 230.318);
-  --color-info-content: oklch(30% 0.056 229.695);
-  --color-success: hsl(120, 39%, 61%);
-  --color-success-content: oklch(26% 0.065 152.934);
-  --color-warning: hsl(23, 55%, 67%);
-  --color-warning-content: oklch(27% 0.077 45.635);
-  --color-error: oklch(70% 0.191 22.216);
-  --color-error-content: oklch(27% 0.105 12.094);
-  --radius-selector: 2rem;
-  --radius-field: 0.5rem;
-  --radius-box: 1rem;
-  --size-selector: 0.25rem;
-  --size-field: 0.25rem;
-  --border: 1px;
-  --depth: 0;
-  --noise: 0;
+@plugin 'daisyui/theme' {
+	name: 'archipelago';
+	default: true;
+	prefersdark: true;
+	color-scheme: 'dark';
+	--color-base-100: oklch(21% 0.006 285.885);
+	--color-base-200: oklch(27% 0.006 286.033);
+	--color-base-300: oklch(37% 0.013 285.805);
+	--color-base-content: oklch(96% 0.001 286.375);
+	--color-primary: hsl(351, 43%, 63%);
+	--color-primary-content: oklch(25% 0.092 26.042);
+	--color-secondary: hsl(233, 35%, 60%);
+	--color-secondary-content: oklch(21.7% 0.149 302.717);
+	--color-accent: hsl(53, 73%, 75%);
+	--color-accent-content: oklch(27% 0.046 192.524);
+	--color-neutral: oklch(37% 0.013 285.805);
+	--color-neutral-content: oklch(98% 0 0);
+	--color-info: oklch(82% 0.111 230.318);
+	--color-info-content: oklch(30% 0.056 229.695);
+	--color-success: hsl(120, 39%, 61%);
+	--color-success-content: oklch(26% 0.065 152.934);
+	--color-warning: hsl(23, 55%, 67%);
+	--color-warning-content: oklch(27% 0.077 45.635);
+	--color-error: oklch(70% 0.191 22.216);
+	--color-error-content: oklch(27% 0.105 12.094);
+	--radius-selector: 2rem;
+	--radius-field: 0.5rem;
+	--radius-box: 1rem;
+	--size-selector: 0.25rem;
+	--size-field: 0.25rem;
+	--border: 1px;
+	--depth: 0;
+	--noise: 0;
 }
 
 /* @link https://utopia.fyi/type/calculator?c=360,18,1.2,2560,20,1.25,5,2,&s=0.75|0.5|0.25,1.5|2|3|4|6,s-l&g=s,l,xl,12 */
@@ -55,14 +55,23 @@
 	font-weight: 600;
 }
 
-.font-times {
-  font-family: 'Open Sans';
+input::-webkit-outer-spin-button,
+input::-webkit-inner-spin-button {
+	-webkit-appearance: none;
+}
+
+input[type='number'] {
+	appearance: none;
+	-moz-appearance: textfield;
 }
 
 .font-times {
-  font-family: 'Times New Roman';
+	font-family: 'Open Sans';
 }
 
+.font-times {
+	font-family: 'Times New Roman';
+}
 
 @utility loader {
 	--size: 1px;
