@@ -117,7 +117,7 @@
 {#snippet sudokuTab()}
 	<input
 		type="radio"
-		class="tab mb-2"
+		class="tab mb-2 hidden lg:inline-flex"
 		name="game-tracker-panel-tabs-1"
 		value="game-tracker-panel-tab-3"
 		aria-label="Sudoku"
