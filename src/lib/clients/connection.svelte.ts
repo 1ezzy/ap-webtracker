@@ -116,11 +116,25 @@ export class Connection {
 
 	// scouts a location in the multiworld from the list
 	// of missing locations and creates a hint for it
-	async hintLocation() {
+	async hintLocations(locationsIds: number[]) {
+		await this.client.scout(locationsIds, 1);
+	}
+
+	// generates a random list of unhinted locations IDs
+	generateRandomUnhintedLocations(locationCount: number) {
 		const remainingUnhintedItems = this.remainingItems.filter(
 			(item) => !this.remainingHintedItems.includes(item)
 		);
-		const randomUnhintedItemIndex = Math.floor(Math.random() * remainingUnhintedItems.length);
-		await this.client.scout([remainingUnhintedItems[randomUnhintedItemIndex].locationId], 1);
+
+		const locations: number[] = [];
+		for (let i = 0; i < locationCount; i++) {
+			while (!locations[i]) {
+				const newRandomInt = Math.floor(Math.random() * remainingUnhintedItems.length);
+				if (!locations.includes(newRandomInt)) {
+					locations.push(remainingUnhintedItems[newRandomInt].locationId);
+				}
+			}
+		}
+		return locations;
 	}
 }

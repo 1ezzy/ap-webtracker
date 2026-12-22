@@ -1,9 +1,12 @@
 <script lang="ts">
 	import { getSudoku } from 'sudoku-gen';
-	import type { Difficulty } from 'sudoku-gen/dist/types/difficulty.type';
-	import type { Sudoku } from 'sudoku-gen/dist/types/sudoku.type';
 	import { connectionManager } from '$lib/clients/connection-manager.svelte';
 	import { getUserContext } from '../views/connected-view-context';
+	import type { Difficulty } from 'sudoku-gen/dist/types/difficulty.type';
+	import type { Sudoku } from 'sudoku-gen/dist/types/sudoku.type';
+	import { Item } from 'archipelago.js';
+
+	let modal = $state<HTMLDialogElement | null>(null);
 
 	const connectedViewConfiguration = $derived(getUserContext());
 	let activeGameIndex = $derived(connectedViewConfiguration.activeGameIndex);
@@ -38,7 +41,8 @@
 	let puzzleValid = $state(false);
 	let puzzleActive = $derived.by(() => {
 		let rows = [];
-		let sudokuPuzzle = sudoku?.puzzle;
+		// let sudokuPuzzle = sudoku?.puzzle;
+		let sudokuPuzzle = sudoku?.solution;
 
 		if (!sudokuPuzzle) {
 			return;
@@ -86,6 +90,16 @@
 
 		return timeSegments;
 	});
+
+	let hintLocationOptionsLocationIds = $state<number[]>([]);
+	let hintRewardOptions = $derived<Item[]>(
+		hintLocationOptionsLocationIds.map((locationId) => {
+			return activeConnection.remainingItems.filter((item) => {
+				return item.locationId === locationId;
+			})[0];
+		})
+	);
+	let hintRewardSelection = $state<number>();
 
 	const generatePuzzle = (): void => {
 		sudoku = getSudoku(selectedDifficulty.value as Difficulty);
@@ -136,6 +150,11 @@
 		}
 		const puzzleFlatToString = puzzleActive.flat().join('');
 		puzzleValid = puzzleFlatToString === puzzleSolution;
+
+		if (puzzleValid) {
+			hintLocationOptionsLocationIds = activeConnection.generateRandomUnhintedLocations(3);
+			modal?.showModal();
+		}
 	};
 
 	const forefitPuzzle = (): void => {
@@ -144,6 +163,7 @@
 		clearInterval(puzzleTimerInterval);
 		puzzleTimer = 0;
 		puzzleTimerInterval = undefined;
+		puzzleValid = false;
 	};
 
 	const updateSudokuPuzzleCell = (i: number, j: number, value: string): void => {
@@ -153,6 +173,8 @@
 		puzzleActive[i][j] = Number(value);
 		puzzleActive = [...puzzleActive];
 	};
+
+	const confirmHintRewardSelections = () => {};
 
 	const handleCellKeydown = (value: number | null, event: KeyboardEvent) => {
 		if (
@@ -294,22 +316,33 @@
 			</span>
 		</div>
 		<div class="my-auto flex flex-col gap-2 text-center">
-			<button
-				class="btn btn-accent btn-lg"
-				onclick={() => {
-					checkPuzzleValid();
-				}}
-			>
-				Check Puzzle</button
-			>
-			<button
-				class="btn btn-accent btn-lg"
-				onclick={() => {
-					forefitPuzzle();
-				}}
-			>
-				Forefit
-			</button>
+			{#if puzzleValid}
+				<button
+					class="btn btn-accent btn-lg"
+					onclick={() => {
+						forefitPuzzle();
+					}}
+				>
+					Start New Puzzle
+				</button>
+			{:else}
+				<button
+					class="btn btn-accent btn-lg"
+					onclick={() => {
+						checkPuzzleValid();
+					}}
+				>
+					Check Puzzle
+				</button>
+				<button
+					class="btn btn-accent btn-lg"
+					onclick={() => {
+						forefitPuzzle();
+					}}
+				>
+					Forefit
+				</button>
+			{/if}
 		</div>
 		<div class="flex flex-col gap-2 text-center">
 			<span class="text-center text-fluid-xl">Completion Status</span>
@@ -326,6 +359,42 @@
 	</div>
 {/snippet}
 
+{#snippet hintRewardSelections()}
+	<div class="">
+		{#each hintRewardOptions as option, index (index)}
+			{option}
+		{/each}
+	</div>
+{/snippet}
+
+<dialog
+	bind:this={modal}
+	class="modal"
+	onkeydown={(event) => {
+		if (event.key === 'ESC') {
+			event.preventDefault();
+		}
+	}}
+>
+	<form class="modal-box border-4 border-white" method="dialog">
+		<h3 class="mb-4 text-fluid-xl">Select Hint Reward</h3>
+		{@render hintRewardSelections()}
+		<div class="modal-action">
+			<div class="flex gap-2">
+				<button class="btn" disabled={!hintRewardSelection}> Close </button>
+				<button
+					class="btn btn-success"
+					disabled={!hintRewardSelection}
+					onclick={() => {
+						confirmHintRewardSelections();
+					}}
+				>
+					Select Reward
+				</button>
+			</div>
+		</div>
+	</form>
+</dialog>
 <div
 	class="grid w-full grid-cols-1 grid-rows-[1fr_auto] gap-4 2xl:h-full 2xl:w-fit 2xl:grid-cols-[auto_1fr] 2xl:grid-rows-1 2xl:gap-8"
 >
