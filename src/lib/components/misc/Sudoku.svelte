@@ -44,8 +44,7 @@
 	let puzzleValidError = $state(false);
 	let puzzleActive = $derived.by(() => {
 		let rows = [];
-		// let sudokuPuzzle = sudoku?.puzzle;
-		let sudokuPuzzle = sudoku?.solution;
+		let sudokuPuzzle = sudoku?.puzzle;
 
 		if (!sudokuPuzzle) {
 			return;
