@@ -44,8 +44,8 @@
 	let puzzleValidError = $state(false);
 	let puzzleActive = $derived.by(() => {
 		let rows = [];
-		let sudokuPuzzle = sudoku?.puzzle;
-		// let sudokuPuzzle = sudoku?.solution;
+		// let sudokuPuzzle = sudoku?.puzzle;
+		let sudokuPuzzle = sudoku?.solution;
 
 		if (!sudokuPuzzle) {
 			return;
@@ -192,7 +192,12 @@
 
 	const confirmHintRewardSelections = () => {
 		const selectedHintLocationId = hintRewardOptions[hintRewardSelectionIndex].locationId;
-		activeConnection.hintLocations([selectedHintLocationId]);
+
+		let finalHintLocationIds = [selectedHintLocationId];
+		if (hintRewardOptions.length > 3) {
+			finalHintLocationIds.push(hintRewardOptions[3].locationId);
+		}
+		activeConnection.hintLocations(finalHintLocationIds);
 
 		clearPuzzleState();
 		modal?.close();
