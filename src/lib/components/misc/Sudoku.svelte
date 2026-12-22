@@ -188,15 +188,32 @@
 		if (i % 3 === 2) {
 			classes = classes.concat('border-b-black ');
 		} else {
-			classes = classes.concat('border-b-zinc-500 ');
+			classes = classes.concat('border-b-zinc-300 ');
 		}
 		if (j % 3 === 2) {
 			classes = classes.concat('border-r-black ');
 		} else {
-			classes = classes.concat('border-r-zinc-500 ');
+			classes = classes.concat('border-r-zinc-300 ');
 		}
 
 		return classes;
+	};
+
+	const getCellWrapperBorderTailwindClasses = (i: number, j: number): string => {
+		let borderClassesBottom =
+			'before:content-[""] before:absolute before:bg-black before:bottom-0 before:left-0 before:w-full before:h-1 ';
+		let borderClassesRight =
+			'after:bottom-0 after:right-0 after:w-1 after:h-full after:content-[""] after:absolute after:bg-black  ';
+
+		let returnString = '';
+		if (i % 3 === 2) {
+			returnString += borderClassesBottom;
+		}
+		if (j % 3 === 2) {
+			returnString += borderClassesRight;
+		}
+
+		return returnString;
 	};
 
 	const checkCellDisabled = (i: number, j: number): boolean => {
@@ -327,28 +344,31 @@
 	>
 		{#each puzzleActive as row, i (i)}
 			{#each row as cell, j (j)}
-				{let cellValue = $derived(cell)}
-				<div
-					class={[
-						'flex h-full w-full items-center justify-center p-px',
-						'text-fluid-base text-black',
-						getCellBorderTailwindClasses(i, j)
-					]}
-				>
-					{let isCellDisabled = $state(checkCellDisabled(i, j))}
-					<input
+				<div class={['relative flex h-full w-full', getCellWrapperBorderTailwindClasses(i, j)]}>
+					{let cellValue = $derived(cell)}
+					<div
 						class={[
-							'h-full w-full appearance-none text-center',
-							'inset-ring-success outline-none focus:inset-ring-4',
-							{ 'cursor-pointer': !isCellDisabled },
-							{ 'cursor-not-allowed': isCellDisabled }
+							'flex h-full w-full items-center justify-center p-px',
+							'text-fluid-base text-black',
+							getCellBorderTailwindClasses(i, j)
 						]}
-						bind:value={cellValue}
-						type="number"
-						disabled={isCellDisabled}
-						onkeydown={(event) => handleCellKeydown(cellValue, event)}
-						oninput={(event) => handleCellInput(i, j, event)}
-					/>
+					>
+						{let isCellDisabled = $state(checkCellDisabled(i, j))}
+						<input
+							class={[
+								'h-full w-full appearance-none text-center',
+								'inset-ring-success outline-none focus:inset-ring-4',
+								{ 'cursor-pointer': !isCellDisabled },
+								{ 'cursor-not-allowed': isCellDisabled },
+								{ 'text-zinc-600': isCellDisabled }
+							]}
+							bind:value={cellValue}
+							type="number"
+							disabled={isCellDisabled}
+							onkeydown={(event) => handleCellKeydown(cellValue, event)}
+							oninput={(event) => handleCellInput(i, j, event)}
+						/>
+					</div>
 				</div>
 			{/each}
 		{/each}
