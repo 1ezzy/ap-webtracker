@@ -9,7 +9,7 @@
 	// let activeGameIndex = $derived(connectedViewConfiguration.activeGameIndex);
 	// let activeConnection = $derived(connectionManager.connections[activeGameIndex]);
 
-	let selectedDifficulty = $state<Difficulty>('easy');
+	let selectedDifficulty = $state({ label: 'Easy', value: 'easy', description: 'One random hint' });
 	let difficulties = $state([
 		{ label: 'Easy', value: 'easy', description: 'One random hint' },
 		{
@@ -66,8 +66,10 @@
 		return rows;
 	});
 
+	let puzzleTimer = $state(0);
+
 	const generatePuzzle = (): void => {
-		sudoku = getSudoku(selectedDifficulty);
+		sudoku = getSudoku(selectedDifficulty.value as Difficulty);
 	};
 
 	const getCellBorderClasses = (i: number, j: number): string => {
@@ -158,7 +160,7 @@
 
 {#snippet sudokuStartView()}
 	<div class="flex h-full items-center justify-center bg-white">
-		<form class="flex h-2/3 w-2/3 flex-col items-center justify-center gap-8">
+		<form class="flex flex-col items-center justify-center gap-8 p-8">
 			<div class="flex flex-col items-center justify-center gap-2">
 				<span class="text-fluid-lg text-black">AP Webtracker Sudoku</span>
 				<button
@@ -180,10 +182,10 @@
 								type="radio"
 								name="sudoku-difficulty-radios"
 								class="radio border-2 radio-sm"
-								checked={selectedDifficulty === difficulty.value}
+								checked={selectedDifficulty.value === difficulty.value}
 								bind:value={difficulty.value}
 								onclick={() => {
-									selectedDifficulty = difficulty.value as Difficulty;
+									selectedDifficulty = difficulty;
 								}}
 							/>
 							<span class="text-fluid-sm text-primary-content">{difficulty.label}</span>
@@ -199,64 +201,62 @@
 {/snippet}
 
 {#snippet sudokuBoard()}
-	<div
-		class="grid aspect-square grid-cols-9 grid-rows-9 items-center justify-items-center border-4 border-black bg-white"
-	>
-		{#each puzzleActive as row, i (i)}
-			{#each row as cell, j (j)}
-				{let cellValue = $derived(cell)}
-				<div
-					class={[
-						'flex h-full w-full items-center justify-center p-px',
-						'text-fluid-base text-black',
-						getCellBorderClasses(i, j)
-					]}
-				>
-					{let isCellDisabled = $state(checkCellDisabled(i, j))}
-					<input
+	<div class="flex h-full items-center justify-center bg-white">
+		<div
+			class="grid aspect-square grid-cols-9 grid-rows-9 items-center justify-items-center border-4 border-black"
+		>
+			{#each puzzleActive as row, i (i)}
+				{#each row as cell, j (j)}
+					{let cellValue = $derived(cell)}
+					<div
 						class={[
-							'h-full w-full appearance-none text-center',
-							'inset-ring-success outline-none focus:inset-ring-4',
-							{ 'cursor-pointer': !isCellDisabled },
-							{ 'cursor-not-allowed': isCellDisabled }
+							'flex h-full w-full items-center justify-center p-px',
+							'text-fluid-base text-black',
+							getCellBorderClasses(i, j)
 						]}
-						bind:value={cellValue}
-						type="number"
-						disabled={isCellDisabled}
-						onkeydown={(event) => handleCellKeydown(cellValue, event)}
-						oninput={(event) => handleCellInput(i, j, event)}
-					/>
-				</div>
+					>
+						{let isCellDisabled = $state(checkCellDisabled(i, j))}
+						<input
+							class={[
+								'h-full w-full appearance-none text-center',
+								'inset-ring-success outline-none focus:inset-ring-4',
+								{ 'cursor-pointer': !isCellDisabled },
+								{ 'cursor-not-allowed': isCellDisabled }
+							]}
+							bind:value={cellValue}
+							type="number"
+							disabled={isCellDisabled}
+							onkeydown={(event) => handleCellKeydown(cellValue, event)}
+							oninput={(event) => handleCellInput(i, j, event)}
+						/>
+					</div>
+				{/each}
 			{/each}
-		{/each}
+		</div>
 	</div>
 {/snippet}
 
 <div
 	class="grid h-full grid-cols-1 grid-rows-[1fr_auto] gap-4 2xl:grid-cols-[auto_1fr] 2xl:grid-rows-1 2xl:gap-8"
 >
-	<div class="m-auto aspect-square h-max max-h-full rounded-md border-4 border-primary">
+	<div
+		class="m-auto aspect-square h-full min-h-0 rounded-md border-4 border-primary 2xl:max-h-full"
+	>
 		{#if !sudoku}
 			{@render sudokuStartView()}
 		{:else}
 			{@render sudokuBoard()}
 		{/if}
 	</div>
-	<div class="w-full min-w-3xs rounded-md border-4 border-primary p-4">
-		<button class="btn btn-primary">Generate Puzzle</button>
-
-		<button
-			class="btn btn-primary"
-			onclick={() => {
-				checkPuzzleValid();
-			}}>Check Puzzle</button
-		>
-		<div class="">
-			{#if puzzleValid}
-				complete!
-			{:else}
-				incomplete
-			{/if}
-		</div>
+	<div class="w-full min-w-3xs rounded-md border-4 border-primary p-4 max-2xl:min-h-40">
+		{#if !sudoku}
+			<div class="flex h-full w-full flex-col items-center">
+				<span class="text-center text-fluid-xl">Slot Information for Sudoku</span>
+			</div>
+		{:else}
+			<div class="flex h-full w-full flex-col items-center">
+				<span class="text-center text-fluid-xl">Sudoku - {selectedDifficulty.label}</span>
+			</div>
+		{/if}
 	</div>
 </div>
