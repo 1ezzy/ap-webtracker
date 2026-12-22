@@ -2,12 +2,14 @@
 	import { connectionManager } from '$lib/clients/connection-manager.svelte';
 	import HintTrackerTable from '$lib/components/tables/HintTrackerTable.svelte';
 	import CheckTrackerTable from '$lib/components/tables/CheckTrackerTable.svelte';
-	import Sudoku from '$lib/components/misc/Sudoku.svelte';
+	import Sudoku from '$lib/components/games/sudoku/Sudoku.svelte';
+	import Minesweeper from '$lib/components/games/minesweeper/Minesweeper.svelte';
 	import GameTrackerPanelTableSubview from '$lib/components/panels/panel-subviews/GameTrackerPanelTableSubview.svelte';
 	import GameTrackerPanelGameSubview from '$lib/components/panels/panel-subviews/GameTrackerPanelGameSubview.svelte';
+	import { getUserContext } from '../views/connected-view-context';
 	import type { Hint } from 'archipelago.js';
 	import type { TableItem } from '$lib/types/table-item.types';
-	import { getUserContext } from '../views/connected-view-context';
+	import type { Snippet } from 'svelte';
 
 	const connectedViewConfiguration = $derived(getUserContext());
 	let activeGameIndex = $derived(connectedViewConfiguration.activeGameIndex);
@@ -15,9 +17,14 @@
 
 	let subviewModel = $state({
 		subviews: [
-			{ tabLabel: 'Hints', subviewTitle: 'Hints' },
-			{ tabLabel: 'Checks', subviewTitle: 'Remaining Checks' },
-			{ tabLabel: 'Sudoku', subviewTitle: 'Sudoku Hintgame' }
+			{ tabLabel: 'Hints', subviewTitle: 'Hints', panelSnippet: hintsTab },
+			{ tabLabel: 'Checks', subviewTitle: 'Remaining Checks', panelSnippet: checksTab },
+			{ tabLabel: 'Sudoku', subviewTitle: 'Sudoku Hintgame', panelSnippet: sudokuTab },
+			{
+				tabLabel: 'Minesweeper',
+				subviewTitle: 'Minesweeper Hintgame',
+				panelSnippet: minesweeperTab
+			}
 		],
 		selectedSubviewIndex: 0
 	});
@@ -51,6 +58,10 @@
 	<Sudoku></Sudoku>
 {/snippet}
 
+{#snippet minesweeperGame()}
+	<Minesweeper></Minesweeper>
+{/snippet}
+
 {#snippet hintsBadges()}
 	<div class="badge badge-md badge-secondary md:badge-lg">
 		Hint Points: {activeConnection.hintPoints}pts
@@ -69,69 +80,57 @@
 	</div>
 {/snippet}
 
-{#snippet sudokuBadges()}
+{#snippet newBadge()}
 	<div class="badge badge-md badge-success md:badge-lg">New!</div>
 {/snippet}
 
-{#snippet hintsTab()}
+{#snippet tabWrapper(index: number, label: string, tabContent: Snippet)}
 	<input
 		type="radio"
 		class="tab mb-2"
 		name="game-tracker-panel-tabs-1"
-		value="game-tracker-panel-tab-1"
-		aria-label="Hints"
-		checked
+		value={`game-tracker-panel-tab-${index}`}
+		aria-label={label}
+		checked={index === 0}
 		onclick={() => {
-			subviewModel.selectedSubviewIndex = 0;
+			subviewModel.selectedSubviewIndex = index;
 		}}
 	/>
 	<div class="tab-content">
-		<GameTrackerPanelTableSubview
-			subviewTitle={subviewModel.subviews[subviewModel.selectedSubviewIndex].subviewTitle}
-			badges={hintsBadges}
-			trackerWidget={hintTrackerTable}
-		></GameTrackerPanelTableSubview>
+		{@render tabContent()}
 	</div>
+{/snippet}
+
+{#snippet hintsTab()}
+	<GameTrackerPanelTableSubview
+		subviewTitle={subviewModel.subviews[subviewModel.selectedSubviewIndex].subviewTitle}
+		badges={hintsBadges}
+		trackerWidget={hintTrackerTable}
+	></GameTrackerPanelTableSubview>
 {/snippet}
 
 {#snippet checksTab()}
-	<input
-		type="radio"
-		class="tab mb-2"
-		name="game-tracker-panel-tabs-1"
-		value="game-tracker-panel-tab-2"
-		aria-label="Checks"
-		onclick={() => {
-			subviewModel.selectedSubviewIndex = 1;
-		}}
-	/>
-	<div class="tab-content">
-		<GameTrackerPanelTableSubview
-			subviewTitle={subviewModel.subviews[subviewModel.selectedSubviewIndex].subviewTitle}
-			badges={checksBadges}
-			trackerWidget={checkTrackerTable}
-		></GameTrackerPanelTableSubview>
-	</div>
+	<GameTrackerPanelTableSubview
+		subviewTitle={subviewModel.subviews[subviewModel.selectedSubviewIndex].subviewTitle}
+		badges={checksBadges}
+		trackerWidget={checkTrackerTable}
+	></GameTrackerPanelTableSubview>
 {/snippet}
 
 {#snippet sudokuTab()}
-	<input
-		type="radio"
-		class="tab mb-2 hidden lg:inline-flex"
-		name="game-tracker-panel-tabs-1"
-		value="game-tracker-panel-tab-3"
-		aria-label="Sudoku"
-		onclick={() => {
-			subviewModel.selectedSubviewIndex = 2;
-		}}
-	/>
-	<div class="tab-content">
-		<GameTrackerPanelGameSubview
-			subviewTitle={subviewModel.subviews[subviewModel.selectedSubviewIndex].subviewTitle}
-			badges={sudokuBadges}
-			trackerWidget={sudokuGame}
-		></GameTrackerPanelGameSubview>
-	</div>
+	<GameTrackerPanelGameSubview
+		subviewTitle={subviewModel.subviews[subviewModel.selectedSubviewIndex].subviewTitle}
+		badges={newBadge}
+		trackerWidget={sudokuGame}
+	></GameTrackerPanelGameSubview>
+{/snippet}
+
+{#snippet minesweeperTab()}
+	<GameTrackerPanelGameSubview
+		subviewTitle={subviewModel.subviews[subviewModel.selectedSubviewIndex].subviewTitle}
+		badges={newBadge}
+		trackerWidget={minesweeperGame}
+	></GameTrackerPanelGameSubview>
 {/snippet}
 
 <div class={['flex h-256 w-full flex-col gap-4 overflow-hidden max-lg:max-h-256 lg:h-full']}>
@@ -144,8 +143,8 @@
 		Game Tracker - {activeConnection.gameName}
 	</h2>
 	<div class="tabs-box tabs h-full w-full overflow-y-hidden border-4 border-primary p-4 md:p-8">
-		{@render hintsTab()}
-		{@render checksTab()}
-		{@render sudokuTab()}
+		{#each subviewModel.subviews as tab, index (index)}
+			{@render tabWrapper(index, tab.tabLabel, tab.panelSnippet)}
+		{/each}
 	</div>
 </div>

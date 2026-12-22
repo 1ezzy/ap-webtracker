@@ -3,10 +3,11 @@
 	import { getSudoku } from 'sudoku-gen';
 	import logo from '$lib/assets/images/archipelago-logo.webp';
 	import { connectionManager } from '$lib/clients/connection-manager.svelte';
-	import { getUserContext } from '../views/connected-view-context';
 	import Trophy from '@lucide/svelte/icons/trophy';
+	import { getUserContext } from '../../views/connected-view-context';
 	import type { Difficulty } from 'sudoku-gen/dist/types/difficulty.type';
 	import type { Sudoku } from 'sudoku-gen/dist/types/sudoku.type';
+	import HintRewardSelectionModal from '$lib/components/games/HintRewardSelectionModal.svelte';
 
 	let modal = $state<HTMLDialogElement | null>(null);
 
@@ -187,19 +188,6 @@
 		}
 		puzzleActive[i][j] = Number(value);
 		puzzleActive = [...puzzleActive];
-	};
-
-	const confirmHintRewardSelections = () => {
-		const selectedHintLocationId = hintRewardOptions[hintRewardSelectionIndex].locationId;
-
-		let finalHintLocationIds = [selectedHintLocationId];
-		if (hintRewardOptions.length > 3) {
-			finalHintLocationIds.push(hintRewardOptions[3].locationId);
-		}
-		activeConnection.hintLocations(finalHintLocationIds);
-
-		clearPuzzleState();
-		modal?.close();
 	};
 
 	const getCellBorderTailwindClasses = (i: number, j: number): string => {
@@ -566,40 +554,15 @@
 	</div>
 {/snippet}
 
-<dialog
-	bind:this={modal}
-	class="modal"
-	onkeydown={(event) => {
-		if (event.key === 'Escape') {
-			event.preventDefault();
-		}
-	}}
->
-	<form
-		class={[
-			'modal-box flex max-w-fit flex-col border-4 border-white p-12',
-			{ 'gap-12': hintRewardOptions.length < 4 },
-			{ 'gap-8': hintRewardOptions.length === 4 }
-		]}
-		method="dialog"
-	>
-		<h3 class="text-fluid-xl">Select Hint Reward - {selectedDifficulty.label}</h3>
-		{@render hintRewardSelections()}
-		<div class="modal-action">
-			<div class="flex gap-2">
-				<button
-					class="btn btn-success"
-					disabled={hintRewardSelectionIndex < 0}
-					onclick={() => {
-						confirmHintRewardSelections();
-					}}
-				>
-					Select Reward
-				</button>
-			</div>
-		</div>
-	</form>
-</dialog>
+<HintRewardSelectionModal
+	bind:modal
+	{activeConnection}
+	{hintRewardOptions}
+	{hintRewardSelectionIndex}
+	gameDifficulty={selectedDifficulty.label}
+	rewardSelectionSnippet={hintRewardSelections}
+	clearGameState={clearPuzzleState}
+></HintRewardSelectionModal>
 <div
 	class="grid w-full grid-cols-1 grid-rows-[1fr_auto] gap-4 2xl:h-full 2xl:grid-cols-[auto_1fr] 2xl:grid-rows-1 2xl:gap-8"
 >
