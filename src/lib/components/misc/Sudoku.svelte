@@ -143,10 +143,15 @@
 		if (puzzleTimerInterval) {
 			clearInterval(puzzleTimerInterval);
 		}
+		clearPuzzleState();
+	};
+
+	const clearPuzzleState = (): void => {
 		puzzleTimer = 0;
 		puzzleTimerInterval = undefined;
 		puzzleValid = false;
 		puzzleValidError = false;
+		hintRewardSelectionIndex = -1;
 	};
 
 	const updateSudokuPuzzleCell = (i: number, j: number, value: string): void => {
@@ -161,7 +166,7 @@
 		const selectedHintLocationId = hintRewardOptions[hintRewardSelectionIndex].locationId;
 		activeConnection.hintLocations([selectedHintLocationId]);
 
-		hintRewardSelectionIndex = -1;
+		clearPuzzleState();
 		modal?.close();
 	};
 
