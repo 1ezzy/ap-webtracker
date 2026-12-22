@@ -8,8 +8,10 @@
 	// let activeConnection = $derived(connectionManager.connections[activeGameIndex]);
 
 	let sudoku = $state(getSudoku('easy'));
-	let sudokuPuzzleInitial = $state(sudoku.puzzle);
-	let sudokuPuzzleArray = $derived.by(() => {
+	let puzzleInitial = $state(sudoku.puzzle);
+	let puzzleSolution = $state(sudoku.solution);
+	let puzzleValid = $state(false);
+	let puzzleActive = $derived.by(() => {
 		let rows = [];
 		let sudokuPuzzle = sudoku.puzzle;
 
@@ -62,12 +64,17 @@
 	};
 
 	const checkCellDisabled = (i: number, j: number): boolean => {
-		return sudokuPuzzleInitial.at(i * 9 + j) === '-' ? false : true;
+		return puzzleInitial.at(i * 9 + j) === '-' ? false : true;
+	};
+
+	const checkPuzzleValid = (): void => {
+		const puzzleFlatToString = puzzleActive.flat().join('');
+		puzzleValid = puzzleFlatToString === puzzleSolution;
 	};
 
 	const updateSudokuPuzzleCell = (i: number, j: number, value: string): void => {
-		sudokuPuzzleArray[i][j] = Number(value);
-		sudokuPuzzleArray = [...sudokuPuzzleArray];
+		puzzleActive[i][j] = Number(value);
+		puzzleActive = [...puzzleActive];
 	};
 
 	const handleCellKeydown = (value: number | null, event: KeyboardEvent) => {
@@ -83,7 +90,7 @@
 			return;
 		}
 
-		if ((event.key < '0' || event.key > '9') && event.key !== '.' && event.key !== '-') {
+		if ((event.key < '1' || event.key > '9') && event.key !== '.' && event.key !== '-') {
 			event.preventDefault();
 		}
 
@@ -100,9 +107,8 @@
 		}
 	) => {
 		const inputValue = event.currentTarget.value;
-		console.log(inputValue);
+
 		if (inputValue.length > 1) {
-			console.log(inputValue);
 			event.preventDefault();
 		} else {
 			updateSudokuPuzzleCell(i, j, inputValue);
@@ -115,7 +121,7 @@
 		<div
 			class="grid aspect-square grid-cols-9 grid-rows-9 items-center justify-items-center border-4 border-black bg-white"
 		>
-			{#each sudokuPuzzleArray as row, i (i)}
+			{#each puzzleActive as row, i (i)}
 				{#each row as cell, j (j)}
 					{let cellValue = $derived(cell)}
 					<div
@@ -145,12 +151,18 @@
 		</div>
 	</div>
 	<div class="w-full rounded-md border-4 border-primary p-4">
-		{sudokuPuzzleArray}
-		<!-- <button
+		<button
 			class="btn btn-primary"
-			onclick={async () => {
-				await activeConnection.hintLocation();
-			}}>Send Hint</button
-		> -->
+			onclick={() => {
+				checkPuzzleValid();
+			}}>Check Puzzle</button
+		>
+		<div class="">
+			{#if puzzleValid}
+				complete!
+			{:else}
+				incomplete
+			{/if}
+		</div>
 	</div>
 </div>
