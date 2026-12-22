@@ -99,7 +99,7 @@
 			})[0];
 		})
 	);
-	let hintRewardSelection = $state<number>();
+	let hintRewardSelectionIndex = $state<number>(-1);
 
 	const generatePuzzle = (): void => {
 		sudoku = getSudoku(selectedDifficulty.value as Difficulty);
@@ -218,7 +218,7 @@
 {#snippet sudokuStartView()}
 	<div class="flex h-full items-center justify-center bg-white">
 		<form class="flex flex-col items-center justify-center gap-8 p-8">
-			<div class="flex flex-col items-center justify-center gap-2">
+			<div class="flex flex-col items-center justify-center gap-4">
 				<span class="text-fluid-lg text-black">AP Webtracker Sudoku</span>
 				<button
 					class="btn btn-success"
@@ -230,11 +230,11 @@
 				</button>
 			</div>
 			<div
-				class="flex h-full w-full flex-col items-start justify-center gap-4 rounded-md border-4 border-black bg-primary p-4"
+				class="flex h-full w-full flex-col items-start justify-center gap-4 rounded-md bg-primary p-4"
 			>
 				{#each difficulties as difficulty (difficulty.value)}
 					<div class="flex flex-col gap-1">
-						<div class="flex items-center gap-1">
+						<div class="flex items-center gap-2">
 							<input
 								type="radio"
 								name="sudoku-difficulty-radios"
@@ -247,7 +247,7 @@
 							/>
 							<span class="text-fluid-sm text-primary-content">{difficulty.label}</span>
 						</div>
-						<div class="ml-6 text-fluid-xs">
+						<div class="ml-8 text-fluid-xs">
 							<span>{difficulty.description}</span>
 						</div>
 					</div>
@@ -360,9 +360,26 @@
 {/snippet}
 
 {#snippet hintRewardSelections()}
-	<div class="">
+	<div
+		class="grid grid-cols-(--reward-cols) flex-row gap-8 py-16"
+		style:--reward-cols={`repeat(${hintRewardOptions.length},minmax(0, 1fr))`}
+	>
 		{#each hintRewardOptions as option, index (index)}
-			{option}
+			<!-- svelte-ignore a11y_click_events_have_key_events -->
+			<div
+				class={[
+					'h-100 w-70 rounded-md bg-primary p-4',
+					'ring-offset-2 ring-offset-base-100',
+					{ 'ring-4 ring-success ': hintRewardSelectionIndex === index }
+				]}
+				role="button"
+				tabindex={1}
+				onclick={() => {
+					hintRewardSelectionIndex = index;
+				}}
+			>
+				{option}
+			</div>
 		{/each}
 	</div>
 {/snippet}
@@ -371,20 +388,20 @@
 	bind:this={modal}
 	class="modal"
 	onkeydown={(event) => {
-		if (event.key === 'ESC') {
+		if (event.key === 'Escape') {
 			event.preventDefault();
 		}
 	}}
 >
-	<form class="modal-box border-4 border-white" method="dialog">
+	<form class="modal-box max-w-fit border-4 border-white p-12" method="dialog">
 		<h3 class="mb-4 text-fluid-xl">Select Hint Reward</h3>
 		{@render hintRewardSelections()}
 		<div class="modal-action">
 			<div class="flex gap-2">
-				<button class="btn" disabled={!hintRewardSelection}> Close </button>
+				<button class="btn" disabled={hintRewardSelectionIndex < 0}> Close </button>
 				<button
 					class="btn btn-success"
-					disabled={!hintRewardSelection}
+					disabled={hintRewardSelectionIndex < 0}
 					onclick={() => {
 						confirmHintRewardSelections();
 					}}

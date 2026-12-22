@@ -58,7 +58,7 @@
 			{ 'ring-success': activeGameIndex === index }
 		]}
 		role="button"
-		tabindex={2}
+		tabindex={1}
 		onclick={() => {
 			connectedViewConfiguration.activeGameIndex = index;
 		}}
