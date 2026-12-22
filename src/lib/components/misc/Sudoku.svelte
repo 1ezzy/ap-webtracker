@@ -150,6 +150,9 @@
 	};
 
 	const confirmHintRewardSelections = () => {
+		const selectedHintLocationId = hintRewardOptions[hintRewardSelectionIndex].locationId;
+		activeConnection.hintLocations([selectedHintLocationId]);
+
 		hintRewardSelectionIndex = -1;
 		modal?.close();
 	};
