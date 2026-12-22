@@ -2,12 +2,14 @@
 	import { getSudoku } from 'sudoku-gen';
 	import type { Difficulty } from 'sudoku-gen/dist/types/difficulty.type';
 	import type { Sudoku } from 'sudoku-gen/dist/types/sudoku.type';
-	// import { connectionManager } from '$lib/clients/connection-manager.svelte';
-	// import { getUserContext } from '../views/connected-view-context';
+	import { connectionManager } from '$lib/clients/connection-manager.svelte';
+	import { getUserContext } from '../views/connected-view-context';
 
-	// const connectedViewConfiguration = $derived(getUserContext());
-	// let activeGameIndex = $derived(connectedViewConfiguration.activeGameIndex);
-	// let activeConnection = $derived(connectionManager.connections[activeGameIndex]);
+	const connectedViewConfiguration = $derived(getUserContext());
+	let activeGameIndex = $derived(connectedViewConfiguration.activeGameIndex);
+	let activeConnection = $derived(connectionManager.connections[activeGameIndex]);
+
+	let checksRemaining = $derived(activeConnection.checksTotal - activeConnection.numChecksObtained);
 
 	let selectedDifficulty = $state({ label: 'Easy', value: 'easy', description: 'One random hint' });
 	let difficulties = $state([
@@ -66,10 +68,35 @@
 		return rows;
 	});
 
-	let puzzleTimer = $state(0);
+	let puzzleTimer = $state<number>(0);
+	let puzzleTimerInterval = $state<NodeJS.Timeout | undefined>();
+	let puzzleTimerFormatted = $derived.by(() => {
+		let timeSegments = [0, 0, 0];
+
+		if (puzzleTimer > 3600) {
+			timeSegments[0] = Math.floor(puzzleTimer / 60);
+			timeSegments = [...timeSegments];
+		}
+		if (puzzleTimer > 60) {
+			timeSegments[1] = Math.floor(puzzleTimer / 60) % 60;
+			timeSegments = [...timeSegments];
+		}
+		timeSegments[2] = puzzleTimer % 60;
+		timeSegments = [...timeSegments];
+
+		return timeSegments;
+	});
 
 	const generatePuzzle = (): void => {
 		sudoku = getSudoku(selectedDifficulty.value as Difficulty);
+
+		stopwatch();
+	};
+
+	const stopwatch = (): void => {
+		puzzleTimerInterval ??= setInterval(() => {
+			puzzleTimer++;
+		}, 1000);
 	};
 
 	const getCellBorderClasses = (i: number, j: number): string => {
@@ -109,6 +136,14 @@
 		}
 		const puzzleFlatToString = puzzleActive.flat().join('');
 		puzzleValid = puzzleFlatToString === puzzleSolution;
+	};
+
+	const forefitPuzzle = (): void => {
+		sudoku = undefined;
+
+		clearInterval(puzzleTimerInterval);
+		puzzleTimer = 0;
+		puzzleTimerInterval = undefined;
 	};
 
 	const updateSudokuPuzzleCell = (i: number, j: number, value: string): void => {
@@ -173,7 +208,7 @@
 				</button>
 			</div>
 			<div
-				class="flex h-full w-full flex-col items-start justify-center gap-4 rounded-md bg-primary p-4"
+				class="flex h-full w-full flex-col items-start justify-center gap-4 rounded-md border-4 border-black bg-primary p-4"
 			>
 				{#each difficulties as difficulty (difficulty.value)}
 					<div class="flex flex-col gap-1">
@@ -197,6 +232,16 @@
 				{/each}
 			</div>
 		</form>
+	</div>
+{/snippet}
+
+{#snippet sudokuStartPanel()}
+	<div class="flex h-full w-full flex-col items-center gap-8">
+		<span class="text-center text-fluid-xl">Slot Information for Sudoku</span>
+		<div class="flex flex-col gap-2 rounded-md bg-accent p-4 text-center text-accent-content">
+			<span class="text-fluid-lg underline">{activeConnection.slotName}</span>
+			<span class="text-fluid-base">{checksRemaining} checks remaining</span>
+		</div>
 	</div>
 {/snippet}
 
@@ -236,8 +281,53 @@
 	</div>
 {/snippet}
 
+{#snippet sudokuBoardPanel()}
+	<div class="flex h-full w-full flex-col items-center gap-16">
+		<div class="flex flex-col items-center gap-2">
+			<span class="text-center text-fluid-xl">{selectedDifficulty.label} Sudoku</span>
+			<span class="flex w-fit gap-1 text-center text-fluid-base">
+				{puzzleTimerFormatted[0].toString().padStart(2, '0')}
+				<span class="animate-pulse">:</span>
+				{puzzleTimerFormatted[1].toString().padStart(2, '0')}
+				<span class="animate-pulse">:</span>
+				{puzzleTimerFormatted[2].toString().padStart(2, '0')}
+			</span>
+		</div>
+		<div class="my-auto flex flex-col gap-2 text-center">
+			<button
+				class="btn btn-accent btn-lg"
+				onclick={() => {
+					checkPuzzleValid();
+				}}
+			>
+				Check Puzzle</button
+			>
+			<button
+				class="btn btn-accent btn-lg"
+				onclick={() => {
+					forefitPuzzle();
+				}}
+			>
+				Forefit
+			</button>
+		</div>
+		<div class="flex flex-col gap-2 text-center">
+			<span class="text-center text-fluid-xl">Completion Status</span>
+			<span
+				class={[
+					'text-center text-fluid-base',
+					{ 'text-error': !puzzleValid },
+					{ 'text-success': puzzleValid }
+				]}
+			>
+				{puzzleValid ? 'Complete!' : 'Incomplete'}
+			</span>
+		</div>
+	</div>
+{/snippet}
+
 <div
-	class="grid h-full grid-cols-1 grid-rows-[1fr_auto] gap-4 2xl:grid-cols-[auto_1fr] 2xl:grid-rows-1 2xl:gap-8"
+	class="grid w-full grid-cols-1 grid-rows-[1fr_auto] gap-4 2xl:h-full 2xl:w-fit 2xl:grid-cols-[auto_1fr] 2xl:grid-rows-1 2xl:gap-8"
 >
 	<div
 		class="m-auto aspect-square h-full min-h-0 rounded-md border-4 border-primary 2xl:max-h-full"
@@ -248,15 +338,11 @@
 			{@render sudokuBoard()}
 		{/if}
 	</div>
-	<div class="w-full min-w-3xs rounded-md border-4 border-primary p-4 max-2xl:min-h-40">
+	<div class="px-4 max-2xl:min-h-40 2xl:w-2xs">
 		{#if !sudoku}
-			<div class="flex h-full w-full flex-col items-center">
-				<span class="text-center text-fluid-xl">Slot Information for Sudoku</span>
-			</div>
+			{@render sudokuStartPanel()}
 		{:else}
-			<div class="flex h-full w-full flex-col items-center">
-				<span class="text-center text-fluid-xl">Sudoku - {selectedDifficulty.label}</span>
-			</div>
+			{@render sudokuBoardPanel()}
 		{/if}
 	</div>
 </div>
