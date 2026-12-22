@@ -40,10 +40,11 @@
 	let puzzleInitial = $derived(sudoku?.puzzle);
 	let puzzleSolution = $derived(sudoku?.solution);
 	let puzzleValid = $state(false);
+	let puzzleValidError = $state(false);
 	let puzzleActive = $derived.by(() => {
 		let rows = [];
 		// let sudokuPuzzle = sudoku?.puzzle;
-		let sudokuPuzzle = sudoku?.solution;
+		let sudokuPuzzle = sudoku?.puzzle;
 
 		if (!sudokuPuzzle) {
 			return;
@@ -125,8 +126,14 @@
 			if (puzzleTimerInterval) {
 				clearInterval(puzzleTimerInterval);
 			}
+
 			hintLocationOptionsLocationIds = activeConnection.generateRandomUnhintedLocations(3);
 			modal?.showModal();
+		} else {
+			puzzleValidError = true;
+			setTimeout(() => {
+				puzzleValidError = false;
+			}, 5000);
 		}
 	};
 
@@ -139,6 +146,7 @@
 		puzzleTimer = 0;
 		puzzleTimerInterval = undefined;
 		puzzleValid = false;
+		puzzleValidError = false;
 	};
 
 	const updateSudokuPuzzleCell = (i: number, j: number, value: string): void => {
@@ -359,14 +367,25 @@
 				Start New Puzzle
 			</button>
 		{:else}
-			<button
-				class="btn btn-accent btn-lg"
-				onclick={() => {
-					checkPuzzleValid();
-				}}
-			>
-				Check Puzzle
-			</button>
+			{#if puzzleValidError}
+				<div
+					role="tooltip"
+					class="tooltip-open tooltip tooltip-error"
+					data-tip="Puzzle still invalid!"
+				>
+					<button class="btn btn-disabled bg-error text-error-content btn-lg">Check Puzzle</button>
+				</div>
+			{:else}
+				<button
+					class="btn btn-accent btn-lg"
+					onclick={() => {
+						checkPuzzleValid();
+					}}
+				>
+					Check Puzzle
+				</button>
+			{/if}
+
 			<button
 				class="btn btn-accent btn-lg"
 				onclick={() => {
@@ -477,7 +496,11 @@
 	class="grid w-full grid-cols-1 grid-rows-[1fr_auto] gap-4 2xl:h-full 2xl:grid-cols-[auto_1fr] 2xl:grid-rows-1 2xl:gap-8"
 >
 	<div
-		class="m-auto aspect-square h-full min-h-0 rounded-md border-4 border-primary 2xl:max-h-full"
+		class={[
+			'm-auto aspect-square h-full min-h-0 rounded-md border-4 2xl:max-h-full',
+			{ 'border-primary': !puzzleValidError },
+			{ 'border-error': puzzleValidError }
+		]}
 	>
 		<div class="flex h-full items-center justify-center bg-white">
 			{#if !sudoku}
