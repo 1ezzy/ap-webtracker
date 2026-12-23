@@ -17,12 +17,23 @@
 
 	let subviewModel = $state({
 		subviews: [
-			{ tabLabel: 'Hints', subviewTitle: 'Hints', panelSnippet: hintsTab },
-			{ tabLabel: 'Checks', subviewTitle: 'Remaining Checks', panelSnippet: checksTab },
-			{ tabLabel: 'Sudoku', subviewTitle: 'Sudoku Hintgame', panelSnippet: sudokuTab },
+			{ tabLabel: 'Hints', subviewTitle: 'Hints', hideOnMobile: false, panelSnippet: hintsTab },
+			{
+				tabLabel: 'Checks',
+				subviewTitle: 'Remaining Checks',
+				hideOnMobile: false,
+				panelSnippet: checksTab
+			},
+			{
+				tabLabel: 'Sudoku',
+				subviewTitle: 'Sudoku Hintgame',
+				hideOnMobile: true,
+				panelSnippet: sudokuTab
+			},
 			{
 				tabLabel: 'Minesweeper',
 				subviewTitle: 'Minesweeper Hintgame',
+				hideOnMobile: true,
 				panelSnippet: minesweeperTab
 			}
 		],
@@ -84,10 +95,15 @@
 	<div class="badge badge-md badge-success md:badge-lg">New!</div>
 {/snippet}
 
-{#snippet tabWrapper(index: number, label: string, tabContent: Snippet)}
+{#snippet tabWrapper(
+	index: number,
+	label: string,
+	tabContent: Snippet,
+	hideOnMobile: boolean = false
+)}
 	<input
 		type="radio"
-		class="tab mb-2"
+		class={['tab mb-2', { 'hidden md:inline-flex': hideOnMobile }]}
 		name="game-tracker-panel-tabs-1"
 		value={`game-tracker-panel-tab-${index}`}
 		aria-label={label}
@@ -144,7 +160,7 @@
 	</h2>
 	<div class="tabs-box tabs h-full w-full overflow-y-hidden border-4 border-primary p-4 md:p-8">
 		{#each subviewModel.subviews as tab, index (index)}
-			{@render tabWrapper(index, tab.tabLabel, tab.panelSnippet)}
+			{@render tabWrapper(index, tab.tabLabel, tab.panelSnippet, tab.hideOnMobile)}
 		{/each}
 	</div>
 </div>

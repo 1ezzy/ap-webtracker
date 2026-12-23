@@ -1,13 +1,15 @@
 <script lang="ts">
 	import { Item } from 'archipelago.js';
 	import { getSudoku } from 'sudoku-gen';
-	import logo from '$lib/assets/images/archipelago-logo.webp';
 	import { connectionManager } from '$lib/clients/connection-manager.svelte';
+	import logo from '$lib/assets/images/archipelago-logo.webp';
 	import Trophy from '@lucide/svelte/icons/trophy';
+	import GameShell from '$lib/components/games/GameShell.svelte';
+	import HintRewardSelectionModal from '$lib/components/games/HintRewardSelectionModal.svelte';
 	import { getUserContext } from '../../views/connected-view-context';
 	import type { Difficulty } from 'sudoku-gen/dist/types/difficulty.type';
 	import type { Sudoku } from 'sudoku-gen/dist/types/sudoku.type';
-	import HintRewardSelectionModal from '$lib/components/games/HintRewardSelectionModal.svelte';
+	import type { GameDifficulty } from '$lib/types/difficulty.type';
 
 	let modal = $state<HTMLDialogElement | null>(null);
 
@@ -18,7 +20,7 @@
 	let checksRemaining = $derived(activeConnection.checksTotal - activeConnection.numChecksObtained);
 
 	let selectedDifficulty = $state({ label: 'Easy', value: 'easy', description: 'One random hint' });
-	let difficulties = $state([
+	let difficulties = $state<GameDifficulty[]>([
 		{ label: 'Easy', value: 'easy', description: 'One random hint' },
 		{
 			label: 'Medium',
@@ -305,46 +307,6 @@
 	};
 </script>
 
-{#snippet sudokuStartView()}
-	<form class="flex flex-col items-center justify-center gap-8 p-8">
-		<div class="flex flex-col items-center justify-center gap-4">
-			<span class="text-fluid-lg text-black">AP Webtracker Sudoku</span>
-			<button
-				class="btn btn-success"
-				onclick={() => {
-					generatePuzzle();
-				}}
-			>
-				Start Puzzle
-			</button>
-		</div>
-		<div
-			class="flex h-full w-full flex-col items-start justify-center gap-4 rounded-md bg-primary p-4"
-		>
-			{#each difficulties as difficulty (difficulty.value)}
-				<div class="flex flex-col gap-1">
-					<div class="flex items-center gap-2">
-						<input
-							type="radio"
-							name="sudoku-difficulty-radios"
-							class="radio border-2 radio-sm"
-							checked={selectedDifficulty.value === difficulty.value}
-							bind:value={difficulty.value}
-							onclick={() => {
-								selectedDifficulty = difficulty;
-							}}
-						/>
-						<span class="text-fluid-sm text-primary-content">{difficulty.label}</span>
-					</div>
-					<div class="ml-8 text-fluid-xs">
-						<span>{difficulty.description}</span>
-					</div>
-				</div>
-			{/each}
-		</div>
-	</form>
-{/snippet}
-
 {#snippet sudokuStartPanel()}
 	<span class="text-center text-fluid-xl">Slot Information for Sudoku</span>
 	<div class="flex flex-col gap-2 rounded-md bg-accent p-4 text-center text-accent-content">
@@ -563,33 +525,13 @@
 	rewardSelectionSnippet={hintRewardSelections}
 	clearGameState={clearPuzzleState}
 ></HintRewardSelectionModal>
-<div
-	class="grid w-full grid-cols-1 grid-rows-[1fr_auto] gap-4 2xl:h-full 2xl:grid-cols-[auto_1fr] 2xl:grid-rows-1 2xl:gap-8"
->
-	<div
-		class={[
-			'm-auto aspect-square h-full min-h-0 rounded-md border-4 2xl:max-h-full',
-			{ 'border-primary': !puzzleValidError },
-			{ 'border-error': puzzleValidError }
-		]}
-	>
-		<div class="flex h-full items-center justify-center bg-white">
-			{#if !sudoku}
-				{@render sudokuStartView()}
-			{:else}
-				{@render sudokuBoard()}
-			{/if}
-		</div>
-	</div>
-	<div class="px-4 max-2xl:min-h-40 2xl:w-full">
-		<div
-			class="flex h-full w-full flex-row items-center justify-center gap-8 2xl:flex-col 2xl:justify-start"
-		>
-			{#if !sudoku}
-				{@render sudokuStartPanel()}
-			{:else}
-				{@render sudokuBoardPanel()}
-			{/if}
-		</div>
-	</div>
-</div>
+<GameShell
+	gameName="Sudoku"
+	gameActive={!!sudoku}
+	{difficulties}
+	bind:selectedDifficulty
+	gameBoard={sudokuBoard}
+	gameStartPanel={sudokuStartPanel}
+	gameBoardPanel={sudokuBoardPanel}
+	generateGame={generatePuzzle}
+></GameShell>
