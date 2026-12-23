@@ -97,11 +97,17 @@
 							{ 'bg-primary/70': !tileRevealed }
 						]}
 					>
-						<input type="checkbox" bind:checked={tileRevealed} />
+						<input
+							type="checkbox"
+							bind:checked={tileRevealed}
+							onclick={() => {
+								minesweeper.revealCell(i, j);
+							}}
+						/>
 						<div class="swap-on">
 							{#if cell.isMine}
 								<Bomb class="text-primary-content"></Bomb>
-							{:else}
+							{:else if cell.adjacentMines > 0}
 								<span class="text-primary-content">{cell.adjacentMines}</span>
 							{/if}
 						</div>

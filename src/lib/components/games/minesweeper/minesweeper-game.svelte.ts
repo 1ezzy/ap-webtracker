@@ -91,6 +91,29 @@ export class MinesweeperGame extends GenericGame {
 		this.generateGame();
 	}
 
+	public revealCell(row: number, col: number): void {
+		if (!this.numRows || !this.numCols) {
+			return;
+		}
+		if (row < 0 || row >= this.numRows || col < 0 || col >= this.numCols) {
+			return;
+		}
+		if (this.gameBoard[row][col].revealed) {
+			return;
+		}
+
+		this.gameBoard[row][col].revealed = true;
+		if (this.gameBoard[row][col].isMine) {
+			console.log('game over');
+		} else if (this.gameBoard[row][col].adjacentMines === 0) {
+			for (let deltaX = -1; deltaX <= 1; deltaX++) {
+				for (let deltaY = -1; deltaY <= 1; deltaY++) {
+					this.revealCell(row + deltaX, col + deltaY);
+				}
+			}
+		}
+	}
+
 	private initializeBoard(numRows: number, numCols: number, numMines: number): void {
 		// game board generation logic derived from GeeksForGeeks
 		// https://www.geeksforgeeks.org/html/create-a-minesweeper-game-using-html-css-javascript/
@@ -148,8 +171,6 @@ export class MinesweeperGame extends GenericGame {
 				}
 			}
 		}
-
-		console.log(this.gameBoard);
 	}
 
 	private getBoardDimensionsFromDifficulty(): number[] {
