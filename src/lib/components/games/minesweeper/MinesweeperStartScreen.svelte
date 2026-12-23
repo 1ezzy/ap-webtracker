@@ -2,21 +2,19 @@
 	import type { GameDifficulty } from '$lib/types/difficulty.type';
 
 	let {
-		gameName,
 		difficulties,
 		selectedDifficulty = $bindable(),
 		generateGame
 	}: {
-		gameName: string;
 		difficulties: GameDifficulty[] | undefined;
 		selectedDifficulty: GameDifficulty | undefined;
 		generateGame: () => void;
 	} = $props();
 </script>
 
-<form class="flex flex-col items-center justify-center gap-8 px-16 py-8">
+<form class="flex h-full flex-col items-center justify-center gap-8 px-16 py-8">
 	<div class="flex flex-col items-center justify-center gap-4">
-		<span class="text-fluid-lg text-black">AP Webtracker {gameName}</span>
+		<span class="text-fluid-lg text-black">AP Webtracker Minesweeper</span>
 		<button
 			class="btn btn-success"
 			onclick={() => {
@@ -27,7 +25,7 @@
 		</button>
 	</div>
 	<div
-		class="flex h-full w-full flex-col items-start justify-center gap-4 rounded-md bg-primary p-4"
+		class="flex h-fit w-full flex-col items-start justify-center gap-4 rounded-md bg-primary p-4"
 	>
 		{#each difficulties as difficulty (difficulty.value)}
 			<div class="flex flex-col gap-1">

@@ -3,6 +3,8 @@ import { Connection } from '$lib/clients/connection.svelte';
 import type { GameDifficulty } from '$lib/types/difficulty.type';
 
 export class MinesweeperGame extends GenericGame {
+	isActive = $derived<boolean>(false);
+
 	constructor(activeConnection: Connection, hintRewardSelectionModal: HTMLDialogElement | null) {
 		const difficulties: GameDifficulty[] = [
 			{ label: 'Beginner', value: 'beginner', description: 'One random hint' },
@@ -32,19 +34,19 @@ export class MinesweeperGame extends GenericGame {
 	public generateGame(): void {
 		super.generateGame();
 
-		// logic to create game
+		this.isActive = true;
 	}
 
 	public completeGame(): void {
 		super.completeGame();
 
-		// logic to complete game
+		this.isActive = false;
 	}
 
 	public forefitGame(): void {
 		super.forefitGame();
 
-		// logic to forefit game
+		this.isActive = false;
 	}
 
 	public determineHintCountFromDifficulty(): number {
@@ -66,11 +68,13 @@ export class MinesweeperGame extends GenericGame {
 		return hintsToGenerate;
 	}
 
-	public clearPuzzleState(): void {
+	public clearGameState(): void {
 		super.clearGameState();
-
-		// clear
 	}
 
 	// game-specific logic
+	public startNewGame(): void {
+		this.forefitGame();
+		this.generateGame();
+	}
 }

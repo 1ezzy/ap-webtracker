@@ -1,28 +1,20 @@
 <script lang="ts">
-	import type { GameDifficulty } from '$lib/types/difficulty.type';
-	import GameStartPanel from '$lib/components/games/GameStartPanel.svelte';
 	import type { Snippet } from 'svelte';
 
 	let {
 		gameActive,
-		gameName,
-		difficulties,
-		selectedDifficulty = $bindable(),
-		gameErrors,
+		gameStartScreen,
 		gameBoard,
-		gameStartPanel,
-		gameBoardPanel,
-		generateGame
+		gameStartSidePanel,
+		gameBoardSidePanel,
+		gameErrors
 	}: {
 		gameActive: boolean;
-		gameName: string;
-		difficulties: GameDifficulty[] | undefined;
-		selectedDifficulty: GameDifficulty | undefined;
-		gameErrors: boolean;
+		gameStartScreen: Snippet;
 		gameBoard: Snippet;
-		gameStartPanel: Snippet;
-		gameBoardPanel: Snippet;
-		generateGame: () => void;
+		gameStartSidePanel: Snippet;
+		gameBoardSidePanel: Snippet;
+		gameErrors?: boolean;
 	} = $props();
 </script>
 
@@ -37,8 +29,7 @@
 		]}
 	>
 		{#if !gameActive}
-			<GameStartPanel {gameName} {difficulties} bind:selectedDifficulty {generateGame}
-			></GameStartPanel>
+			{@render gameStartScreen()}
 		{:else}
 			{@render gameBoard()}
 		{/if}
@@ -48,9 +39,9 @@
 		class="flex h-full flex-row items-center justify-center gap-8 px-4 max-2xl:min-h-40 2xl:w-full 2xl:flex-col 2xl:justify-start"
 	>
 		{#if !gameActive}
-			{@render gameStartPanel()}
+			{@render gameStartSidePanel()}
 		{:else}
-			{@render gameBoardPanel()}
+			{@render gameBoardSidePanel()}
 		{/if}
 	</div>
 </div>

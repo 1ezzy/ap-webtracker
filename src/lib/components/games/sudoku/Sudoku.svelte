@@ -6,6 +6,7 @@
 	import GameShell from '$lib/components/games/GameShell.svelte';
 	import HintRewardSelectionModal from '$lib/components/games/HintRewardSelectionModal.svelte';
 	import { SudokuGame } from '$lib/components/games/sudoku/sudoku-game.svelte';
+	import SudokuStartScreen from '$lib/components/games/sudoku/SudokuStartScreen.svelte';
 	import { getUserContext } from '../../views/connected-view-context';
 
 	let modal = $state<HTMLDialogElement | null>(null);
@@ -152,8 +153,18 @@
 	};
 </script>
 
-{#snippet sudokuStartPanel()}
-	<span class="text-center text-fluid-xl">Slot Information for Sudoku</span>
+{#snippet sudokuStartScreen()}
+	<SudokuStartScreen
+		difficulties={sudoku.difficulties}
+		bind:selectedDifficulty={sudoku.selectedDifficulty}
+		generateGame={() => {
+			sudoku.generateGame();
+		}}
+	></SudokuStartScreen>
+{/snippet}
+
+{#snippet sudokuStartSidePanel()}
+	<span class="text-center text-fluid-xl">Slot Information for {sudoku.gameName}</span>
 	<div class="flex flex-col gap-2 rounded-md bg-accent p-4 text-center text-accent-content">
 		<span class="text-fluid-lg underline">{activeConnection.slotName}</span>
 		<span class="text-fluid-base">{checksRemaining} checks remaining</span>
@@ -219,7 +230,7 @@
 	</div>
 {/snippet}
 
-{#snippet sudokuBoardPanel()}
+{#snippet sudokuActiveSidePanel()}
 	<div class="flex flex-col items-center gap-2">
 		<span class="text-center text-fluid-xl">{sudoku.selectedDifficulty?.label} Sudoku</span>
 		<span class="flex w-fit gap-1 text-center text-fluid-base">
@@ -364,19 +375,14 @@
 	gameDifficulty={sudoku.selectedDifficulty?.label}
 	rewardSelectionSnippet={hintRewardSelections}
 	clearGameState={() => {
-		sudoku.clearPuzzleState();
+		sudoku.clearGameState();
 	}}
 ></HintRewardSelectionModal>
 <GameShell
-	gameName="Sudoku"
 	gameActive={sudoku.isActive}
-	difficulties={sudoku.difficulties}
 	gameErrors={sudoku.puzzleValidError}
-	bind:selectedDifficulty={sudoku.selectedDifficulty}
+	gameStartScreen={sudokuStartScreen}
 	gameBoard={sudokuBoard}
-	gameStartPanel={sudokuStartPanel}
-	gameBoardPanel={sudokuBoardPanel}
-	generateGame={() => {
-		sudoku.generateGame();
-	}}
+	gameStartSidePanel={sudokuStartSidePanel}
+	gameBoardSidePanel={sudokuActiveSidePanel}
 ></GameShell>

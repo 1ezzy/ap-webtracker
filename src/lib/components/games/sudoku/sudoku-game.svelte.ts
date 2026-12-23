@@ -109,7 +109,7 @@ export class SudokuGame extends GenericGame {
 		return hintsToGenerate;
 	}
 
-	public clearPuzzleState(): void {
+	public clearGameState(): void {
 		super.clearGameState();
 
 		// clear puzzle state
