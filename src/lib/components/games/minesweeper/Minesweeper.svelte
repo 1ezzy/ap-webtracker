@@ -3,6 +3,7 @@
 	import { connectionManager } from '$lib/clients/connection-manager.svelte';
 	import logo from '$lib/assets/images/archipelago-logo.webp';
 	import Trophy from '@lucide/svelte/icons/trophy';
+	import Bomb from '@lucide/svelte/icons/bomb';
 	import GameShell from '$lib/components/games/GameShell.svelte';
 	import GameStartScreen from '$lib/components/games/GameStartScreen.svelte';
 	import HintRewardSelectionModal from '$lib/components/games/HintRewardSelectionModal.svelte';
@@ -68,7 +69,41 @@
 {/snippet}
 
 {#snippet minesweeperBoard()}
-	<div class=""></div>
+	<div
+		class={[
+			'grid aspect-square grid-cols-(--gridCols) grid-rows-(--gridRows)',
+			'items-center justify-items-center',
+			'border-4 border-black'
+		]}
+		style:--gridRows={`repeat(${minesweeper.numRows},minmax(0, 1fr))`}
+		style:--gridCols={`repeat(${minesweeper.numCols},minmax(0, 1fr))`}
+	>
+		{#each minesweeper.gameBoard as row, i (i)}
+			{#each row as cell, j (j)}
+				<button
+					class={[
+						'flex h-full w-full items-center justify-center',
+						'cursor-pointer border-zinc-400',
+						{ 'border-b-4': i !== (minesweeper.numRows ?? 0) - 1 },
+						{ 'border-r-4': j !== (minesweeper.numRows ?? 0) - 1 }
+					]}
+				>
+					<div
+						class={[
+							'flex h-full w-full items-center justify-center',
+							'bg-primary/70 inset-ring-4 inset-ring-white'
+						]}
+					>
+						{#if cell.isMine}
+							<Bomb class="text-primary-content"></Bomb>
+						{:else}
+							<span class="text-primary-content">{cell.adjacentMines}</span>
+						{/if}
+					</div>
+				</button>
+			{/each}
+		{/each}
+	</div>
 {/snippet}
 
 {#snippet minesweeperActiveSidePanel()}

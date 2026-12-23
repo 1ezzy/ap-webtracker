@@ -2,8 +2,18 @@ import { GenericGame } from '$lib/components/games/game.svelte';
 import { Connection } from '$lib/clients/connection.svelte';
 import type { GameDifficulty } from '$lib/types/difficulty.type';
 
+type GameBoard = {
+	isMine: boolean;
+	revealed: boolean;
+	adjacentMines: number;
+};
+
 export class MinesweeperGame extends GenericGame {
+	gameBoard = $state<GameBoard[][]>([]);
 	isActive = $derived<boolean>(false);
+
+	numRows = $state<number>();
+	numCols = $state<number>();
 
 	constructor(activeConnection: Connection, hintRewardSelectionModal: HTMLDialogElement | null) {
 		const difficulties: GameDifficulty[] = [
@@ -35,6 +45,9 @@ export class MinesweeperGame extends GenericGame {
 		super.generateGame();
 
 		this.isActive = true;
+
+		const [boardRows, boardCols, numMines] = this.getBoardDimensionsFromDifficulty();
+		this.initializeBoard(boardRows, boardCols, numMines);
 	}
 
 	public completeGame(): void {
@@ -76,5 +89,78 @@ export class MinesweeperGame extends GenericGame {
 	public startNewGame(): void {
 		this.forefitGame();
 		this.generateGame();
+	}
+
+	private initializeBoard(numRows: number, numCols: number, numMines: number): void {
+		// game board generation logic derived from GeeksForGeeks
+		// https://www.geeksforgeeks.org/html/create-a-minesweeper-game-using-html-css-javascript/
+
+		// initialize class variables
+		this.numRows = numRows;
+		this.numCols = numCols;
+
+		// seed board
+		for (let i = 0; i < numRows; i++) {
+			this.gameBoard[i] = [];
+			for (let j = 0; j < numCols; j++) {
+				this.gameBoard[i][j] = {
+					isMine: false,
+					revealed: false,
+					adjacentMines: 0
+				};
+			}
+		}
+
+		// randomly place mines
+		let minesPlaced = 0;
+		while (minesPlaced < numMines) {
+			const randomRow = Math.floor(Math.random() * numRows);
+			const randomCol = Math.floor(Math.random() * numCols);
+
+			if (!this.gameBoard[randomRow][randomCol].isMine) {
+				this.gameBoard[randomRow][randomCol].isMine = true;
+				minesPlaced++;
+			}
+		}
+
+		// calculate the number of adjacent bombs for each space
+		for (let i = 0; i < numRows; i++) {
+			for (let j = 0; j < numCols; j++) {
+				if (!this.gameBoard[i][j].isMine) {
+					let mineCount = 0;
+					for (let deltaX = -1; deltaX <= 1; deltaX++) {
+						for (let deltaY = -1; deltaY <= 1; deltaY++) {
+							const neighborX = i + deltaX;
+							const neighborY = j + deltaY;
+
+							const hasNeighborX = neighborX >= 0 && neighborX < numRows;
+							const hasNeighborY = neighborY >= 0 && neighborY < numCols;
+
+							if (hasNeighborX && hasNeighborY) {
+								const isNeighborMine = this.gameBoard[neighborX][neighborY].isMine;
+								if (isNeighborMine) {
+									mineCount++;
+								}
+							}
+						}
+					}
+					this.gameBoard[i][j].adjacentMines = mineCount;
+				}
+			}
+		}
+
+		console.log(this.gameBoard);
+	}
+
+	private getBoardDimensionsFromDifficulty(): number[] {
+		if (this.selectedDifficulty?.value === 'beginner') {
+			return [9, 9, 10];
+		} else if (this.selectedDifficulty?.value === 'intermediate') {
+			return [16, 16, 40];
+		} else if (this.selectedDifficulty?.value === 'expert') {
+			return [16, 30, 99];
+		}
+
+		return [0, 0];
 	}
 }
