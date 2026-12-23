@@ -55,18 +55,17 @@ export class SudokuGame extends GenericGame {
 			{
 				label: 'Medium',
 				value: 'medium',
-				description: 'Choose from three hints, receiving player visible'
+				description: 'Choose from three hints, item names visible'
 			},
 			{
 				label: 'Hard',
 				value: 'hard',
-				description: 'Choose from three hints, receiving player and item type visible'
+				description: 'Choose from three hints, item names and types visible'
 			},
 			{
 				label: 'Expert',
 				value: 'expert',
-				description:
-					'Choose from three hints, receiving player and item type visible, plus one random hint'
+				description: 'Choose from three hints, item names and types visible, plus one random hint'
 			}
 		];
 		const selectedDifficulty: GameDifficulty = difficulties[0];
@@ -78,41 +77,19 @@ export class SudokuGame extends GenericGame {
 	public generateGame(): void {
 		super.generateGame();
 		this.sudoku = getSudoku(this.selectedDifficulty?.value as Difficulty);
-
-		console.log('test');
 	}
 
 	public completeGame(): void {
 		super.completeGame();
-
-		if (this.hintLocationOptionsLocationIds.length > 0) {
-			this.hintRewardSelectionModal?.showModal();
-		}
 	}
 
 	public forefitGame(): void {
 		super.forefitGame();
 	}
 
-	public checkPuzzleValid(): void {
-		if (!this.puzzleActive) {
-			return;
-		}
-
-		const puzzleFlatToString = this.puzzleActive.flat().join('');
-		this.puzzleValid = puzzleFlatToString === this.puzzleSolution;
-
-		if (this.puzzleValid) {
-			this.completeGame();
-		} else {
-			this.puzzleValidError = true;
-			setTimeout(() => {
-				this.puzzleValidError = false;
-			}, 5000);
-		}
-	}
-
 	public determineHintCountFromDifficulty(): number {
+		super.determineHintCountFromDifficulty();
+
 		if (!this.selectedDifficulty) {
 			return 0;
 		}
@@ -133,6 +110,8 @@ export class SudokuGame extends GenericGame {
 	}
 
 	public clearPuzzleState(): void {
+		super.clearGameState();
+
 		// clear puzzle state
 		this.sudoku = undefined;
 
@@ -146,8 +125,6 @@ export class SudokuGame extends GenericGame {
 		// clear hint information
 		this.hintRewardSelectionIndex = -1;
 		this.hintLocationOptionsLocationIds = [];
-
-		super.clearPuzzleState();
 	}
 
 	// game-specific logic
@@ -164,5 +141,23 @@ export class SudokuGame extends GenericGame {
 			return true;
 		}
 		return this.puzzleInitial.at(i * 9 + j) === '-' ? false : true;
+	}
+
+	public checkPuzzleValid(): void {
+		if (!this.puzzleActive) {
+			return;
+		}
+
+		const puzzleFlatToString = this.puzzleActive.flat().join('');
+		this.puzzleValid = puzzleFlatToString === this.puzzleSolution;
+
+		if (this.puzzleValid) {
+			this.completeGame();
+		} else {
+			this.puzzleValidError = true;
+			setTimeout(() => {
+				this.puzzleValidError = false;
+			}, 5000);
+		}
 	}
 }

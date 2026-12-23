@@ -80,6 +80,10 @@ export class GenericGame {
 		this.hintLocationOptionsLocationIds = this.activeConnection.generateRandomUnhintedLocations(
 			this.determineHintCountFromDifficulty()
 		);
+
+		if (this.hintLocationOptionsLocationIds.length > 0) {
+			this.hintRewardSelectionModal?.showModal();
+		}
 	}
 
 	forefitGame(): void {
@@ -91,14 +95,14 @@ export class GenericGame {
 			clearInterval(this.gameTimerInterval);
 		}
 
-		this.clearPuzzleState();
+		this.clearGameState();
 	}
 
 	determineHintCountFromDifficulty(): number {
 		return 0;
 	}
 
-	clearPuzzleState(): void {}
+	clearGameState(): void {}
 
 	stopwatch(): void {
 		this.gameTimerInterval ??= setInterval(() => {
