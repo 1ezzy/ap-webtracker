@@ -8,6 +8,7 @@
 		gameName,
 		difficulties,
 		selectedDifficulty = $bindable(),
+		gameErrors,
 		gameBoard,
 		gameStartPanel,
 		gameBoardPanel,
@@ -15,8 +16,9 @@
 	}: {
 		gameActive: boolean;
 		gameName: string;
-		difficulties: GameDifficulty[];
-		selectedDifficulty: GameDifficulty;
+		difficulties: GameDifficulty[] | undefined;
+		selectedDifficulty: GameDifficulty | undefined;
+		gameErrors: boolean;
 		gameBoard: Snippet;
 		gameStartPanel: Snippet;
 		gameBoardPanel: Snippet;
@@ -29,7 +31,9 @@
 >
 	<div
 		class={[
-			'm-auto aspect-square h-full min-h-0 rounded-md border-4 border-primary bg-white 2xl:max-h-full'
+			'm-auto aspect-square h-full min-h-0 rounded-md border-4 bg-white 2xl:max-h-full',
+			{ 'border-primary': !gameErrors },
+			{ 'border-error': gameErrors }
 		]}
 	>
 		{#if !gameActive}

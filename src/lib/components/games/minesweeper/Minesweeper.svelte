@@ -1,4 +1,4 @@
-<script lang="ts">
+<!-- <script lang="ts">
 	import { Minesweeper } from '$lib/components/games/minesweeper/minesweeper-game.svelte';
 	import GameShell from '$lib/components/games/GameShell.svelte';
 
@@ -17,4 +17,4 @@
 	{difficulties}
 	bind:selectedDifficulty
 	{generateGame}
-></GameShell>
+></GameShell> -->

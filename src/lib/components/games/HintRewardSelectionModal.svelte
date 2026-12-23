@@ -14,21 +14,26 @@
 	}: {
 		modal: HTMLDialogElement | null;
 		activeConnection: Connection;
-		gameDifficulty: string;
-		hintRewardOptions: Item[];
+		gameDifficulty: string | undefined;
+		hintRewardOptions: (Item | undefined)[] | undefined;
 		hintRewardSelectionIndex: number;
 		rewardSelectionSnippet: Snippet;
 		clearGameState: () => void;
 	} = $props();
 
 	const confirmHintRewardSelections = () => {
-		const selectedHintLocationId = hintRewardOptions[hintRewardSelectionIndex].locationId;
+		if (!hintRewardOptions) {
+			return;
+		}
+		const selectedHintLocationId = hintRewardOptions[hintRewardSelectionIndex]?.locationId;
 
 		let finalHintLocationIds = [selectedHintLocationId];
 		if (hintRewardOptions.length > 3) {
-			finalHintLocationIds.push(hintRewardOptions[3].locationId);
+			finalHintLocationIds.push(hintRewardOptions[3]?.locationId);
 		}
-		activeConnection.hintLocations(finalHintLocationIds);
+		activeConnection.hintLocations(
+			finalHintLocationIds.filter((location) => location !== undefined)
+		);
 
 		clearGameState();
 		modal?.close();
@@ -47,8 +52,8 @@
 	<form
 		class={[
 			'modal-box flex max-w-fit flex-col border-4 border-white p-12',
-			{ 'gap-12': hintRewardOptions.length < 4 },
-			{ 'gap-8': hintRewardOptions.length === 4 }
+			{ 'gap-12': hintRewardOptions && hintRewardOptions.length < 4 },
+			{ 'gap-8': hintRewardOptions && hintRewardOptions.length === 4 }
 		]}
 		method="dialog"
 	>

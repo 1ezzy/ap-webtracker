@@ -1,15 +1,12 @@
 <script lang="ts">
 	import { Item } from 'archipelago.js';
-	import { getSudoku } from 'sudoku-gen';
 	import { connectionManager } from '$lib/clients/connection-manager.svelte';
 	import logo from '$lib/assets/images/archipelago-logo.webp';
 	import Trophy from '@lucide/svelte/icons/trophy';
 	import GameShell from '$lib/components/games/GameShell.svelte';
 	import HintRewardSelectionModal from '$lib/components/games/HintRewardSelectionModal.svelte';
+	import { SudokuGame } from '$lib/components/games/sudoku/sudoku-game.svelte';
 	import { getUserContext } from '../../views/connected-view-context';
-	import type { Difficulty } from 'sudoku-gen/dist/types/difficulty.type';
-	import type { Sudoku } from 'sudoku-gen/dist/types/sudoku.type';
-	import type { GameDifficulty } from '$lib/types/difficulty.type';
 
 	let modal = $state<HTMLDialogElement | null>(null);
 
@@ -17,180 +14,9 @@
 	let activeConnectionIndex = $derived(connectedViewConfiguration.activeConnectionIndex);
 	let activeConnection = $derived(connectionManager.connections[activeConnectionIndex]);
 
+	let sudoku = $derived(new SudokuGame(activeConnection, modal));
+
 	let checksRemaining = $derived(activeConnection.checksTotal - activeConnection.numChecksObtained);
-
-	let selectedDifficulty = $state({ label: 'Easy', value: 'easy', description: 'One random hint' });
-	let difficulties = $state<GameDifficulty[]>([
-		{ label: 'Easy', value: 'easy', description: 'One random hint' },
-		{
-			label: 'Medium',
-			value: 'medium',
-			description: 'Choose from three hints, receiving player visible'
-		},
-		{
-			label: 'Hard',
-			value: 'hard',
-			description: 'Choose from three hints, receiving player and item type visible'
-		},
-		{
-			label: 'Expert',
-			value: 'expert',
-			description:
-				'Choose from three hints, receiving player and item type visible, plus one random hint'
-		}
-	]);
-
-	let sudoku = $state<Sudoku | undefined>();
-	let puzzleInitial = $derived(sudoku?.puzzle);
-	let puzzleSolution = $derived(sudoku?.solution);
-	let puzzleValid = $state(false);
-	let puzzleValidError = $state(false);
-	let puzzleActive = $derived.by(() => {
-		let rows = [];
-		let sudokuPuzzle = sudoku?.puzzle;
-
-		if (!sudokuPuzzle) {
-			return;
-		}
-
-		// create 9 substring arrays to define each row
-		for (let i = 0; i < sudokuPuzzle.length; i += 9) {
-			rows.push(sudokuPuzzle.slice(i, i + 9));
-		}
-
-		// split substring in each array into individual array items
-		rows = rows.map((row) => {
-			return row.split('');
-		});
-
-		// map array items to number/null
-		rows = rows.map((row) => {
-			return row.map((value) => {
-				if (value !== '-') {
-					return Number(value);
-				} else {
-					return null;
-				}
-			});
-		});
-
-		return rows;
-	});
-
-	let puzzleTimer = $state<number>(0);
-	let puzzleTimerInterval = $state<NodeJS.Timeout | undefined>();
-	let puzzleTimerFormatted = $derived.by(() => {
-		let timeSegments = [0, 0, 0];
-
-		if (puzzleTimer > 3600) {
-			timeSegments[0] = Math.floor(puzzleTimer / 60);
-			timeSegments = [...timeSegments];
-		}
-		if (puzzleTimer > 60) {
-			timeSegments[1] = Math.floor(puzzleTimer / 60) % 60;
-			timeSegments = [...timeSegments];
-		}
-		timeSegments[2] = puzzleTimer % 60;
-		timeSegments = [...timeSegments];
-
-		return timeSegments;
-	});
-
-	let hintLocationOptionsLocationIds = $state<number[]>([]);
-	let hintRewardOptions = $derived<Item[]>(
-		hintLocationOptionsLocationIds.map((locationId) => {
-			return activeConnection.remainingItems.filter((item) => {
-				return item.locationId === locationId;
-			})[0];
-		})
-	);
-	let hintRewardSelectionIndex = $state<number>(-1);
-
-	const generatePuzzle = (): void => {
-		sudoku = getSudoku(selectedDifficulty.value as Difficulty);
-
-		stopwatch();
-	};
-
-	const stopwatch = (): void => {
-		puzzleTimerInterval ??= setInterval(() => {
-			puzzleTimer++;
-		}, 1000);
-	};
-
-	const checkPuzzleValid = (): void => {
-		if (!puzzleActive) {
-			return;
-		}
-		const puzzleFlatToString = puzzleActive.flat().join('');
-		puzzleValid = puzzleFlatToString === puzzleSolution;
-
-		if (puzzleValid) {
-			completePuzzle();
-		} else {
-			puzzleValidError = true;
-			setTimeout(() => {
-				puzzleValidError = false;
-			}, 5000);
-		}
-	};
-
-	const completePuzzle = (): void => {
-		if (puzzleTimerInterval) {
-			clearInterval(puzzleTimerInterval);
-		}
-
-		hintLocationOptionsLocationIds = activeConnection.generateRandomUnhintedLocations(
-			determineHintCountFromDifficulty()
-		);
-
-		if (hintLocationOptionsLocationIds.length > 0) {
-			modal?.showModal();
-		}
-	};
-
-	const determineHintCountFromDifficulty = (): number => {
-		let hintsToGenerate = 0;
-		if (selectedDifficulty.value === 'easy') {
-			hintsToGenerate = 1;
-		} else if (selectedDifficulty.value === 'medium' || selectedDifficulty.value === 'hard') {
-			hintsToGenerate = 3;
-		} else if (selectedDifficulty.value === 'expert') {
-			hintsToGenerate = 4;
-		}
-
-		return hintsToGenerate;
-	};
-
-	const forefitPuzzle = (): void => {
-		if (puzzleTimerInterval) {
-			clearInterval(puzzleTimerInterval);
-		}
-		clearPuzzleState();
-	};
-
-	const clearPuzzleState = (): void => {
-		// clear puzzle state
-		sudoku = undefined;
-
-		// clear derived active puzzle state
-		puzzleTimer = 0;
-		puzzleTimerInterval = undefined;
-		puzzleValid = false;
-		puzzleValidError = false;
-
-		// clear hint information
-		hintRewardSelectionIndex = -1;
-		hintLocationOptionsLocationIds = [];
-	};
-
-	const updateSudokuPuzzleCell = (i: number, j: number, value: string): void => {
-		if (!puzzleActive) {
-			return;
-		}
-		puzzleActive[i][j] = Number(value);
-		puzzleActive = [...puzzleActive];
-	};
 
 	const getCellBorderTailwindClasses = (i: number, j: number): string => {
 		let classes = '';
@@ -231,13 +57,6 @@
 		}
 
 		return returnString;
-	};
-
-	const checkCellStartingCell = (i: number, j: number): boolean => {
-		if (!puzzleInitial) {
-			return true;
-		}
-		return puzzleInitial.at(i * 9 + j) === '-' ? false : true;
 	};
 
 	const getItemClassification = (option: Item): string => {
@@ -302,7 +121,33 @@
 		if (inputValue.length > 1) {
 			event.preventDefault();
 		} else {
-			updateSudokuPuzzleCell(i, j, inputValue);
+			sudoku.updateSudokuPuzzleCell(i, j, inputValue);
+		}
+	};
+
+	const handleCellMouseDown = (cellValue: number | null): void => {
+		if (cellValue) {
+			if (sudoku.focusedCellValue && sudoku.focusedCellValue === cellValue) {
+				sudoku.focusedCellValue = 0;
+			} else {
+				sudoku.focusedCellValue = cellValue;
+			}
+		} else {
+			sudoku.focusedCellValue = 0;
+		}
+	};
+
+	const handleCheckValidClicked = (): void => {
+		sudoku.checkPuzzleValid();
+	};
+
+	const handleStartingCellClicked = (cellValue: number | null): void => {
+		if (cellValue) {
+			if (sudoku.focusedCellValue && sudoku.focusedCellValue === cellValue) {
+				sudoku.focusedCellValue = 0;
+			} else {
+				sudoku.focusedCellValue = cellValue;
+			}
 		}
 	};
 </script>
@@ -319,92 +164,84 @@
 	<div
 		class="grid aspect-square grid-cols-9 grid-rows-9 items-center justify-items-center border-4 border-black"
 	>
-		{let focusedNumber = $state(0)}
-		{#each puzzleActive as row, i (i)}
+		{#each sudoku.puzzleActive as row, i (i)}
 			{#each row as cell, j (j)}
 				<div class={['relative flex h-full w-full', getCellWrapperBorderTailwindClasses(i, j)]}>
 					{let cellValue = $derived(cell)}
-					{let isCellStartingCell = $state(checkCellStartingCell(i, j))}
-					<div
-						class={[
-							'flex h-full w-full items-center justify-center p-px',
-							'text-fluid-base text-black',
-							{ 'cursor-text': !isCellStartingCell },
-							getCellBorderTailwindClasses(i, j)
-						]}
-					>
-						{#if isCellStartingCell}
-							<button
-								class={[
-									'h-full w-full cursor-pointer text-primary',
-									{ 'inset-ring-4 inset-ring-primary': focusedNumber === cellValue }
-								]}
-								onmousedown={() => {
-									if (cellValue) {
-										if (focusedNumber && focusedNumber === cellValue) {
-											focusedNumber = 0;
-										} else {
-											focusedNumber = cellValue;
-										}
-									}
-								}}
-							>
-								{cellValue}
-							</button>
-						{:else}
-							<input
-								class={[
-									'h-full w-full appearance-none text-center',
-									{ 'inset-ring-4 inset-ring-primary': focusedNumber === cellValue },
-									'outline-none focus:inset-ring-4 focus:inset-ring-success'
-								]}
-								type="number"
-								bind:value={cellValue}
-								onkeydown={(event) => handleCellKeydown(cellValue, event)}
-								oninput={(event) => handleCellInput(i, j, event)}
-								onmousedown={() => {
-									if (cellValue) {
-										if (focusedNumber && focusedNumber === cellValue) {
-											focusedNumber = 0;
-										} else {
-											focusedNumber = cellValue;
-										}
-									} else {
-										focusedNumber = 0;
-									}
-								}}
-							/>
-						{/if}
-					</div>
+					{let isCellStartingCell = $derived(sudoku.checkCellStartingCell(i, j))}
+					{@render sudokuBoardCell(cellValue, isCellStartingCell, i, j)}
 				</div>
 			{/each}
 		{/each}
 	</div>
 {/snippet}
 
+{#snippet sudokuBoardCell(
+	cellValue: number | null,
+	isCellStartingCell: boolean,
+	i: number,
+	j: number
+)}
+	<div
+		class={[
+			'flex h-full w-full items-center justify-center p-px',
+			'text-fluid-base text-black',
+			{ 'cursor-text': !isCellStartingCell },
+			getCellBorderTailwindClasses(i, j)
+		]}
+	>
+		{#if isCellStartingCell}
+			<button
+				class={[
+					'h-full w-full cursor-pointer text-primary',
+					{ 'inset-ring-4 inset-ring-primary': sudoku.focusedCellValue === cellValue }
+				]}
+				onmousedown={() => {
+					handleStartingCellClicked(cellValue);
+				}}
+			>
+				{cellValue}
+			</button>
+		{:else}
+			<input
+				class={[
+					'h-full w-full appearance-none text-center',
+					{ 'inset-ring-4 inset-ring-primary': sudoku.focusedCellValue === cellValue },
+					'outline-none focus:inset-ring-4 focus:inset-ring-success'
+				]}
+				type="number"
+				value={cellValue}
+				onkeydown={(event) => handleCellKeydown(cellValue, event)}
+				oninput={(event) => handleCellInput(i, j, event)}
+				onmousedown={() => handleCellMouseDown(cellValue)}
+			/>
+		{/if}
+	</div>
+{/snippet}
+
 {#snippet sudokuBoardPanel()}
 	<div class="flex flex-col items-center gap-2">
-		<span class="text-center text-fluid-xl">{selectedDifficulty.label} Sudoku</span>
+		<span class="text-center text-fluid-xl">{sudoku.selectedDifficulty?.label} Sudoku</span>
 		<span class="flex w-fit gap-1 text-center text-fluid-base">
-			{puzzleTimerFormatted[0].toString().padStart(2, '0')}
+			{sudoku.gameTimerFormatted[0].toString().padStart(2, '0')}
 			<span class="animate-pulse">:</span>
-			{puzzleTimerFormatted[1].toString().padStart(2, '0')}
+			{sudoku.gameTimerFormatted[1].toString().padStart(2, '0')}
 			<span class="animate-pulse">:</span>
-			{puzzleTimerFormatted[2].toString().padStart(2, '0')}
+			{sudoku.gameTimerFormatted[2].toString().padStart(2, '0')}
 		</span>
 	</div>
 	<div class="my-auto flex flex-col gap-4 text-center">
-		{#if puzzleValid}
+		{#if sudoku.puzzleValid}
 			<button
 				class="btn btn-accent btn-lg"
 				onclick={() => {
-					forefitPuzzle();
+					sudoku.forefitGame();
 				}}
 			>
 				Start New Puzzle
 			</button>
 		{:else}
-			{#if puzzleValidError}
+			{#if sudoku.puzzleValidError}
 				<div
 					role="tooltip"
 					class="tooltip-open tooltip tooltip-error"
@@ -416,7 +253,7 @@
 				<button
 					class="btn btn-accent btn-lg"
 					onclick={() => {
-						checkPuzzleValid();
+						handleCheckValidClicked();
 					}}
 				>
 					Check Puzzle
@@ -426,7 +263,7 @@
 			<button
 				class="btn btn-accent btn-lg"
 				onclick={() => {
-					forefitPuzzle();
+					sudoku.forefitGame();
 				}}
 			>
 				Forefit
@@ -438,100 +275,108 @@
 		<span
 			class={[
 				'text-center text-fluid-base',
-				{ 'text-error': !puzzleValid },
-				{ 'text-success': puzzleValid }
+				{ 'text-error': !sudoku.puzzleValid },
+				{ 'text-success': sudoku.puzzleValid }
 			]}
 		>
-			{puzzleValid ? 'Complete!' : 'Incomplete'}
+			{sudoku.puzzleValid ? 'Complete!' : 'Incomplete'}
 		</span>
 	</div>
 {/snippet}
 
 {#snippet hintRewardSelections()}
-	{#if hintRewardOptions.length > 3}
-		{let hintRewardOptionsBonusOption = $derived(hintRewardOptions[3])}
+	{#if sudoku.hintRewardOptions && sudoku.hintRewardOptions.length > 3}
+		{let hintRewardOptionsBonusOption = $derived(sudoku.hintRewardOptions[3])}
 		<div role="alert" class="mb-2 alert alert-success">
 			<Trophy></Trophy>
 			<span>
-				Bonus Hint: {hintRewardOptionsBonusOption.name} for {hintRewardOptionsBonusOption.receiver}
+				Bonus Hint: {hintRewardOptionsBonusOption?.name} for {hintRewardOptionsBonusOption?.receiver}
 			</span>
 		</div>
 	{/if}
 	<div
 		class={['grid grid-cols-(--reward-cols) flex-row justify-items-center gap-8']}
-		style:--reward-cols={`repeat(${Math.min(3, hintRewardOptions.length)},minmax(0, 1fr))`}
+		style:--reward-cols={`repeat(${Math.min(3, sudoku.hintRewardOptions?.length ?? 0)},minmax(0, 1fr))`}
 	>
-		{#each hintRewardOptions.slice(0, 3) as option, index (index)}
+		{#each sudoku.hintRewardOptions?.slice(0, 3) as option, index (index)}
 			{@render hoverRewardCard(option, index)}
 		{/each}
 	</div>
 {/snippet}
 
-{#snippet hoverRewardCard(item: Item, index: number)}
-	<!-- svelte-ignore a11y_click_events_have_key_events -->
-	<div
-		class="hover-3d"
-		role="button"
-		tabindex={1}
-		onclick={() => {
-			hintRewardSelectionIndex = index;
-		}}
-	>
-		<div
-			class={[
-				'h-80 w-60 p-4',
-				'grid grid-rows-3 justify-items-center gap-8',
-				'rounded-md border-4 border-white bg-white/70',
-				'ring-offset-2 ring-offset-base-100',
-				{ 'ring-4 ring-success ': hintRewardSelectionIndex === index }
-			]}
-		>
-			<div class="flex h-fit w-full items-start justify-center rounded-md bg-black/80 p-2">
-				<span class="line-clamp-2 text-center text-fluid-sm wrap-break-word">{item.name}</span>
-			</div>
-			<div class="h-full max-h-full self-center">
-				<img class="aspect-square h-full" src={logo} alt="Archipelago Logo" />
-			</div>
+{#snippet hoverRewardCard(item: Item | undefined, index: number)}
+	{#if item}
+		<!-- svelte-ignore a11y_click_events_have_key_events -->
 
+		<div
+			class="hover-3d"
+			role="button"
+			tabindex={1}
+			onclick={() => {
+				sudoku.hintRewardSelectionIndex = index;
+			}}
+		>
 			<div
-				class="flex h-fit w-full items-center justify-center self-end rounded-md bg-white/80 p-2"
+				class={[
+					'h-80 w-60 p-4',
+					'grid grid-rows-3 justify-items-center gap-8',
+					'rounded-md border-4 border-white bg-white/70',
+					'ring-offset-2 ring-offset-base-100',
+					{ 'ring-4 ring-success ': sudoku.hintRewardSelectionIndex === index }
+				]}
 			>
-				{#if selectedDifficulty.value === 'hard' || selectedDifficulty.value === 'expert'}
-					<span class={['text-center text-fluid-xs', getItemClassificationTailwindClass(item)]}>
-						{getItemClassification(item)}
-					</span>
-				{:else}
-					<span class="text-center text-fluid-xs text-black"> Unknown item type </span>
-				{/if}
+				<div class="flex h-fit w-full items-start justify-center rounded-md bg-black/80 p-2">
+					<span class="line-clamp-2 text-center text-fluid-sm wrap-break-word">{item.name}</span>
+				</div>
+				<div class="h-full max-h-full self-center">
+					<img class="aspect-square h-full" src={logo} alt="Archipelago Logo" />
+				</div>
+
+				<div
+					class="flex h-fit w-full items-center justify-center self-end rounded-md bg-white/80 p-2"
+				>
+					{#if sudoku.selectedDifficulty?.value === 'hard' || sudoku.selectedDifficulty?.value === 'expert'}
+						<span class={['text-center text-fluid-xs', getItemClassificationTailwindClass(item)]}>
+							{getItemClassification(item)}
+						</span>
+					{:else}
+						<span class="text-center text-fluid-xs text-black"> Unknown item type </span>
+					{/if}
+				</div>
 			</div>
+			<div></div>
+			<div></div>
+			<div></div>
+			<div></div>
+			<div></div>
+			<div></div>
+			<div></div>
+			<div></div>
 		</div>
-		<div></div>
-		<div></div>
-		<div></div>
-		<div></div>
-		<div></div>
-		<div></div>
-		<div></div>
-		<div></div>
-	</div>
+	{/if}
 {/snippet}
 
 <HintRewardSelectionModal
 	bind:modal
 	{activeConnection}
-	{hintRewardOptions}
-	{hintRewardSelectionIndex}
-	gameDifficulty={selectedDifficulty.label}
+	hintRewardOptions={sudoku.hintRewardOptions}
+	hintRewardSelectionIndex={sudoku.hintRewardSelectionIndex}
+	gameDifficulty={sudoku.selectedDifficulty?.label}
 	rewardSelectionSnippet={hintRewardSelections}
-	clearGameState={clearPuzzleState}
+	clearGameState={() => {
+		sudoku.clearPuzzleState();
+	}}
 ></HintRewardSelectionModal>
 <GameShell
 	gameName="Sudoku"
-	gameActive={!!sudoku}
-	{difficulties}
-	bind:selectedDifficulty
+	gameActive={sudoku.isActive}
+	difficulties={sudoku.difficulties}
+	gameErrors={sudoku.puzzleValidError}
+	bind:selectedDifficulty={sudoku.selectedDifficulty}
 	gameBoard={sudokuBoard}
 	gameStartPanel={sudokuStartPanel}
 	gameBoardPanel={sudokuBoardPanel}
-	generateGame={generatePuzzle}
+	generateGame={() => {
+		sudoku.generateGame();
+	}}
 ></GameShell>

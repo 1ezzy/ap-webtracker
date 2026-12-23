@@ -8,8 +8,8 @@
 		generateGame
 	}: {
 		gameName: string;
-		difficulties: GameDifficulty[];
-		selectedDifficulty: GameDifficulty;
+		difficulties: GameDifficulty[] | undefined;
+		selectedDifficulty: GameDifficulty | undefined;
 		generateGame: () => void;
 	} = $props();
 </script>
@@ -36,7 +36,7 @@
 						type="radio"
 						name="sudoku-difficulty-radios"
 						class="radio border-2 radio-sm"
-						checked={selectedDifficulty.value === difficulty.value}
+						checked={selectedDifficulty?.value === difficulty.value}
 						bind:value={difficulty.value}
 						onclick={() => {
 							selectedDifficulty = difficulty;
