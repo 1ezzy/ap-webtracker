@@ -88,18 +88,23 @@
 						{ 'border-r-4': j !== (minesweeper.numRows ?? 0) - 1 }
 					]}
 				>
-					<div
+					<label
 						class={[
-							'flex h-full w-full items-center justify-center',
-							'bg-primary/70 inset-ring-4 inset-ring-white'
+							'h-full w-full ',
+							'bg-primary/70 inset-ring-4 inset-ring-white',
+							'swap swap-rotate'
 						]}
 					>
-						{#if cell.isMine}
-							<Bomb class="text-primary-content"></Bomb>
-						{:else}
-							<span class="text-primary-content">{cell.adjacentMines}</span>
-						{/if}
-					</div>
+						<input type="checkbox" />
+						<div class="swap-on">
+							{#if cell.isMine}
+								<Bomb class="text-primary-content"></Bomb>
+							{:else}
+								<span class="text-primary-content">{cell.adjacentMines}</span>
+							{/if}
+						</div>
+						<div class="swap-off"></div>
+					</label>
 				</button>
 			{/each}
 		{/each}
