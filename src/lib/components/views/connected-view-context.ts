@@ -1,7 +1,7 @@
 import { createContext } from 'svelte';
 
 interface ConnectedViewConfiguration {
-	activeGameIndex: number;
+	activeConnectionIndex: number;
 }
 
 export const [getUserContext, setUserContext] = createContext<ConnectedViewConfiguration>();

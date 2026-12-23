@@ -9,7 +9,7 @@
 	let connections = $derived(connectionManager.connections);
 
 	const connectedViewConfiguration = $derived(getUserContext());
-	let activeGameIndex = $derived(connectedViewConfiguration.activeGameIndex);
+	let activeConnectionIndex = $derived(connectedViewConfiguration.activeConnectionIndex);
 
 	let open = $state(true);
 	let modal = $state<HTMLDialogElement | null>(null);
@@ -23,7 +23,7 @@
 	const disconnectSlot = (event: MouseEvent, index: number) => {
 		event.stopPropagation();
 		if (connections.length > 1) {
-			connectedViewConfiguration.activeGameIndex = 0;
+			connectedViewConfiguration.activeConnectionIndex = 0;
 			connectionManager.removeConnection(connections[index].id);
 		}
 	};
@@ -54,13 +54,13 @@
 			'relative flex h-full w-64 min-w-64 flex-col',
 			'gap-4 rounded-lg bg-secondary px-4 py-2',
 			'cursor-pointer ring-offset-4 ring-offset-base-100',
-			{ 'ring-4': activeGameIndex === index },
-			{ 'ring-success': activeGameIndex === index }
+			{ 'ring-4': activeConnectionIndex === index },
+			{ 'ring-success': activeConnectionIndex === index }
 		]}
 		role="button"
 		tabindex={1}
 		onclick={() => {
-			connectedViewConfiguration.activeGameIndex = index;
+			connectedViewConfiguration.activeConnectionIndex = index;
 		}}
 	>
 		{#if index > 0}

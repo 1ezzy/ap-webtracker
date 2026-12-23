@@ -12,8 +12,8 @@
 	import type { Snippet } from 'svelte';
 
 	const connectedViewConfiguration = $derived(getUserContext());
-	let activeGameIndex = $derived(connectedViewConfiguration.activeGameIndex);
-	let activeConnection = $derived(connectionManager.connections[activeGameIndex]);
+	let activeConnectionIndex = $derived(connectedViewConfiguration.activeConnectionIndex);
+	let activeConnection = $derived(connectionManager.connections[activeConnectionIndex]);
 
 	let subviewModel = $state({
 		subviews: [

@@ -15,7 +15,7 @@
 	let playerRow = $derived(playerOpen ? '1fr' : 'min-content');
 	let messageRow = $derived(messageOpen ? '1fr' : 'min-content');
 
-	let connectedViewConfiguration = $state({ activeGameIndex: 0 });
+	let connectedViewConfiguration = $state({ activeConnectionIndex: 0 });
 	setUserContext(connectedViewConfiguration);
 
 	const widthManager = new WidthManager([

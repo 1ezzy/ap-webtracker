@@ -14,8 +14,8 @@
 	let modal = $state<HTMLDialogElement | null>(null);
 
 	const connectedViewConfiguration = $derived(getUserContext());
-	let activeGameIndex = $derived(connectedViewConfiguration.activeGameIndex);
-	let activeConnection = $derived(connectionManager.connections[activeGameIndex]);
+	let activeConnectionIndex = $derived(connectedViewConfiguration.activeConnectionIndex);
+	let activeConnection = $derived(connectionManager.connections[activeConnectionIndex]);
 
 	let checksRemaining = $derived(activeConnection.checksTotal - activeConnection.numChecksObtained);
 
