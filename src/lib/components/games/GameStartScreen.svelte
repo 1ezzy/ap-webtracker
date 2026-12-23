@@ -2,10 +2,12 @@
 	import type { GameDifficulty } from '$lib/types/difficulty.type';
 
 	let {
+		gameName,
 		difficulties,
 		selectedDifficulty = $bindable(),
 		generateGame
 	}: {
+		gameName: string;
 		difficulties: GameDifficulty[] | undefined;
 		selectedDifficulty: GameDifficulty | undefined;
 		generateGame: () => void;
@@ -14,7 +16,7 @@
 
 <form class="flex h-full flex-col items-center justify-center gap-8 px-16 py-8">
 	<div class="flex flex-col items-center justify-center gap-4">
-		<span class="text-fluid-lg text-black">AP Webtracker Minesweeper</span>
+		<span class="text-fluid-lg text-black">AP Webtracker {gameName}</span>
 		<button
 			class="btn btn-success"
 			onclick={() => {

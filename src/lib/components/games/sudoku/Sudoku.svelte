@@ -4,9 +4,9 @@
 	import logo from '$lib/assets/images/archipelago-logo.webp';
 	import Trophy from '@lucide/svelte/icons/trophy';
 	import GameShell from '$lib/components/games/GameShell.svelte';
+	import GameStartScreen from '$lib/components/games/GameStartScreen.svelte';
 	import HintRewardSelectionModal from '$lib/components/games/HintRewardSelectionModal.svelte';
 	import { SudokuGame } from '$lib/components/games/sudoku/sudoku-game.svelte';
-	import SudokuStartScreen from '$lib/components/games/sudoku/SudokuStartScreen.svelte';
 	import { getUserContext } from '../../views/connected-view-context';
 
 	let modal = $state<HTMLDialogElement | null>(null);
@@ -154,13 +154,14 @@
 </script>
 
 {#snippet sudokuStartScreen()}
-	<SudokuStartScreen
+	<GameStartScreen
+		gameName="Sudoku"
 		difficulties={sudoku.difficulties}
 		bind:selectedDifficulty={sudoku.selectedDifficulty}
 		generateGame={() => {
 			sudoku.generateGame();
 		}}
-	></SudokuStartScreen>
+	></GameStartScreen>
 {/snippet}
 
 {#snippet sudokuStartSidePanel()}

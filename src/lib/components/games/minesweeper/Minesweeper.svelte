@@ -4,9 +4,9 @@
 	import logo from '$lib/assets/images/archipelago-logo.webp';
 	import Trophy from '@lucide/svelte/icons/trophy';
 	import GameShell from '$lib/components/games/GameShell.svelte';
+	import GameStartScreen from '$lib/components/games/GameStartScreen.svelte';
 	import HintRewardSelectionModal from '$lib/components/games/HintRewardSelectionModal.svelte';
 	import { MinesweeperGame } from '$lib/components/games/minesweeper/minesweeper-game.svelte';
-	import MinesweeperStartScreen from '$lib/components/games/minesweeper/MinesweeperStartScreen.svelte';
 	import { getUserContext } from '../../views/connected-view-context';
 
 	let modal = $state<HTMLDialogElement | null>(null);
@@ -49,13 +49,14 @@
 </script>
 
 {#snippet minesweeperStartScreen()}
-	<MinesweeperStartScreen
+	<GameStartScreen
+		gameName="Minesweeper"
 		difficulties={minesweeper.difficulties}
 		bind:selectedDifficulty={minesweeper.selectedDifficulty}
 		generateGame={() => {
 			minesweeper.generateGame();
 		}}
-	></MinesweeperStartScreen>
+	></GameStartScreen>
 {/snippet}
 
 {#snippet minesweeperStartSidePanel()}
@@ -72,9 +73,9 @@
 
 {#snippet minesweeperActiveSidePanel()}
 	<div class="flex flex-col items-center gap-2">
-		<span class="text-center text-fluid-xl"
-			>{minesweeper.selectedDifficulty?.label} Minesweeper</span
-		>
+		<span class="text-center text-fluid-xl">
+			{minesweeper.selectedDifficulty?.label} Minesweeper
+		</span>
 		<span class="flex w-fit gap-1 text-center text-fluid-base">
 			{minesweeper.gameTimerFormatted[0].toString().padStart(2, '0')}
 			<span class="animate-pulse">:</span>
