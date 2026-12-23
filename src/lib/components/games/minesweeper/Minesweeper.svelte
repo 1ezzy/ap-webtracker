@@ -80,6 +80,7 @@
 	>
 		{#each minesweeper.gameBoard as row, i (i)}
 			{#each row as cell, j (j)}
+				{let tileRevealed = $derived(cell.revealed)}
 				<button
 					class={[
 						'flex h-full w-full items-center justify-center',
@@ -90,12 +91,13 @@
 				>
 					<label
 						class={[
-							'h-full w-full ',
-							'bg-primary/70 inset-ring-4 inset-ring-white',
-							'swap swap-rotate'
+							'h-full w-full',
+							'inset-ring-4 inset-ring-white',
+							'swap swap-rotate',
+							{ 'bg-primary/70': !tileRevealed }
 						]}
 					>
-						<input type="checkbox" />
+						<input type="checkbox" bind:checked={tileRevealed} />
 						<div class="swap-on">
 							{#if cell.isMine}
 								<Bomb class="text-primary-content"></Bomb>
