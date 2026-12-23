@@ -71,7 +71,7 @@
 {#snippet minesweeperBoard()}
 	<div
 		class={[
-			'grid aspect-square grid-cols-(--gridCols) grid-rows-(--gridRows)',
+			'grid h-full w-full grid-cols-(--gridCols) grid-rows-(--gridRows)',
 			'items-center justify-items-center',
 			'border-4 border-black'
 		]}
@@ -83,10 +83,10 @@
 				{let tileRevealed = $derived(cell.revealed)}
 				<button
 					class={[
-						'flex h-full w-full items-center justify-center',
+						'flex aspect-square h-full items-center justify-center',
 						'cursor-pointer border-zinc-400',
 						{ 'border-b-4': i !== (minesweeper.numRows ?? 0) - 1 },
-						{ 'border-r-4': j !== (minesweeper.numRows ?? 0) - 1 }
+						{ 'border-r-4': j !== (minesweeper.numCols ?? 0) - 1 }
 					]}
 				>
 					<label
@@ -96,12 +96,22 @@
 							'swap swap-rotate',
 							{ 'bg-primary/70': !tileRevealed }
 						]}
+						oncontextmenu={(event) => {
+							if (!tileRevealed) {
+								event.preventDefault();
+								return false;
+							}
+						}}
 					>
 						<input
 							type="checkbox"
 							bind:checked={tileRevealed}
-							onclick={() => {
-								minesweeper.revealCell(i, j);
+							onclick={(event) => {
+								if (!tileRevealed) {
+									minesweeper.revealCell(i, j);
+								} else {
+									event.preventDefault();
+								}
 							}}
 						/>
 						<div class="swap-on">

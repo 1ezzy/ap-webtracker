@@ -173,9 +173,7 @@
 {/snippet}
 
 {#snippet sudokuBoard()}
-	<div
-		class="grid aspect-square grid-cols-9 grid-rows-9 items-center justify-items-center border-4 border-black"
-	>
+	<div class="grid h-full w-full grid-cols-9 grid-rows-9 border-4 border-black">
 		{#each sudoku.puzzleActive as row, i (i)}
 			{#each row as cell, j (j)}
 				<div class={['relative flex h-full w-full', getCellWrapperBorderTailwindClasses(i, j)]}>
@@ -196,7 +194,7 @@
 )}
 	<div
 		class={[
-			'flex h-full w-full items-center justify-center p-px',
+			'flex aspect-square h-full w-full items-center justify-center p-px',
 			'text-fluid-base text-black',
 			{ 'cursor-text': !isCellStartingCell },
 			getCellBorderTailwindClasses(i, j)

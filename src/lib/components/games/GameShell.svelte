@@ -19,11 +19,11 @@
 </script>
 
 <div
-	class="grid w-full grid-cols-1 grid-rows-[1fr_auto] gap-4 2xl:h-full 2xl:grid-cols-[auto_1fr] 2xl:grid-rows-1 2xl:gap-8"
+	class="grid w-full grid-cols-1 grid-rows-[auto_min-content] gap-4 2xl:h-full 2xl:grid-cols-[auto_1fr] 2xl:grid-rows-1 2xl:gap-8"
 >
 	<div
 		class={[
-			'm-auto aspect-square h-full min-h-0 rounded-md border-4 bg-white 2xl:max-h-full',
+			'm-auto h-full min-h-0 rounded-md border-4 bg-white 2xl:max-h-full',
 			{ 'border-primary': !gameErrors },
 			{ 'border-error': gameErrors }
 		]}

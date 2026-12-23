@@ -14,7 +14,7 @@
 	} = $props();
 </script>
 
-<form class="flex h-full flex-col items-center justify-center gap-8 px-16 py-8">
+<form class="flex h-full w-full flex-col items-center justify-center gap-8 px-16 py-8">
 	<div class="flex flex-col items-center justify-center gap-4">
 		<span class="text-fluid-lg text-black">AP Webtracker {gameName}</span>
 		<button
