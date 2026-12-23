@@ -102,7 +102,15 @@ export class GenericGame {
 		return 0;
 	}
 
-	clearGameState(): void {}
+	clearGameState(): void {
+		// clear derived active puzzle state
+		this.gameTimer = 0;
+		this.gameTimerInterval = undefined;
+
+		// clear hint information
+		this.hintRewardSelectionIndex = -1;
+		this.hintLocationOptionsLocationIds = [];
+	}
 
 	stopwatch(): void {
 		this.gameTimerInterval ??= setInterval(() => {

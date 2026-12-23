@@ -115,16 +115,8 @@ export class SudokuGame extends GenericGame {
 		// clear puzzle state
 		this.sudoku = undefined;
 
-		// clear derived active puzzle state
-		this.gameTimer = 0;
-		this.gameTimerInterval = undefined;
-
 		this.puzzleValid = false;
 		this.puzzleValidError = false;
-
-		// clear hint information
-		this.hintRewardSelectionIndex = -1;
-		this.hintLocationOptionsLocationIds = [];
 	}
 
 	// game-specific logic
