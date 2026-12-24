@@ -18,7 +18,7 @@
 	} = $props();
 </script>
 
-<div class="flex h-full w-full flex-col items-stretch justify-between gap-8 2xl:flex-row">
+<div class="flex h-full w-full flex-col justify-between gap-8 2xl:flex-row">
 	<div
 		class={[
 			'relative flex rounded-md border-4 bg-white',
