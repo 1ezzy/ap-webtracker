@@ -78,7 +78,7 @@
 
 <div
 	class={[
-		'flex aspect-square items-center justify-center p-1',
+		'aspect-square h-full items-center justify-center p-1',
 		'text-fluid-base text-black',
 		{ 'cursor-text': !isCellStartingCell }
 	]}

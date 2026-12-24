@@ -21,7 +21,7 @@
 <div class="flex h-full w-full flex-col gap-4 2xl:flex-row 2xl:gap-8">
 	<div
 		class={[
-			'relative m-auto flex h-full max-h-fit w-full max-w-fit rounded-md border-4 bg-white',
+			'relative flex max-h-full w-fit rounded-md border-4 bg-white',
 			{ 'border-primary': !gameErrors },
 			{ 'border-error': gameErrors }
 		]}
