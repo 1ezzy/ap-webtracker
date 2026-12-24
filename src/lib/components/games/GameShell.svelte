@@ -23,7 +23,7 @@
 >
 	<div
 		class={[
-			'm-auto h-full min-h-0 rounded-md border-4 bg-white 2xl:max-h-full',
+			'relative m-auto h-full min-h-0 rounded-md border-4 bg-white 2xl:max-h-full',
 			{ 'border-primary': !gameErrors },
 			{ 'border-error': gameErrors }
 		]}

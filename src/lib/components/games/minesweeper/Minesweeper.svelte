@@ -6,6 +6,7 @@
 	import Bomb from '@lucide/svelte/icons/bomb';
 	import GameShell from '$lib/components/games/GameShell.svelte';
 	import GameStartScreen from '$lib/components/games/GameStartScreen.svelte';
+	import GridOverlay from '$lib/components/games/GridOverlay.svelte';
 	import HintRewardSelectionModal from '$lib/components/games/HintRewardSelectionModal.svelte';
 	import { MinesweeperGame } from '$lib/components/games/minesweeper/minesweeper-game.svelte';
 	import { getUserContext } from '../../views/connected-view-context';
@@ -69,10 +70,11 @@
 {/snippet}
 
 {#snippet minesweeperBoard()}
+	<GridOverlay rows={9} cols={9}></GridOverlay>
 	<div
 		class={[
 			'grid h-full w-full grid-cols-(--gridCols) grid-rows-(--gridRows)',
-			'border-4 border-black'
+			'border-2 border-transparent'
 		]}
 		style:--gridRows={`repeat(${minesweeper.numRows},minmax(0, 1fr))`}
 		style:--gridCols={`repeat(${minesweeper.numCols},minmax(0, 1fr))`}
