@@ -2,24 +2,24 @@
 	import { connectionManager } from '$lib/clients/connection-manager.svelte';
 	import HintTrackerTable from '$lib/components/tables/HintTrackerTable.svelte';
 	import CheckTrackerTable from '$lib/components/tables/CheckTrackerTable.svelte';
-	import GameTrackerPanelTableSubview from '$lib/components/panels/GameTrackerPanelTableSubview.svelte';
+	import GameTrackerTableSubpanel from '$lib/components/panels/GameTrackerTableSubpanel.svelte';
+	import TabWrapper from '$lib/components/misc/TabWrapper.svelte';
 	import { getUserContext } from '$lib/components/views/view-context';
 	import type { Hint } from 'archipelago.js';
 	import type { TableItem } from '$lib/types/table-item.types';
-	import type { Snippet } from 'svelte';
+	import type { SubviewlModel } from '$lib/types/subview.types';
 
 	const viewConfiguration = $derived(getUserContext());
 	let activeConnectionIndex = $derived(viewConfiguration.activeConnectionIndex);
 	let activeConnection = $derived(connectionManager.connections[activeConnectionIndex]);
 
-	let subviewModel = $state({
+	let subviewModel = $state<SubviewlModel>({
 		subviews: [
-			{ tabLabel: 'Hints', subviewTitle: 'Hints', hideOnMobile: false, panelSnippet: hintsTab },
+			{ tabLabel: 'Hints', subviewTitle: 'Hints', subviewTabSnippet: hintsTab },
 			{
 				tabLabel: 'Checks',
 				subviewTitle: 'Remaining Checks',
-				hideOnMobile: false,
-				panelSnippet: checksTab
+				subviewTabSnippet: checksTab
 			}
 		],
 		selectedSubviewIndex: 0
@@ -50,31 +50,6 @@
 	></CheckTrackerTable>
 {/snippet}
 
-<!-- {#snippet sudokuGame()}
-	<Sudoku></Sudoku>
-{/snippet}
-
-{#snippet minesweeperGame()}
-	<Minesweeper></Minesweeper>
-{/snippet}
-
-
-{#snippet sudokuTab()}
-	<GameTrackerPanelGameSubview
-		subviewTitle={subviewModel.subviews[subviewModel.selectedSubviewIndex].subviewTitle}
-		badges={newBadge}
-		trackerWidget={sudokuGame}
-	></GameTrackerPanelGameSubview>
-{/snippet}
-
-{#snippet minesweeperTab()}
-	<GameTrackerPanelGameSubview
-		subviewTitle={subviewModel.subviews[subviewModel.selectedSubviewIndex].subviewTitle}
-		badges={newBadge}
-		trackerWidget={minesweeperGame}
-	></GameTrackerPanelGameSubview>
-{/snippet} -->
-
 {#snippet hintsBadges()}
 	<div class="badge badge-md badge-secondary md:badge-lg">
 		Hint Points: {activeConnection.hintPoints}pts
@@ -93,56 +68,30 @@
 	</div>
 {/snippet}
 
-{#snippet tabWrapper(
-	index: number,
-	label: string,
-	tabContent: Snippet,
-	hideOnMobile: boolean = false
-)}
-	<input
-		type="radio"
-		class={['tab mb-2', { 'hidden md:inline-flex': hideOnMobile }]}
-		name="game-tracker-panel-tabs-1"
-		value={`game-tracker-panel-tab-${index}`}
-		aria-label={label}
-		checked={index === 0}
-		onclick={() => {
-			subviewModel.selectedSubviewIndex = index;
-		}}
-	/>
-	<div class="tab-content">
-		{@render tabContent()}
-	</div>
-{/snippet}
-
 {#snippet hintsTab()}
-	<GameTrackerPanelTableSubview
+	<GameTrackerTableSubpanel
 		subviewTitle={subviewModel.subviews[subviewModel.selectedSubviewIndex].subviewTitle}
 		badges={hintsBadges}
 		trackerWidget={hintTrackerTable}
-	></GameTrackerPanelTableSubview>
+	></GameTrackerTableSubpanel>
 {/snippet}
 
 {#snippet checksTab()}
-	<GameTrackerPanelTableSubview
+	<GameTrackerTableSubpanel
 		subviewTitle={subviewModel.subviews[subviewModel.selectedSubviewIndex].subviewTitle}
 		badges={checksBadges}
 		trackerWidget={checkTrackerTable}
-	></GameTrackerPanelTableSubview>
+	></GameTrackerTableSubpanel>
 {/snippet}
 
 <div class={['flex h-256 w-full flex-col gap-4 overflow-hidden max-lg:max-h-256 lg:h-full']}>
-	<h2
-		class={[
-			'w-full items-center gap-2 text-fluid-base md:flex md:text-fluid-lg',
-			'text-nowrap text-ellipsis'
-		]}
-	>
+	<h2 class={['w-full gap-2 text-fluid-base md:text-fluid-lg', 'text-nowrap text-ellipsis']}>
 		Game Tracker - {activeConnection.gameName}
 	</h2>
 	<div class="tabs-box tabs h-full w-full overflow-y-hidden border-4 border-primary p-4 md:p-8">
 		{#each subviewModel.subviews as tab, index (index)}
-			{@render tabWrapper(index, tab.tabLabel, tab.panelSnippet, tab.hideOnMobile)}
+			<TabWrapper {index} {subviewModel} tabLabel={tab.tabLabel} tabContent={tab.subviewTabSnippet}
+			></TabWrapper>
 		{/each}
 	</div>
 </div>

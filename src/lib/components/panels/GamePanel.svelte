@@ -4,14 +4,12 @@
 	let {
 		badges,
 		subviewTitle,
-		trackerWidget
+		gameWidget
 	}: {
 		badges?: Snippet;
 		subviewTitle: string;
-		trackerWidget: Snippet<[subviewTitle: string, searchString?: string | undefined]>;
+		gameWidget: Snippet;
 	} = $props();
-
-	let searchString = $state<string>('');
 </script>
 
 <div class="flex h-full w-full flex-col gap-4 md:gap-2 2xl:gap-4">
@@ -27,5 +25,5 @@
 			</div>
 		{/if}
 	</div>
-	{@render trackerWidget(searchString, subviewTitle)}
+	{@render gameWidget()}
 </div>
