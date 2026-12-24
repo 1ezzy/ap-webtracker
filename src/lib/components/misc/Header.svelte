@@ -3,6 +3,7 @@
 	import { connectionManager } from '$lib/clients/connection-manager.svelte';
 	import logo from '$lib/assets/images/archipelago-logo.webp';
 	import GithubIcon from '$lib/components/icons/GithubIcon.svelte';
+	import { ArrowRight } from '@lucide/svelte';
 
 	let viewConfiguration = $state(getUserContext());
 
@@ -17,26 +18,34 @@
 			<h1 class="text-fluid-lg">Archipelago Webtracker</h1>
 		</div>
 		{#if isClientConnected}
-			<div class="tabs-box tabs p-0">
-				<input
-					type="radio"
-					name="view-selection-tabs"
-					class="tab [--tab-bg:var(--color-primary)]"
-					aria-label="Webtracker"
-					checked
-					onclick={() => {
-						viewConfiguration.viewIndex = 0;
-					}}
-				/>
-				<input
-					type="radio"
-					name="view-selection-tabs"
-					class="tab [--tab-bg:var(--color-primary)]"
-					aria-label="Hint Games"
-					onclick={() => {
-						viewConfiguration.viewIndex = 1;
-					}}
-				/>
+			<div class="flex items-center gap-2">
+				<span
+					class="badge flex animate-[pulse_5s_cubic-bezier(0.4,0,0.6,1)_infinite] items-center gap-1 badge-neutral"
+				>
+					New! Toggle View
+					<ArrowRight class="h-4 w-4"></ArrowRight>
+				</span>
+				<div class="tabs-box tabs p-0">
+					<input
+						type="radio"
+						name="view-selection-tabs"
+						class="tab [--tab-bg:var(--color-primary)]"
+						aria-label="Webtracker"
+						checked
+						onclick={() => {
+							viewConfiguration.viewIndex = 0;
+						}}
+					/>
+					<input
+						type="radio"
+						name="view-selection-tabs"
+						class="tab [--tab-bg:var(--color-primary)]"
+						aria-label="Hint Games"
+						onclick={() => {
+							viewConfiguration.viewIndex = 1;
+						}}
+					/>
+				</div>
 			</div>
 		{/if}
 	</div>
