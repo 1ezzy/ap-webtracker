@@ -8,7 +8,7 @@
 	import { WidthManager } from '$lib/managers/width-manager.svelte';
 	import { getUserContext } from '$lib/components/views/view-context';
 
-	const viewConfiguration = $derived(getUserContext());
+	let viewConfiguration = $state(getUserContext());
 	let viewIndex = $derived(viewConfiguration.viewIndex);
 
 	let connectionsOpen = $state(false);

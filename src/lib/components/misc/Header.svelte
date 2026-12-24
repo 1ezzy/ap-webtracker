@@ -1,0 +1,54 @@
+<script lang="ts">
+	import { getUserContext } from '$lib/components/views/view-context';
+	import { connectionManager } from '$lib/clients/connection-manager.svelte';
+	import logo from '$lib/assets/images/archipelago-logo.webp';
+	import GithubIcon from '$lib/components/icons/GithubIcon.svelte';
+
+	let viewConfiguration = $state(getUserContext());
+
+	let isClientConnected = $derived(connectionManager.connected);
+</script>
+
+<!-- DESKTOP HEADER -->
+<header class="hidden h-fit w-full flex-row justify-between md:flex">
+	<div class={['flex w-fit gap-8', 'px-6 py-4 2xl:px-12 2xl:py-8']}>
+		<div class={['flex flex-row items-center justify-center gap-4']}>
+			<img class="aspect-square h-8 w-fit" src={logo} alt="Archipelago Logo" />
+			<h1 class="text-fluid-lg">Archipelago Webtracker</h1>
+		</div>
+		{#if isClientConnected}
+			<div class="tabs-box tabs p-0">
+				<input
+					type="radio"
+					name="view-selection-tabs"
+					class="tab [--tab-bg:var(--color-primary)]"
+					aria-label="Webtracker"
+					checked
+					onclick={() => {
+						viewConfiguration.viewIndex = 0;
+					}}
+				/>
+				<input
+					type="radio"
+					name="view-selection-tabs"
+					class="tab [--tab-bg:var(--color-primary)]"
+					aria-label="Hint Games"
+					onclick={() => {
+						viewConfiguration.viewIndex = 1;
+					}}
+				/>
+			</div>
+		{/if}
+	</div>
+	<div class={['flex w-fit flex-row items-start justify-center gap-4', 'p-2 2xl:p-4']}>
+		<a href="https://github.com/1ezzy">
+			<GithubIcon></GithubIcon>
+		</a>
+	</div>
+</header>
+
+<!-- MOBILE HEADER -->
+<header class="flex h-fit w-full flex-row justify-center gap-4 px-8 py-4 md:hidden">
+	<img class="aspect-square h-8 w-fit" src={logo} alt="Archipelago Logo" />
+	<h1 class="text-fluid-lg">Archipelago Webtracker</h1>
+</header>

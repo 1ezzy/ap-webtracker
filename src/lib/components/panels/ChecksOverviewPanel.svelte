@@ -8,7 +8,7 @@
 
 	let connections = $derived(connectionManager.connections);
 
-	const viewConfiguration = $derived(getUserContext());
+	const viewConfiguration = $state(getUserContext());
 	let activeConnectionIndex = $derived(viewConfiguration.activeConnectionIndex);
 
 	let open = $state(true);
