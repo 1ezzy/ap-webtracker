@@ -2,7 +2,7 @@
 	import { connectionManager } from '$lib/clients/connection-manager.svelte';
 	import HintTrackerTable from '$lib/components/tables/HintTrackerTable.svelte';
 	import CheckTrackerTable from '$lib/components/tables/CheckTrackerTable.svelte';
-	import GameTrackerTableSubpanel from '$lib/components/panels/GameTrackerTableSubpanel.svelte';
+	import TrackerSubpanel from '$lib/components/panels/TrackerSubpanel.svelte';
 	import TabWrapper from '$lib/components/misc/TabWrapper.svelte';
 	import { getUserContext } from '$lib/components/views/view-context';
 	import type { Hint } from 'archipelago.js';
@@ -69,19 +69,19 @@
 {/snippet}
 
 {#snippet hintsTab()}
-	<GameTrackerTableSubpanel
+	<TrackerSubpanel
 		subviewTitle={subviewModel.subviews[subviewModel.selectedSubviewIndex].subviewTitle}
 		badges={hintsBadges}
 		trackerWidget={hintTrackerTable}
-	></GameTrackerTableSubpanel>
+	></TrackerSubpanel>
 {/snippet}
 
 {#snippet checksTab()}
-	<GameTrackerTableSubpanel
+	<TrackerSubpanel
 		subviewTitle={subviewModel.subviews[subviewModel.selectedSubviewIndex].subviewTitle}
 		badges={checksBadges}
 		trackerWidget={checkTrackerTable}
-	></GameTrackerTableSubpanel>
+	></TrackerSubpanel>
 {/snippet}
 
 <div class={['flex h-256 w-full flex-col gap-4 overflow-hidden max-lg:max-h-256 lg:h-full']}>
