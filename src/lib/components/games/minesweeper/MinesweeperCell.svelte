@@ -15,10 +15,10 @@
 	let tileRevealed = $derived(cell.revealed);
 </script>
 
-<button class={['aspect-square h-full items-center justify-center p-1', 'cursor-pointer']}>
+<button class={['flex aspect-square p-1', 'cursor-pointer']}>
 	<label
 		class={[
-			'h-full w-full',
+			'h-fit w-fit',
 			'inset-ring-4 inset-ring-white',
 			'swap swap-rotate',
 			{ 'bg-primary/70': !tileRevealed }
@@ -41,13 +41,13 @@
 				}
 			}}
 		/>
-		<div class="swap-on text-black">
+		<div class="swap-on aspect-square min-h-6 min-w-6 text-black">
 			{#if cell.isMine}
 				<Bomb></Bomb>
 			{:else if cell.adjacentMines > 0}
 				<span>{cell.adjacentMines}</span>
 			{/if}
 		</div>
-		<div class="swap-off"></div>
+		<div class="swap-off aspect-square h-fit w-full"></div>
 	</label>
 </button>

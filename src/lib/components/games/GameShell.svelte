@@ -18,10 +18,10 @@
 	} = $props();
 </script>
 
-<div class="flex h-full w-full flex-col gap-8 2xl:flex-row">
+<div class="flex h-full w-full flex-col items-stretch justify-between gap-8 2xl:flex-row">
 	<div
 		class={[
-			'relative flex h-full w-fit rounded-md border-4 bg-white max-2xl:mx-auto',
+			'relative flex rounded-md border-4 bg-white',
 			{ 'border-primary': !gameErrors },
 			{ 'border-error': gameErrors }
 		]}
@@ -35,7 +35,7 @@
 
 	<div
 		class={[
-			'h-full w-full',
+			'h-full flex-1',
 			'flex items-center justify-center',
 			'max-2xl:h-fit',
 			'p-4',

@@ -18,7 +18,7 @@
 			<h1 class="text-fluid-lg">Archipelago Webtracker</h1>
 		</div>
 		{#if isClientConnected}
-			<div class="flex items-center gap-2">
+			<div class="hidden items-center gap-2 lg:flex xl:flex">
 				<span
 					class="badge flex animate-[pulse_5s_cubic-bezier(0.4,0,0.6,1)_infinite] items-center gap-1 badge-neutral"
 				>

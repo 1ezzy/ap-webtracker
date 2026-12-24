@@ -11,9 +11,14 @@
 
 <GridOverlay {rows} {cols}></GridOverlay>
 <div
-	class={['grid grid-cols-(--gridCols) grid-rows-(--gridRows)', 'border-2 border-transparent']}
+	class={[
+		'grid grid-cols-(--gridCols) grid-rows-(--gridRows)',
+		'border-2 border-transparent',
+		'aspect-(--gridAspect) h-full w-full'
+	]}
 	style:--gridRows={`repeat(${rows},minmax(0, 1fr))`}
-	style:--gridCols={`repeat(${cols},fit-content(100%))`}
+	style:--gridCols={`repeat(${cols},minmax(0, 1fr))`}
+	style:--gridAspect={`${cols}/${rows}`}
 >
 	{@render children()}
 </div>
