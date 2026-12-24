@@ -9,12 +9,12 @@
 	import MinesweeperCell from '$lib/components/games/minesweeper/MinesweeperCell.svelte';
 	import HintRewardSelectionModal from '$lib/components/games/HintRewardSelectionModal.svelte';
 	import { MinesweeperGame } from '$lib/components/games/minesweeper/minesweeper-game.svelte';
-	import { getUserContext } from '../../views/connected-view-context';
+	import { getUserContext } from '$lib/components/views/view-context';
 
 	let modal = $state<HTMLDialogElement | null>(null);
 
-	const connectedViewConfiguration = $derived(getUserContext());
-	let activeConnectionIndex = $derived(connectedViewConfiguration.activeConnectionIndex);
+	const viewConfiguration = $derived(getUserContext());
+	let activeConnectionIndex = $derived(viewConfiguration.activeConnectionIndex);
 	let activeConnection = $derived(connectionManager.connections[activeConnectionIndex]);
 
 	let minesweeper = $derived(new MinesweeperGame(activeConnection, modal));

@@ -2,17 +2,14 @@
 	import { connectionManager } from '$lib/clients/connection-manager.svelte';
 	import HintTrackerTable from '$lib/components/tables/HintTrackerTable.svelte';
 	import CheckTrackerTable from '$lib/components/tables/CheckTrackerTable.svelte';
-	import Sudoku from '$lib/components/games/sudoku/Sudoku.svelte';
-	import Minesweeper from '$lib/components/games/minesweeper/Minesweeper.svelte';
-	import GameTrackerPanelTableSubview from '$lib/components/panels/panel-subviews/GameTrackerPanelTableSubview.svelte';
-	import GameTrackerPanelGameSubview from '$lib/components/panels/panel-subviews/GameTrackerPanelGameSubview.svelte';
-	import { getUserContext } from '../views/connected-view-context';
+	import GameTrackerPanelTableSubview from '$lib/components/panels/GameTrackerPanelTableSubview.svelte';
+	import { getUserContext } from '$lib/components/views/view-context';
 	import type { Hint } from 'archipelago.js';
 	import type { TableItem } from '$lib/types/table-item.types';
 	import type { Snippet } from 'svelte';
 
-	const connectedViewConfiguration = $derived(getUserContext());
-	let activeConnectionIndex = $derived(connectedViewConfiguration.activeConnectionIndex);
+	const viewConfiguration = $derived(getUserContext());
+	let activeConnectionIndex = $derived(viewConfiguration.activeConnectionIndex);
 	let activeConnection = $derived(connectionManager.connections[activeConnectionIndex]);
 
 	let subviewModel = $state({
@@ -23,18 +20,6 @@
 				subviewTitle: 'Remaining Checks',
 				hideOnMobile: false,
 				panelSnippet: checksTab
-			},
-			{
-				tabLabel: 'Sudoku',
-				subviewTitle: 'Sudoku Hintgame',
-				hideOnMobile: true,
-				panelSnippet: sudokuTab
-			},
-			{
-				tabLabel: 'Minesweeper',
-				subviewTitle: 'Minesweeper Hintgame',
-				hideOnMobile: true,
-				panelSnippet: minesweeperTab
 			}
 		],
 		selectedSubviewIndex: 0
@@ -65,13 +50,30 @@
 	></CheckTrackerTable>
 {/snippet}
 
-{#snippet sudokuGame()}
+<!-- {#snippet sudokuGame()}
 	<Sudoku></Sudoku>
 {/snippet}
 
 {#snippet minesweeperGame()}
 	<Minesweeper></Minesweeper>
 {/snippet}
+
+
+{#snippet sudokuTab()}
+	<GameTrackerPanelGameSubview
+		subviewTitle={subviewModel.subviews[subviewModel.selectedSubviewIndex].subviewTitle}
+		badges={newBadge}
+		trackerWidget={sudokuGame}
+	></GameTrackerPanelGameSubview>
+{/snippet}
+
+{#snippet minesweeperTab()}
+	<GameTrackerPanelGameSubview
+		subviewTitle={subviewModel.subviews[subviewModel.selectedSubviewIndex].subviewTitle}
+		badges={newBadge}
+		trackerWidget={minesweeperGame}
+	></GameTrackerPanelGameSubview>
+{/snippet} -->
 
 {#snippet hintsBadges()}
 	<div class="badge badge-md badge-secondary md:badge-lg">
@@ -89,10 +91,6 @@
 	<div class="badge badge-md badge-success md:badge-lg">
 		Checks Remaining: {activeConnection.checksTotal - activeConnection.numChecksObtained}
 	</div>
-{/snippet}
-
-{#snippet newBadge()}
-	<div class="badge badge-md badge-success md:badge-lg">New!</div>
 {/snippet}
 
 {#snippet tabWrapper(
@@ -131,22 +129,6 @@
 		badges={checksBadges}
 		trackerWidget={checkTrackerTable}
 	></GameTrackerPanelTableSubview>
-{/snippet}
-
-{#snippet sudokuTab()}
-	<GameTrackerPanelGameSubview
-		subviewTitle={subviewModel.subviews[subviewModel.selectedSubviewIndex].subviewTitle}
-		badges={newBadge}
-		trackerWidget={sudokuGame}
-	></GameTrackerPanelGameSubview>
-{/snippet}
-
-{#snippet minesweeperTab()}
-	<GameTrackerPanelGameSubview
-		subviewTitle={subviewModel.subviews[subviewModel.selectedSubviewIndex].subviewTitle}
-		badges={newBadge}
-		trackerWidget={minesweeperGame}
-	></GameTrackerPanelGameSubview>
 {/snippet}
 
 <div class={['flex h-256 w-full flex-col gap-4 overflow-hidden max-lg:max-h-256 lg:h-full']}>

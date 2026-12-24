@@ -3,13 +3,13 @@
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
 	import { connectionManager } from '$lib/clients/connection-manager.svelte';
 	import { Connection } from '$lib/clients/connection.svelte';
-	import { getUserContext } from '../views/connected-view-context';
+	import { getUserContext } from '$lib/components/views/view-context';
 	import X from '@lucide/svelte/icons/x';
 
 	let connections = $derived(connectionManager.connections);
 
-	const connectedViewConfiguration = $derived(getUserContext());
-	let activeConnectionIndex = $derived(connectedViewConfiguration.activeConnectionIndex);
+	const viewConfiguration = $derived(getUserContext());
+	let activeConnectionIndex = $derived(viewConfiguration.activeConnectionIndex);
 
 	let open = $state(true);
 	let modal = $state<HTMLDialogElement | null>(null);
@@ -23,7 +23,7 @@
 	const disconnectSlot = (event: MouseEvent, index: number) => {
 		event.stopPropagation();
 		if (connections.length > 1) {
-			connectedViewConfiguration.activeConnectionIndex = 0;
+			viewConfiguration.activeConnectionIndex = 0;
 			connectionManager.removeConnection(connections[index].id);
 		}
 	};
@@ -60,7 +60,7 @@
 		role="button"
 		tabindex={1}
 		onclick={() => {
-			connectedViewConfiguration.activeConnectionIndex = index;
+			viewConfiguration.activeConnectionIndex = index;
 		}}
 	>
 		{#if index > 0}

@@ -9,12 +9,12 @@
 	import HintRewardSelectionModal from '$lib/components/games/HintRewardSelectionModal.svelte';
 	import { SudokuGame } from '$lib/components/games/sudoku/sudoku-game.svelte';
 	import SudokuCell from '$lib/components/games/sudoku/SudokuCell.svelte';
-	import { getUserContext } from '../../views/connected-view-context';
+	import { getUserContext } from '$lib/components/views/view-context';
 
 	let modal = $state<HTMLDialogElement | null>(null);
 
-	const connectedViewConfiguration = $derived(getUserContext());
-	let activeConnectionIndex = $derived(connectedViewConfiguration.activeConnectionIndex);
+	const viewConfiguration = $derived(getUserContext());
+	let activeConnectionIndex = $derived(viewConfiguration.activeConnectionIndex);
 	let activeConnection = $derived(connectionManager.connections[activeConnectionIndex]);
 
 	let sudoku = $derived(new SudokuGame(activeConnection, modal));
