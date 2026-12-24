@@ -5,7 +5,7 @@
 	import Trophy from '@lucide/svelte/icons/trophy';
 	import GameShell from '$lib/components/games/GameShell.svelte';
 	import GameStartScreen from '$lib/components/games/GameStartScreen.svelte';
-	import GridOverlay from '$lib/components/games/GridOverlay.svelte';
+	import GameBoard from '$lib/components/games/GameBoard.svelte';
 	import HintRewardSelectionModal from '$lib/components/games/HintRewardSelectionModal.svelte';
 	import { SudokuGame } from '$lib/components/games/sudoku/sudoku-game.svelte';
 	import SudokuCell from '$lib/components/games/sudoku/SudokuCell.svelte';
@@ -74,8 +74,7 @@
 {/snippet}
 
 {#snippet sudokuBoard()}
-	<GridOverlay rows={9} cols={9}></GridOverlay>
-	<div class={['grid h-full w-full grid-cols-9 grid-rows-9', 'border-2 border-transparent']}>
+	<GameBoard rows={9} cols={9}>
 		{#each sudoku.puzzleActive as row, i (i)}
 			{#each row as cell, j (j)}
 				{let cellValue = $derived(cell)}
@@ -84,7 +83,7 @@
 				<SudokuCell {sudoku} {isCellStartingCell} {i} {j} bind:cellValue></SudokuCell>
 			{/each}
 		{/each}
-	</div>
+	</GameBoard>
 {/snippet}
 
 {#snippet sudokuActiveSidePanel()}

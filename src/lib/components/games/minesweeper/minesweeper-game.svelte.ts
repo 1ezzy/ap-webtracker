@@ -53,13 +53,13 @@ export class MinesweeperGame extends GenericGame {
 	public completeGame(): void {
 		super.completeGame();
 
-		this.isActive = false;
+		this.clearGameState();
 	}
 
 	public forefitGame(): void {
 		super.forefitGame();
 
-		this.isActive = false;
+		this.clearGameState();
 	}
 
 	public determineHintCountFromDifficulty(): number {
@@ -83,6 +83,9 @@ export class MinesweeperGame extends GenericGame {
 
 	public clearGameState(): void {
 		super.clearGameState();
+
+		this.isActive = false;
+		this.gameBoard = [];
 	}
 
 	// game-specific logic
