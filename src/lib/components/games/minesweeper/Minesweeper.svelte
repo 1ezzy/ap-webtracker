@@ -92,10 +92,10 @@
 			{minesweeper.gameTimerFormatted[2].toString().padStart(2, '0')}
 		</span>
 	</div>
-	<div class="my-auto flex flex-col gap-4 text-center">
+	<div class="flex flex-col gap-4 text-center">
 		{#if minesweeper.isActive}
 			<button
-				class="btn btn-accent btn-lg"
+				class="btn btn-accent btn-xl"
 				onclick={() => {
 					minesweeper.forefitGame();
 				}}

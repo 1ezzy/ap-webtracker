@@ -36,15 +36,26 @@
 	<div
 		class={[
 			'h-full w-full',
-			'flex flex-row items-center justify-center',
-			'max-2xl:h-fit 2xl:flex-col 2xl:justify-start',
-			'gap-8 px-4 '
+			'flex items-center justify-center',
+			'max-2xl:h-fit',
+			'p-4',
+			'rounded-md border-4',
+			{ 'border-white': !gameErrors },
+			{ 'border-error': gameErrors }
 		]}
 	>
-		{#if !gameActive}
-			{@render gameStartSidePanel()}
-		{:else}
-			{@render gameBoardSidePanel()}
-		{/if}
+		<div
+			class={[
+				'h-fit w-fit gap-16',
+				'flex flex-row items-center justify-center',
+				'max-2xl:h-fit 2xl:flex-col 2xl:justify-start'
+			]}
+		>
+			{#if !gameActive}
+				{@render gameStartSidePanel()}
+			{:else}
+				{@render gameBoardSidePanel()}
+			{/if}
+		</div>
 	</div>
 </div>

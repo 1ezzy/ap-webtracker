@@ -22,7 +22,8 @@
 				<span
 					class="badge flex animate-[pulse_5s_cubic-bezier(0.4,0,0.6,1)_infinite] items-center gap-1 badge-neutral"
 				>
-					New! Toggle View
+					<span class="text-green-500">New!</span>
+					Toggle View
 					<ArrowRight class="h-4 w-4"></ArrowRight>
 				</span>
 				<div class="tabs-box tabs p-0">

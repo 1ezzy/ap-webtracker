@@ -7,10 +7,10 @@
 
 	let subviewModel = $state<SubviewlModel>({
 		subviews: [
-			{ tabLabel: 'Sudoku', subviewTitle: 'AP Hintdoku', subviewTabSnippet: sudokuTab },
+			{ tabLabel: 'Sudoku', subviewTitle: 'Hintdoku', subviewTabSnippet: sudokuTab },
 			{
 				tabLabel: 'Minesweeper',
-				subviewTitle: 'AP Hintsweeper',
+				subviewTitle: 'Hintsweeper',
 				subviewTabSnippet: minesweeperTab
 			}
 		],

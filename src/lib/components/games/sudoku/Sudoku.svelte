@@ -97,10 +97,10 @@
 			{sudoku.gameTimerFormatted[2].toString().padStart(2, '0')}
 		</span>
 	</div>
-	<div class="my-auto flex flex-col gap-4 text-center">
+	<div class="flex flex-col gap-4 text-center">
 		{#if sudoku.puzzleValid}
 			<button
-				class="btn btn-accent btn-lg"
+				class="btn btn-accent btn-xl"
 				onclick={() => {
 					sudoku.forefitGame();
 				}}
@@ -114,11 +114,11 @@
 					class="tooltip-open tooltip tooltip-error"
 					data-tip="Puzzle still invalid!"
 				>
-					<button class="btn btn-disabled bg-error text-error-content btn-lg">Check Puzzle</button>
+					<button class="btn btn-disabled bg-error text-error-content btn-xl">Check Puzzle</button>
 				</div>
 			{:else}
 				<button
-					class="btn btn-accent btn-lg"
+					class="btn btn-accent btn-xl"
 					onclick={() => {
 						handleCheckValidClicked();
 					}}
@@ -128,7 +128,7 @@
 			{/if}
 
 			<button
-				class="btn btn-accent btn-lg"
+				class="btn btn-accent btn-xl"
 				onclick={() => {
 					sudoku.forefitGame();
 				}}
