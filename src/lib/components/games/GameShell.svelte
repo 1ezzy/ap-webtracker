@@ -18,10 +18,10 @@
 	} = $props();
 </script>
 
-<div class="flex h-full w-full flex-col gap-4 2xl:flex-row 2xl:gap-8">
+<div class="flex h-full w-full flex-col gap-8 2xl:flex-row">
 	<div
 		class={[
-			'relative flex max-h-full w-fit rounded-md border-4 bg-white',
+			'relative flex h-full w-fit rounded-md border-4 bg-white max-2xl:mx-auto',
 			{ 'border-primary': !gameErrors },
 			{ 'border-error': gameErrors }
 		]}
@@ -34,7 +34,12 @@
 	</div>
 
 	<div
-		class="flex h-full flex-row items-center justify-center gap-8 px-4 max-2xl:min-h-40 2xl:w-full 2xl:flex-col 2xl:justify-start"
+		class={[
+			'h-full w-full',
+			'flex flex-row items-center justify-center',
+			'max-2xl:h-fit 2xl:flex-col 2xl:justify-start',
+			'gap-8 px-4 '
+		]}
 	>
 		{#if !gameActive}
 			{@render gameStartSidePanel()}
