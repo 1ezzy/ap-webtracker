@@ -7,6 +7,7 @@
 	import GameStartScreen from '$lib/components/games/GameStartScreen.svelte';
 	import HintRewardSelectionModal from '$lib/components/games/HintRewardSelectionModal.svelte';
 	import { SudokuGame } from '$lib/components/games/sudoku/sudoku-game.svelte';
+	import SudokuCell from '$lib/components/games/sudoku/SudokuCell.svelte';
 	import { getUserContext } from '../../views/connected-view-context';
 
 	let modal = $state<HTMLDialogElement | null>(null);
@@ -18,47 +19,6 @@
 	let sudoku = $derived(new SudokuGame(activeConnection, modal));
 
 	let checksRemaining = $derived(activeConnection.checksTotal - activeConnection.numChecksObtained);
-
-	const getCellBorderTailwindClasses = (i: number, j: number): string => {
-		let classes = '';
-
-		if (i !== 8) {
-			classes = classes.concat('border-b-4 ');
-		}
-		if (j !== 8) {
-			classes = classes.concat('border-r-4 ');
-		}
-
-		if (i % 3 === 2) {
-			classes = classes.concat('border-b-black ');
-		} else {
-			classes = classes.concat('border-b-zinc-400 ');
-		}
-		if (j % 3 === 2) {
-			classes = classes.concat('border-r-black ');
-		} else {
-			classes = classes.concat('border-r-zinc-400 ');
-		}
-
-		return classes;
-	};
-
-	const getCellWrapperBorderTailwindClasses = (i: number, j: number): string => {
-		let borderClassesBottom =
-			'before:content-[""] before:absolute before:bg-black before:bottom-0 before:left-0 before:w-full before:h-1 ';
-		let borderClassesRight =
-			'after:bottom-0 after:right-0 after:w-1 after:h-full after:content-[""] after:absolute after:bg-black  ';
-
-		let returnString = '';
-		if (i % 3 === 2 && i !== 8) {
-			returnString += borderClassesBottom;
-		}
-		if (j % 3 === 2 && j !== 8) {
-			returnString += borderClassesRight;
-		}
-
-		return returnString;
-	};
 
 	const getItemClassification = (option: Item): string => {
 		if (option.progression) {
@@ -88,68 +48,8 @@
 		return 'text-black';
 	};
 
-	const handleCellKeydown = (value: number | null, event: KeyboardEvent) => {
-		if (
-			event.getModifierState('Meta') ||
-			event.getModifierState('Control') ||
-			event.getModifierState('Alt')
-		) {
-			return;
-		}
-
-		if (event.key.length !== 1 || event.key === '\x00') {
-			return;
-		}
-
-		if ((event.key < '1' || event.key > '9') && event.key !== '.' && event.key !== '-') {
-			event.preventDefault();
-		}
-
-		if (value) {
-			event.preventDefault();
-		}
-	};
-
-	const handleCellInput = (
-		i: number,
-		j: number,
-		event: Event & {
-			currentTarget: EventTarget & HTMLInputElement;
-		}
-	) => {
-		const inputValue = event.currentTarget.value;
-
-		if (inputValue.length > 1) {
-			event.preventDefault();
-		} else {
-			sudoku.updateSudokuPuzzleCell(i, j, inputValue);
-		}
-	};
-
-	const handleCellMouseDown = (cellValue: number | null): void => {
-		if (cellValue) {
-			if (sudoku.focusedCellValue && sudoku.focusedCellValue === cellValue) {
-				sudoku.focusedCellValue = 0;
-			} else {
-				sudoku.focusedCellValue = cellValue;
-			}
-		} else {
-			sudoku.focusedCellValue = 0;
-		}
-	};
-
 	const handleCheckValidClicked = (): void => {
 		sudoku.checkPuzzleValid();
-	};
-
-	const handleStartingCellClicked = (cellValue: number | null): void => {
-		if (cellValue) {
-			if (sudoku.focusedCellValue && sudoku.focusedCellValue === cellValue) {
-				sudoku.focusedCellValue = 0;
-			} else {
-				sudoku.focusedCellValue = cellValue;
-			}
-		}
 	};
 </script>
 
@@ -176,56 +76,12 @@
 	<div class="grid h-full w-full grid-cols-9 grid-rows-9 border-4 border-black">
 		{#each sudoku.puzzleActive as row, i (i)}
 			{#each row as cell, j (j)}
-				<div class={['relative flex h-full w-full', getCellWrapperBorderTailwindClasses(i, j)]}>
-					{let cellValue = $derived(cell)}
-					{let isCellStartingCell = $derived(sudoku.checkCellStartingCell(i, j))}
-					{@render sudokuBoardCell(cellValue, isCellStartingCell, i, j)}
-				</div>
+				{let cellValue = $derived(cell)}
+				{let isCellStartingCell = $derived(sudoku.checkCellStartingCell(i, j))}
+
+				<SudokuCell {sudoku} {isCellStartingCell} {i} {j} bind:cellValue></SudokuCell>
 			{/each}
 		{/each}
-	</div>
-{/snippet}
-
-{#snippet sudokuBoardCell(
-	cellValue: number | null,
-	isCellStartingCell: boolean,
-	i: number,
-	j: number
-)}
-	<div
-		class={[
-			'flex aspect-square h-full w-full items-center justify-center p-px',
-			'text-fluid-base text-black',
-			{ 'cursor-text': !isCellStartingCell },
-			getCellBorderTailwindClasses(i, j)
-		]}
-	>
-		{#if isCellStartingCell}
-			<button
-				class={[
-					'h-full w-full cursor-pointer text-primary',
-					{ 'inset-ring-4 inset-ring-primary': sudoku.focusedCellValue === cellValue }
-				]}
-				onmousedown={() => {
-					handleStartingCellClicked(cellValue);
-				}}
-			>
-				{cellValue}
-			</button>
-		{:else}
-			<input
-				class={[
-					'h-full w-full appearance-none text-center',
-					{ 'inset-ring-4 inset-ring-primary': sudoku.focusedCellValue === cellValue },
-					'outline-none focus:inset-ring-4 focus:inset-ring-success'
-				]}
-				type="number"
-				value={cellValue}
-				onkeydown={(event) => handleCellKeydown(cellValue, event)}
-				oninput={(event) => handleCellInput(i, j, event)}
-				onmousedown={() => handleCellMouseDown(cellValue)}
-			/>
-		{/if}
 	</div>
 {/snippet}
 

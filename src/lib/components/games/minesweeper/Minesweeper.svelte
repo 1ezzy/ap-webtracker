@@ -72,7 +72,6 @@
 	<div
 		class={[
 			'grid h-full w-full grid-cols-(--gridCols) grid-rows-(--gridRows)',
-			'items-center justify-items-center',
 			'border-4 border-black'
 		]}
 		style:--gridRows={`repeat(${minesweeper.numRows},minmax(0, 1fr))`}
@@ -83,10 +82,8 @@
 				{let tileRevealed = $derived(cell.revealed)}
 				<button
 					class={[
-						'flex aspect-square h-full items-center justify-center',
-						'cursor-pointer border-zinc-400',
-						{ 'border-b-4': i !== (minesweeper.numRows ?? 0) - 1 },
-						{ 'border-r-4': j !== (minesweeper.numCols ?? 0) - 1 }
+						'flex aspect-square h-full w-full items-center justify-center p-1',
+						'cursor-pointer'
 					]}
 				>
 					<label
