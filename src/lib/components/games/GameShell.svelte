@@ -34,9 +34,8 @@
 	</div>
 	<div
 		class={[
-			'h-fit',
+			'h-full flex-1',
 			'flex items-center justify-center',
-			'max-2xl:h-fit',
 			'p-4',
 			'rounded-md border-4',
 			{ 'border-white': !gameErrors },
