@@ -3,10 +3,10 @@
 	import { connectionManager } from '$lib/clients/connection-manager.svelte';
 	import logo from '$lib/assets/images/archipelago-logo.webp';
 	import Trophy from '@lucide/svelte/icons/trophy';
-	import Bomb from '@lucide/svelte/icons/bomb';
 	import GameShell from '$lib/components/games/GameShell.svelte';
 	import GameStartScreen from '$lib/components/games/GameStartScreen.svelte';
 	import GridOverlay from '$lib/components/games/GridOverlay.svelte';
+	import MinesweeperCell from '$lib/components/games/minesweeper/MinesweeperCell.svelte';
 	import HintRewardSelectionModal from '$lib/components/games/HintRewardSelectionModal.svelte';
 	import { MinesweeperGame } from '$lib/components/games/minesweeper/minesweeper-game.svelte';
 	import { getUserContext } from '../../views/connected-view-context';
@@ -81,48 +81,7 @@
 	>
 		{#each minesweeper.gameBoard as row, i (i)}
 			{#each row as cell, j (j)}
-				{let tileRevealed = $derived(cell.revealed)}
-				<button
-					class={[
-						'flex aspect-square h-full w-full items-center justify-center p-1',
-						'cursor-pointer'
-					]}
-				>
-					<label
-						class={[
-							'h-full w-full',
-							'inset-ring-4 inset-ring-white',
-							'swap swap-rotate',
-							{ 'bg-primary/70': !tileRevealed }
-						]}
-						oncontextmenu={(event) => {
-							if (!tileRevealed) {
-								event.preventDefault();
-								return false;
-							}
-						}}
-					>
-						<input
-							type="checkbox"
-							bind:checked={tileRevealed}
-							onclick={(event) => {
-								if (!tileRevealed) {
-									minesweeper.revealCell(i, j);
-								} else {
-									event.preventDefault();
-								}
-							}}
-						/>
-						<div class="swap-on">
-							{#if cell.isMine}
-								<Bomb class="text-primary-content"></Bomb>
-							{:else if cell.adjacentMines > 0}
-								<span class="text-primary-content">{cell.adjacentMines}</span>
-							{/if}
-						</div>
-						<div class="swap-off"></div>
-					</label>
-				</button>
+				<MinesweeperCell {minesweeper} {cell} row={i} col={j}></MinesweeperCell>
 			{/each}
 		{/each}
 	</div>

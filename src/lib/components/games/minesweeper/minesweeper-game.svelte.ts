@@ -2,14 +2,14 @@ import { GenericGame } from '$lib/components/games/game.svelte';
 import { Connection } from '$lib/clients/connection.svelte';
 import type { GameDifficulty } from '$lib/types/difficulty.type';
 
-type GameBoard = {
+export type GameCell = {
 	isMine: boolean;
 	revealed: boolean;
 	adjacentMines: number;
 };
 
 export class MinesweeperGame extends GenericGame {
-	gameBoard = $state<GameBoard[][]>([]);
+	gameBoard = $state<GameCell[][]>([]);
 	isActive = $derived<boolean>(false);
 
 	numRows = $state<number>();
