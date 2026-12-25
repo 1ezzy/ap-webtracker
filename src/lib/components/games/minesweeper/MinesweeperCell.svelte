@@ -18,7 +18,7 @@
 <button class={['flex aspect-square p-1', 'cursor-pointer']}>
 	<label
 		class={[
-			'h-fit w-fit',
+			'h-full w-full',
 			'inset-ring-4 inset-ring-white',
 			'swap swap-rotate',
 			{ 'bg-primary/70': !tileRevealed }

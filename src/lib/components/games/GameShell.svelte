@@ -32,7 +32,7 @@
 				{ 'border-primary': !gameErrors },
 				{ 'border-error': gameErrors }
 			]}
-			style={`aspect-ratio:${cols}/${rows}`}
+			style={rows && cols ? `aspect-ratio:${cols}/${rows}` : 'aspect-ratio:1/1'}
 		>
 			<div class={['flex h-full w-full']}>
 				{#if !gameActive}

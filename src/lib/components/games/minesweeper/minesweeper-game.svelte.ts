@@ -86,6 +86,8 @@ export class MinesweeperGame extends GenericGame {
 
 		this.isActive = false;
 		this.gameBoard = [];
+		this.numRows = 0;
+		this.numCols = 0;
 	}
 
 	// game-specific logic
