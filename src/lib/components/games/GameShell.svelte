@@ -27,20 +27,17 @@
 		<div
 			class={[
 				'relative max-h-full max-w-full',
-				'flex items-center justify-center',
 				'rounded-md border-4 bg-white',
 				{ 'border-primary': !gameErrors },
 				{ 'border-error': gameErrors }
 			]}
 			style={rows && cols ? `aspect-ratio:${cols}/${rows}` : 'aspect-ratio:1/1'}
 		>
-			<div class={['flex h-full w-full']}>
-				{#if !gameActive}
-					{@render gameStartScreen()}
-				{:else}
-					{@render gameBoard()}
-				{/if}
-			</div>
+			{#if !gameActive}
+				{@render gameStartScreen()}
+			{:else}
+				{@render gameBoard()}
+			{/if}
 		</div>
 	</div>
 	<div
