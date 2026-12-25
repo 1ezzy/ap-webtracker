@@ -22,7 +22,7 @@
 	let [rows, cols] = $derived(gameGridDimensions);
 </script>
 
-<div class="flex h-full w-full flex-col gap-8 2xl:flex-row" style="container-type: size;">
+<div class="flex h-full w-full flex-col gap-8 contain-size 2xl:flex-row">
 	<div class={['h-full w-full']}>
 		<div
 			class={[
