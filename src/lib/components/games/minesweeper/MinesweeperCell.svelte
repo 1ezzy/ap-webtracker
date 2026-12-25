@@ -15,7 +15,7 @@
 	let tileRevealed = $derived(cell.revealed);
 </script>
 
-<button class={['flex aspect-square p-1', 'cursor-pointer']}>
+<button class={['flex aspect-square h-full w-full p-1', 'cursor-pointer']}>
 	<label
 		class={[
 			'h-full w-full',
