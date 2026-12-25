@@ -2,6 +2,7 @@
 	import type { Snippet } from 'svelte';
 
 	let {
+		gameGridDimensions,
 		gameActive,
 		gameStartScreen,
 		gameBoard,
@@ -9,6 +10,7 @@
 		gameBoardSidePanel,
 		gameErrors
 	}: {
+		gameGridDimensions: (number | undefined)[];
 		gameActive: boolean;
 		gameStartScreen: Snippet;
 		gameBoard: Snippet;
@@ -16,21 +18,30 @@
 		gameBoardSidePanel: Snippet;
 		gameErrors?: boolean;
 	} = $props();
+
+	let [rows, cols] = $derived(gameGridDimensions);
 </script>
 
 <div class="flex h-full w-full flex-col gap-8 2xl:flex-row" style="container-type: size;">
-	<div
-		class={[
-			'relative h-[min(100cqw,100cqh)] w-[min(100cqw,100cqh)] rounded-md border-4 bg-white',
-			{ 'border-primary': !gameErrors },
-			{ 'border-error': gameErrors }
-		]}
-	>
-		{#if !gameActive}
-			{@render gameStartScreen()}
-		{:else}
-			{@render gameBoard()}
-		{/if}
+	<div class={['h-full w-full']}>
+		<div
+			class={[
+				'relative max-h-full max-w-full',
+				'flex items-center justify-center',
+				'rounded-md border-4 bg-white',
+				{ 'border-primary': !gameErrors },
+				{ 'border-error': gameErrors }
+			]}
+			style={`aspect-ratio:${cols}/${rows}`}
+		>
+			<div class={['flex h-full w-full']}>
+				{#if !gameActive}
+					{@render gameStartScreen()}
+				{:else}
+					{@render gameBoard()}
+				{/if}
+			</div>
+		</div>
 	</div>
 	<div
 		class={[

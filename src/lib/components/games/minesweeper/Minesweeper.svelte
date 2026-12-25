@@ -190,6 +190,7 @@
 	}}
 ></HintRewardSelectionModal>
 <GameShell
+	gameGridDimensions={[minesweeper.numRows, minesweeper.numCols]}
 	gameActive={minesweeper.isActive}
 	gameStartScreen={minesweeperStartScreen}
 	gameBoard={minesweeperBoard}

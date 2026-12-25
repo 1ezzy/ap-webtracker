@@ -235,6 +235,7 @@
 	}}
 ></HintRewardSelectionModal>
 <GameShell
+	gameGridDimensions={[9, 9]}
 	gameActive={sudoku.isActive}
 	gameErrors={sudoku.puzzleValidError}
 	gameStartScreen={sudokuStartScreen}

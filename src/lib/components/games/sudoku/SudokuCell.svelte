@@ -78,7 +78,7 @@
 
 <div
 	class={[
-		'aspect-square h-full items-center justify-center p-1',
+		'flex aspect-square p-1',
 		'text-fluid-base text-black',
 		{ 'cursor-text': !isCellStartingCell }
 	]}
@@ -86,7 +86,7 @@
 	{#if isCellStartingCell}
 		<button
 			class={[
-				'h-full w-full cursor-pointer text-primary',
+				'aspect-square min-h-6 min-w-6 cursor-pointer text-primary',
 				{ 'inset-ring-4 inset-ring-primary': sudoku.focusedCellValue === cellValue }
 			]}
 			onmousedown={() => {
@@ -98,7 +98,7 @@
 	{:else}
 		<input
 			class={[
-				'h-full w-full appearance-none text-center',
+				'aspect-square min-h-6 min-w-6 appearance-none text-center',
 				{ 'inset-ring-4 inset-ring-primary': sudoku.focusedCellValue === cellValue },
 				'outline-none focus:inset-ring-4 focus:inset-ring-success'
 			]}

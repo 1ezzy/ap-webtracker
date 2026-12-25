@@ -14,7 +14,7 @@
 	class={[
 		'grid grid-cols-(--gridCols) grid-rows-(--gridRows)',
 		'border-2 border-transparent',
-		'aspect-(--gridAspect)'
+		'aspect-(--gridAspect) h-full w-full'
 	]}
 	style:--gridRows={`repeat(${rows},minmax(0, 1fr))`}
 	style:--gridCols={`repeat(${cols},minmax(0, 1fr))`}
