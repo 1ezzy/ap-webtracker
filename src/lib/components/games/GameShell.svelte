@@ -21,7 +21,7 @@
 
 	let [rows, cols] = $derived(gameGridDimensions);
 
-	let boardWrapperWidth = $state();
+	let boardWrapperWidth = $state<number>();
 	let boardWrapperHeight = $state();
 </script>
 
@@ -29,15 +29,17 @@
 <div
 	class={[
 		'h-full w-full gap-8 contain-size',
-		'grid grid-cols-1 grid-rows-[auto_1fr]',
-		'2xl:grid-cols-[1fr_auto] 2xl:grid-rows-1',
+		'grid grid-cols-1 grid-rows-(--game-shell-wrapper-mobile-rows)',
+		'2xl:grid-cols-(--game-shell-wrapper-desktop-cols) 2xl:grid-rows-1',
 		'items-center justify-items-center'
 	]}
+	style:--game-shell-wrapper-desktop-cols={`auto auto`}
+	style:--game-shell-wrapper-mobile-rows={`auto auto`}
 >
 	<div
-		class="h-full w-full"
-		style:max-width={`${boardWrapperWidth}px`}
-		style:max-height={`${boardWrapperHeight}px`}
+		class="h-fit max-h-full w-fit max-w-full"
+		style:min-width={`min(100%, max(${boardWrapperWidth}px, 100%))`}
+		style:min-height={`min(100%, max(${boardWrapperHeight}px, 100%))`}
 	>
 		<div
 			class={[
@@ -47,8 +49,8 @@
 				{ 'border-error': gameErrors }
 			]}
 			style={rows && cols ? `aspect-ratio:${cols}/${rows}` : 'aspect-ratio:1/1'}
-			bind:offsetWidth={boardWrapperWidth}
-			bind:offsetHeight={boardWrapperHeight}
+			bind:clientWidth={boardWrapperWidth}
+			bind:clientHeight={boardWrapperHeight}
 		>
 			{#if !gameActive}
 				{@render gameStartScreen()}
