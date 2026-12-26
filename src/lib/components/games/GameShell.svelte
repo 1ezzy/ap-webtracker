@@ -20,10 +20,25 @@
 	} = $props();
 
 	let [rows, cols] = $derived(gameGridDimensions);
+
+	let boardWrapperWidth = $state();
+	let boardWrapperHeight = $state();
 </script>
 
-<div class="flex h-full w-full flex-col gap-8 contain-size 2xl:flex-row">
-	<div class={['h-full w-full']}>
+{boardWrapperHeight}
+<div
+	class={[
+		'h-full w-full gap-8 contain-size',
+		'grid grid-cols-1 grid-rows-[auto_1fr]',
+		'2xl:grid-cols-[1fr_auto] 2xl:grid-rows-1',
+		'items-center justify-items-center'
+	]}
+>
+	<div
+		class="h-full w-full"
+		style:max-width={`${boardWrapperWidth}px`}
+		style:max-height={`${boardWrapperHeight}px`}
+	>
 		<div
 			class={[
 				'relative max-h-full max-w-full',
@@ -32,6 +47,8 @@
 				{ 'border-error': gameErrors }
 			]}
 			style={rows && cols ? `aspect-ratio:${cols}/${rows}` : 'aspect-ratio:1/1'}
+			bind:offsetWidth={boardWrapperWidth}
+			bind:offsetHeight={boardWrapperHeight}
 		>
 			{#if !gameActive}
 				{@render gameStartScreen()}
@@ -42,9 +59,8 @@
 	</div>
 	<div
 		class={[
-			'h-full flex-1',
+			'h-full w-full p-4',
 			'flex items-center justify-center',
-			'p-4',
 			'rounded-md border-4',
 			{ 'border-white': !gameErrors },
 			{ 'border-error': gameErrors }
