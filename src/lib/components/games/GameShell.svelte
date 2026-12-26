@@ -33,11 +33,11 @@
 		'2xl:grid-cols-(--game-shell-wrapper-desktop-cols) 2xl:grid-rows-1',
 		'items-center justify-items-center'
 	]}
-	style:--game-shell-wrapper-desktop-cols={`auto auto`}
-	style:--game-shell-wrapper-mobile-rows={`auto auto`}
+	style:--game-shell-wrapper-desktop-cols="auto auto"
+	style:--game-shell-wrapper-mobile-rows="auto auto"
 >
 	<div
-		class="h-fit max-h-full w-fit max-w-full"
+		class="h-fit w-fit"
 		style:min-width={`min(100%, max(${boardWrapperWidth}px, 100%))`}
 		style:min-height={`min(100%, max(${boardWrapperHeight}px, 100%))`}
 	>
