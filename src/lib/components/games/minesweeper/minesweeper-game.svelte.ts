@@ -56,6 +56,10 @@ export class MinesweeperGame extends GenericGame {
 		this.clearGameState();
 	}
 
+	public completeFailedGame(): void {
+		this.forefitGame();
+	}
+
 	public forefitGame(): void {
 		super.forefitGame();
 
@@ -109,7 +113,7 @@ export class MinesweeperGame extends GenericGame {
 
 		this.gameBoard[row][col].revealed = true;
 		if (this.gameBoard[row][col].isMine) {
-			console.log('game over');
+			this.completeFailedGame();
 		} else if (this.gameBoard[row][col].adjacentMines === 0) {
 			for (let deltaX = -1; deltaX <= 1; deltaX++) {
 				for (let deltaY = -1; deltaY <= 1; deltaY++) {
