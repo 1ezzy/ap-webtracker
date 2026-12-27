@@ -70,7 +70,11 @@
 {/snippet}
 
 {#snippet minesweeperBoard()}
-	<GameBoard rows={minesweeper.numRows} cols={minesweeper.numCols}>
+	<GameBoard
+		rows={minesweeper.numRows}
+		cols={minesweeper.numCols}
+		gameGridOffsetColor="color-black"
+	>
 		{#each minesweeper.gameBoard as row, i (i)}
 			{#each row as cell, j (j)}
 				<MinesweeperCell {minesweeper} {cell} row={i} col={j}></MinesweeperCell>

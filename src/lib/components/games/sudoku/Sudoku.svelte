@@ -74,7 +74,7 @@
 {/snippet}
 
 {#snippet sudokuBoard()}
-	<GameBoard rows={9} cols={9}>
+	<GameBoard rows={9} cols={9} gameGridOffsetColor="color-zinc-400">
 		{#each sudoku.puzzleActive as row, i (i)}
 			{#each row as cell, j (j)}
 				{let cellValue = $derived(cell)}

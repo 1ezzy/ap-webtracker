@@ -28,7 +28,6 @@
 	let boardWrapperContainerHeight = $state<number>();
 </script>
 
-{boardWrapperHeight}
 <div
 	class={[
 		'h-full w-full gap-8 contain-size',
@@ -39,7 +38,7 @@
 	style:--game-shell-wrapper-mobile-rows="1fr auto"
 >
 	<div
-		class="grid h-fit w-fit items-center"
+		class="grid h-fit w-fit"
 		style:min-width={`min(100%, max(${boardWrapperWidth}px, 100%))`}
 		style:min-height={`min(100%, max(${boardWrapperHeight}px, 100%))`}
 		bind:clientWidth={boardWrapperContainerWidth}

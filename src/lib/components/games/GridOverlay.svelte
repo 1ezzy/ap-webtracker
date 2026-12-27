@@ -1,5 +1,10 @@
 <script lang="ts">
-	let { rows, cols }: { rows: number | undefined; cols: number | undefined } = $props();
+	let {
+		rows,
+		cols,
+		gameGridOffsetColor
+	}: { rows: number | undefined; cols: number | undefined; gameGridOffsetColor?: string } =
+		$props();
 
 	const getCellInset = (i: number, j: number): string => {
 		let shadowString = [];
@@ -11,22 +16,30 @@
 		}
 
 		if (i % 3 === 0) {
-			shadowString.push(`inset 0px 2px var(--color-black), inset 0px -2px var(--color-zinc-400)`);
+			shadowString.push(
+				`inset 0px 2px var(--color-black), inset 0px -2px var(--color-grid-offset)`
+			);
 		} else if (i % 3 === 2) {
-			shadowString.push('inset 0px -2px var(--color-black), inset 0px 2px var(--color-zinc-400)');
+			shadowString.push(
+				'inset 0px -2px var(--color-black), inset 0px 2px var(--color-grid-offset)'
+			);
 		} else {
 			shadowString.push(
-				'inset 0px 2px var(--color-zinc-400), inset 0px -2px var(--color-zinc-400)'
+				'inset 0px 2px var(--color-grid-offset), inset 0px -2px var(--color-grid-offset)'
 			);
 		}
 
 		if (j % 3 === 0) {
-			shadowString.push('inset 2px 0px var(--color-black), inset -2px 0px var(--color-zinc-400)');
+			shadowString.push(
+				'inset 2px 0px var(--color-black), inset -2px 0px var(--color-grid-offset)'
+			);
 		} else if (j % 3 === 2) {
-			shadowString.push('inset -2px 0px var(--color-black), inset 2px 0px var(--color-zinc-400)');
+			shadowString.push(
+				'inset -2px 0px var(--color-black), inset 2px 0px var(--color-grid-offset)'
+			);
 		} else {
 			shadowString.push(
-				'inset 2px 0px var(--color-zinc-400), inset -2px 0px var(--color-zinc-400)'
+				'inset 2px 0px var(--color-grid-offset), inset -2px 0px var(--color-grid-offset)'
 			);
 		}
 
@@ -43,6 +56,7 @@
 		]}
 		style:--gridRows={`repeat(${rows},minmax(0, 1fr))`}
 		style:--gridCols={`repeat(${cols},minmax(0, 1fr))`}
+		style:--color-grid-offset={`var(--${gameGridOffsetColor})`}
 	>
 		{#each { length: rows }, i}
 			{#each { length: cols }, j}
