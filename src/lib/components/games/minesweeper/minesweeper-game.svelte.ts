@@ -208,8 +208,9 @@ export class MinesweeperGame extends GenericGame {
 	private startGameFailSequence(): void {
 		this.gameFailed = true;
 		setTimeout(() => this.revealAllTiles(), 2000);
-		setTimeout(() => this.makeBombsRed(), 4000);
-		setTimeout(() => this.forefitGame(), 8000);
+		setTimeout(() => this.makeBombsExplode(), 4000);
+		setTimeout(() => this.showFailureScreen(), 7000);
+		setTimeout(() => this.forefitGame(), 10000);
 	}
 
 	private revealAllTiles(): void {
@@ -220,7 +221,16 @@ export class MinesweeperGame extends GenericGame {
 		}
 	}
 
-	private makeBombsRed(): void {
-		this.bombColor = 'text-red-500';
+	private makeBombsExplode(): void {
+		const bombInterval = setInterval(() => {
+			if (this.bombColor === 'text-red-500') {
+				this.bombColor = 'text-amber-500';
+			} else {
+				this.bombColor = 'text-red-500';
+			}
+		}, 200);
+		setTimeout(() => clearInterval(bombInterval), 3000);
 	}
+
+	private showFailureScreen(): void {}
 }
