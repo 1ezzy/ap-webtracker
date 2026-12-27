@@ -87,7 +87,14 @@
 				{let cellValue = $derived(cell)}
 				{let isCellStartingCell = $derived(sudoku.checkCellStartingCell(i, j))}
 
-				<SudokuCell {i} {j} {sudoku} {isCellStartingCell} {isNotationViewEnabled} bind:cellValue
+				<SudokuCell
+					{i}
+					{j}
+					{sudoku}
+					{isCellStartingCell}
+					{isNotationViewEnabled}
+					{isNotationInputEnabled}
+					bind:cellValue
 				></SudokuCell>
 			{/each}
 		{/each}
@@ -106,6 +113,22 @@
 		</span>
 	</div>
 	{@render sudokuActiveSidePanelNotationButtons()}
+	{@render sudokuActiveSidePanelGameButtons()}
+	<div class="flex flex-col gap-2 text-center">
+		<span class="text-center text-fluid-xl">Completion Status</span>
+		<span
+			class={[
+				'text-center text-fluid-base',
+				{ 'text-error': !sudoku.puzzleValid },
+				{ 'text-success': sudoku.puzzleValid }
+			]}
+		>
+			{sudoku.puzzleValid ? 'Complete!' : 'Incomplete'}
+		</span>
+	</div>
+{/snippet}
+
+{#snippet sudokuActiveSidePanelGameButtons()}
 	<div class="flex w-full flex-col gap-4 text-center">
 		{#if sudoku.puzzleValid}
 			<button
@@ -145,18 +168,6 @@
 			</button>
 		{/if}
 	</div>
-	<div class="flex flex-col gap-2 text-center">
-		<span class="text-center text-fluid-xl">Completion Status</span>
-		<span
-			class={[
-				'text-center text-fluid-base',
-				{ 'text-error': !sudoku.puzzleValid },
-				{ 'text-success': sudoku.puzzleValid }
-			]}
-		>
-			{sudoku.puzzleValid ? 'Complete!' : 'Incomplete'}
-		</span>
-	</div>
 {/snippet}
 
 {#snippet sudokuActiveSidePanelNotationButtons()}
@@ -174,19 +185,21 @@
 			{/if}
 			{isNotationViewEnabled ? 'Disable Notation Visibility' : 'Enable Notation Visibility'}
 		</button>
-		<button
-			class="btn gap-2 btn-accent btn-xl"
-			onclick={() => {
-				isNotationInputEnabled = !isNotationInputEnabled;
-			}}
-		>
-			{#if !isNotationInputEnabled}
-				<Pencil></Pencil>
-			{:else}
-				<PencilOff></PencilOff>
-			{/if}
-			{isNotationInputEnabled ? 'Disable Notation Input' : 'Enable Notation Input'}
-		</button>
+		{#if isNotationViewEnabled}
+			<button
+				class="btn gap-2 btn-accent btn-xl"
+				onclick={() => {
+					isNotationInputEnabled = !isNotationInputEnabled;
+				}}
+			>
+				{#if !isNotationInputEnabled}
+					<Pencil></Pencil>
+				{:else}
+					<PencilOff></PencilOff>
+				{/if}
+				{isNotationInputEnabled ? 'Disable Notation Input' : 'Enable Notation Input'}
+			</button>
+		{/if}
 	</div>
 {/snippet}
 

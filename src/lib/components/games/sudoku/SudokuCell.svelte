@@ -8,7 +8,8 @@
 		sudoku,
 		cellValue = $bindable(),
 		isCellStartingCell,
-		isNotationViewEnabled
+		isNotationViewEnabled,
+		isNotationInputEnabled
 	}: {
 		i: number;
 		j: number;
@@ -16,7 +17,10 @@
 		cellValue: number | null;
 		isCellStartingCell: boolean;
 		isNotationViewEnabled: boolean;
+		isNotationInputEnabled: boolean;
 	} = $props();
+
+	let notationNums = $state<number[]>([]);
 
 	const handleCellInput = (
 		i: number,
@@ -44,6 +48,25 @@
 		}
 
 		if (event.key.length !== 1 || event.key === '\x00') {
+			return;
+		}
+
+		if (isNotationInputEnabled) {
+			const inputValue = Number(event.key.valueOf());
+			if (inputValue < 1 || inputValue > 9) {
+				event.preventDefault();
+				return;
+			}
+
+			if (notationNums.includes(inputValue)) {
+				notationNums = notationNums.filter((num) => {
+					return num !== inputValue;
+				});
+			} else {
+				notationNums.push(inputValue);
+			}
+
+			event.preventDefault();
 			return;
 		}
 
@@ -87,7 +110,7 @@
 	]}
 >
 	{#if !isCellStartingCell && isNotationViewEnabled}
-		<SudokuCellOverlay notationNums={[1, 2, 4, 8]}></SudokuCellOverlay>
+		<SudokuCellOverlay {notationNums}></SudokuCellOverlay>
 	{/if}
 	{#if isCellStartingCell}
 		<button
@@ -104,9 +127,14 @@
 	{:else}
 		<input
 			class={[
-				'aspect-square h-full w-full appearance-none text-center',
-				{ 'inset-ring-4 inset-ring-primary': sudoku.focusedCellValue === cellValue },
-				'outline-none focus:inset-ring-4 focus:inset-ring-success'
+				'aspect-square h-full w-full text-center',
+				'appearance-none outline-none focus:inset-ring-4 ',
+				{ 'focus:inset-ring-success': !isNotationInputEnabled },
+				{
+					'focus:inset-ring-secondary ': isNotationInputEnabled
+				},
+
+				{ 'inset-ring-4 inset-ring-primary': sudoku.focusedCellValue === cellValue }
 			]}
 			type="number"
 			bind:value={cellValue}
