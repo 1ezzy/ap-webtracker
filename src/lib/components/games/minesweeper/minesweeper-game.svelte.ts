@@ -1,0 +1,196 @@
+import { GenericGame } from '$lib/components/games/game.svelte';
+import { Connection } from '$lib/clients/connection.svelte';
+import type { GameDifficulty } from '$lib/types/difficulty.type';
+
+export type GameCell = {
+	isMine: boolean;
+	revealed: boolean;
+	adjacentMines: number;
+};
+
+export class MinesweeperGame extends GenericGame {
+	gameBoard = $state<GameCell[][]>([]);
+	isActive = $derived<boolean>(false);
+
+	numRows = $state<number>();
+	numCols = $state<number>();
+
+	constructor(activeConnection: Connection, hintRewardSelectionModal: HTMLDialogElement | null) {
+		const difficulties: GameDifficulty[] = [
+			{ label: 'Beginner', value: 'beginner', description: 'One random hint' },
+			{
+				label: 'Intermediate',
+				value: 'intermediate',
+				description: 'Choose from two hints, item names visible'
+			},
+			{
+				label: 'Expert',
+				value: 'expert',
+				description: 'Choose from three hints, item names and types visible'
+			}
+		];
+		const selectedDifficulty: GameDifficulty = difficulties[0];
+
+		super(
+			activeConnection,
+			'Minesweeper',
+			difficulties,
+			selectedDifficulty,
+			hintRewardSelectionModal
+		);
+	}
+
+	// override methods for game handling
+	public generateGame(): void {
+		super.generateGame();
+
+		this.isActive = true;
+
+		const [boardRows, boardCols, numMines] = this.getBoardDimensionsFromDifficulty();
+		this.initializeBoard(boardRows, boardCols, numMines);
+	}
+
+	public completeGame(): void {
+		super.completeGame();
+
+		this.clearGameState();
+	}
+
+	public completeFailedGame(): void {
+		this.forefitGame();
+	}
+
+	public forefitGame(): void {
+		super.forefitGame();
+
+		this.clearGameState();
+	}
+
+	public determineHintCountFromDifficulty(): number {
+		super.determineHintCountFromDifficulty();
+
+		if (!this.selectedDifficulty) {
+			return 0;
+		}
+
+		let hintsToGenerate = 0;
+		if (this.selectedDifficulty.value === 'beginner') {
+			hintsToGenerate = 1;
+		} else if (this.selectedDifficulty.value === 'intermediate') {
+			hintsToGenerate = 2;
+		} else if (this.selectedDifficulty.value === 'expert') {
+			hintsToGenerate = 3;
+		}
+
+		return hintsToGenerate;
+	}
+
+	public clearGameState(): void {
+		super.clearGameState();
+
+		this.isActive = false;
+		this.gameBoard = [];
+		this.numRows = 0;
+		this.numCols = 0;
+	}
+
+	// game-specific logic
+	public startNewGame(): void {
+		this.forefitGame();
+		this.generateGame();
+	}
+
+	public revealCell(row: number, col: number): void {
+		if (!this.numRows || !this.numCols) {
+			return;
+		}
+		if (row < 0 || row >= this.numRows || col < 0 || col >= this.numCols) {
+			return;
+		}
+		if (this.gameBoard[row][col].revealed) {
+			return;
+		}
+
+		this.gameBoard[row][col].revealed = true;
+		if (this.gameBoard[row][col].isMine) {
+			this.completeFailedGame();
+		} else if (this.gameBoard[row][col].adjacentMines === 0) {
+			for (let deltaX = -1; deltaX <= 1; deltaX++) {
+				for (let deltaY = -1; deltaY <= 1; deltaY++) {
+					this.revealCell(row + deltaX, col + deltaY);
+				}
+			}
+		}
+	}
+
+	private initializeBoard(numRows: number, numCols: number, numMines: number): void {
+		// game board generation logic derived from GeeksForGeeks
+		// https://www.geeksforgeeks.org/html/create-a-minesweeper-game-using-html-css-javascript/
+
+		// initialize class variables
+		this.numRows = numRows;
+		this.numCols = numCols;
+
+		// seed board
+		for (let i = 0; i < numRows; i++) {
+			this.gameBoard[i] = [];
+			for (let j = 0; j < numCols; j++) {
+				this.gameBoard[i][j] = {
+					isMine: false,
+					revealed: false,
+					adjacentMines: 0
+				};
+			}
+		}
+
+		// randomly place mines
+		let minesPlaced = 0;
+		while (minesPlaced < numMines) {
+			const randomRow = Math.floor(Math.random() * numRows);
+			const randomCol = Math.floor(Math.random() * numCols);
+
+			if (!this.gameBoard[randomRow][randomCol].isMine) {
+				this.gameBoard[randomRow][randomCol].isMine = true;
+				minesPlaced++;
+			}
+		}
+
+		// calculate the number of adjacent bombs for each space
+		for (let i = 0; i < numRows; i++) {
+			for (let j = 0; j < numCols; j++) {
+				if (!this.gameBoard[i][j].isMine) {
+					let mineCount = 0;
+					for (let deltaX = -1; deltaX <= 1; deltaX++) {
+						for (let deltaY = -1; deltaY <= 1; deltaY++) {
+							const neighborX = i + deltaX;
+							const neighborY = j + deltaY;
+
+							const hasNeighborX = neighborX >= 0 && neighborX < numRows;
+							const hasNeighborY = neighborY >= 0 && neighborY < numCols;
+
+							if (hasNeighborX && hasNeighborY) {
+								const isNeighborMine = this.gameBoard[neighborX][neighborY].isMine;
+								if (isNeighborMine) {
+									mineCount++;
+								}
+							}
+						}
+					}
+					this.gameBoard[i][j].adjacentMines = mineCount;
+				}
+			}
+		}
+	}
+
+	private getBoardDimensionsFromDifficulty(): number[] {
+		if (this.selectedDifficulty?.value === 'beginner') {
+			return [9, 9, 10];
+		} else if (this.selectedDifficulty?.value === 'intermediate') {
+			return [16, 16, 40];
+		} else if (this.selectedDifficulty?.value === 'expert') {
+			return [16, 30, 99];
+		}
+
+		return [0, 0];
+	}
+}
