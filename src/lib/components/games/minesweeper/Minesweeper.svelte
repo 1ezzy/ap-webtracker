@@ -78,12 +78,12 @@
 
 {#snippet minesweeperEndScreen()}
 	{#if minesweeper.gameWon}
-		<div class="flex h-full w-full flex-col items-center justify-center gap-2 text-black">
+		<div class="flex h-full w-full flex-col items-center justify-center gap-2 text-green-500">
 			<span class="text-fluid-xl">You won</span>
 			<span class="text-fluid-sm">Good job!</span>
 		</div>
 	{:else if minesweeper.gameFailed}
-		<div class="flex h-full w-full flex-col items-center justify-center gap-2 text-black">
+		<div class="flex h-full w-full flex-col items-center justify-center gap-2 text-red-500">
 			<span class="text-fluid-xl">You lost</span>
 			<span class="text-fluid-sm">That sucks</span>
 		</div>
