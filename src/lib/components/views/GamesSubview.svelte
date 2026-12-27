@@ -46,7 +46,10 @@
 	></GamePanel>
 {/snippet}
 
-<div class={['flex h-full w-full flex-col gap-4 overflow-hidden']}>
+<div
+	class={['flex h-full w-full flex-col gap-4 overflow-hidden']}
+	style:view-transition-name="games-subview"
+>
 	<h2 class={['w-full gap-2 text-fluid-xl', 'text-nowrap text-ellipsis']}>
 		AP Webtracker Hint Games
 	</h2>

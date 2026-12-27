@@ -29,6 +29,7 @@
 		widthManager.isResizing && 'cursor-col-resize select-none'
 	]}
 	style:--connected-view-columns={widthManager.gridTemplateColumns}
+	style:view-transition-name="webtracker-subview"
 	bind:clientWidth={widthManager.containerWidth}
 >
 	<section
