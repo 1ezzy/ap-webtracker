@@ -93,7 +93,7 @@
 					{sudoku}
 					{isCellStartingCell}
 					{isNotationViewEnabled}
-					{isNotationInputEnabled}
+					isNotationInputEnabled={isNotationInputEnabled && !cellValue}
 					bind:cellValue
 				></SudokuCell>
 			{/each}

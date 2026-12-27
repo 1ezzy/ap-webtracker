@@ -109,7 +109,7 @@
 		{ 'cursor-text': !isCellStartingCell }
 	]}
 >
-	{#if !isCellStartingCell && isNotationViewEnabled}
+	{#if !isCellStartingCell && isNotationViewEnabled && !cellValue}
 		<SudokuCellOverlay {notationNums}></SudokuCellOverlay>
 	{/if}
 	{#if isCellStartingCell}
