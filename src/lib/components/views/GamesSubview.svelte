@@ -1,5 +1,5 @@
 <script lang="ts">
-	import Minesweeper from '$lib/components/games/minesweeper/Minesweeper.svelte';
+	// import Minesweeper from '$lib/components/games/minesweeper/Minesweeper.svelte';
 	import Sudoku from '$lib/components/games/sudoku/Sudoku.svelte';
 	import TabWrapper from '$lib/components/misc/TabWrapper.svelte';
 	import GamePanel from '$lib/components/panels/GamePanel.svelte';
@@ -7,12 +7,13 @@
 
 	let subviewModel = $state<SubviewlModel>({
 		subviews: [
-			{ tabLabel: 'Sudoku', subviewTitle: 'Hintdoku', subviewTabSnippet: sudokuTab },
-			{
-				tabLabel: 'Minesweeper',
-				subviewTitle: 'Hintsweeper',
-				subviewTabSnippet: minesweeperTab
-			}
+			{ tabLabel: 'Sudoku', subviewTitle: 'Hintdoku', subviewTabSnippet: sudokuTab }
+			// TODO: uncomment once minesweeper is ready
+			// {
+			// 	tabLabel: 'Minesweeper',
+			// 	subviewTitle: 'Hintsweeper',
+			// 	subviewTabSnippet: minesweeperTab
+			// }
 		],
 		selectedSubviewIndex: 0
 	});
@@ -22,9 +23,9 @@
 	<Sudoku></Sudoku>
 {/snippet}
 
-{#snippet minesweeperGame()}
+<!-- {#snippet minesweeperGame()}
 	<Minesweeper></Minesweeper>
-{/snippet}
+{/snippet} -->
 
 {#snippet newBadge()}
 	<div class="badge badge-md badge-success md:badge-lg">New!</div>
@@ -38,13 +39,13 @@
 	></GamePanel>
 {/snippet}
 
-{#snippet minesweeperTab()}
+<!-- {#snippet minesweeperTab()}
 	<GamePanel
 		subviewTitle={subviewModel.subviews[subviewModel.selectedSubviewIndex].subviewTitle}
 		badges={newBadge}
 		gameWidget={minesweeperGame}
 	></GamePanel>
-{/snippet}
+{/snippet} -->
 
 <div class={['flex h-full w-full flex-col gap-4 overflow-hidden']}>
 	<h2 class={['w-full gap-2 text-fluid-xl', 'text-nowrap text-ellipsis']}>
