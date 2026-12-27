@@ -173,6 +173,9 @@
 			class="btn gap-2 btn-accent btn-xl"
 			onclick={() => {
 				sudoku.isNotationViewEnabled = !sudoku.isNotationViewEnabled;
+				if (sudoku.isNotationViewEnabled === false) {
+					sudoku.isNotationInputEnabled = false;
+				}
 			}}
 		>
 			{#if !sudoku.isNotationViewEnabled}
