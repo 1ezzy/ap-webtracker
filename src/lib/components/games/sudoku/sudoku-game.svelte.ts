@@ -90,8 +90,8 @@ export class SudokuGame extends GenericGame {
 		super.forefitGame();
 	}
 
-	public determineHintCountFromDifficulty(): number {
-		super.determineHintCountFromDifficulty();
+	public determineHintCount(): number {
+		super.determineHintCount();
 
 		if (!this.selectedDifficulty) {
 			return 0;

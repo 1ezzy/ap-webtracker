@@ -78,7 +78,7 @@ export class GenericGame {
 		}
 
 		this.hintLocationOptionsLocationIds = this.activeConnection.generateRandomUnhintedLocations(
-			this.determineHintCountFromDifficulty()
+			this.determineHintCount()
 		);
 
 		if (this.hintLocationOptionsLocationIds.length > 0) {
@@ -98,7 +98,7 @@ export class GenericGame {
 		this.clearGameState();
 	}
 
-	determineHintCountFromDifficulty(): number {
+	determineHintCount(): number {
 		return 0;
 	}
 

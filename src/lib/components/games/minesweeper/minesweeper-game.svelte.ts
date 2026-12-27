@@ -97,23 +97,10 @@ export class MinesweeperGame extends GenericGame {
 		this.clearGameState();
 	}
 
-	public determineHintCountFromDifficulty(): number {
-		super.determineHintCountFromDifficulty();
+	public determineHintCount(): number {
+		super.determineHintCount();
 
-		if (!this.selectedDifficulty) {
-			return 0;
-		}
-
-		let hintsToGenerate = 0;
-		if (this.selectedDifficulty.value === 'beginner') {
-			hintsToGenerate = 1;
-		} else if (this.selectedDifficulty.value === 'intermediate') {
-			hintsToGenerate = 2;
-		} else if (this.selectedDifficulty.value === 'expert') {
-			hintsToGenerate = 3;
-		}
-
-		return hintsToGenerate;
+		return 1;
 	}
 
 	public clearGameState(): void {
@@ -233,6 +220,7 @@ export class MinesweeperGame extends GenericGame {
 
 	private startGameFailSequence(): void {
 		this.gameFailed = true;
+		clearInterval(this.gameTimerInterval);
 		setTimeout(() => this.revealAllTiles(), 2000);
 		setTimeout(() => this.makeBombsExplode(), 4000);
 		setTimeout(() => this.toggleGameEndScreen(), 7000);
