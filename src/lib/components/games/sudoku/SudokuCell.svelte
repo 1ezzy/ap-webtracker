@@ -1,18 +1,21 @@
 <script lang="ts">
 	import type { SudokuGame } from '$lib/components/games/sudoku/sudoku-game.svelte';
+	import SudokuCellOverlay from '$lib/components/games/sudoku/SudokuCellOverlay.svelte';
 
 	let {
+		i,
+		j,
 		sudoku,
 		cellValue = $bindable(),
 		isCellStartingCell,
-		i,
-		j
+		isNotationModeEnabled
 	}: {
+		i: number;
+		j: number;
 		sudoku: SudokuGame;
 		cellValue: number | null;
 		isCellStartingCell: boolean;
-		i: number;
-		j: number;
+		isNotationModeEnabled: boolean;
 	} = $props();
 
 	const handleCellInput = (
@@ -78,11 +81,14 @@
 
 <div
 	class={[
-		'flex aspect-square h-full w-full p-1',
+		'relative flex aspect-square h-full w-full p-1',
 		'text-fluid-base text-black',
 		{ 'cursor-text': !isCellStartingCell }
 	]}
 >
+	{#if !isCellStartingCell && isNotationModeEnabled}
+		<SudokuCellOverlay notationNums={[1, 2, 4, 8]}></SudokuCellOverlay>
+	{/if}
 	{#if isCellStartingCell}
 		<button
 			class={[

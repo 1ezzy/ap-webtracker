@@ -21,6 +21,8 @@
 
 	let checksRemaining = $derived(activeConnection.checksTotal - activeConnection.numChecksObtained);
 
+	let isNotationModeEnabled = $state(false);
+
 	const getItemClassification = (option: Item): string => {
 		if (option.progression) {
 			return 'Progression Item';
@@ -80,7 +82,8 @@
 				{let cellValue = $derived(cell)}
 				{let isCellStartingCell = $derived(sudoku.checkCellStartingCell(i, j))}
 
-				<SudokuCell {sudoku} {isCellStartingCell} {i} {j} bind:cellValue></SudokuCell>
+				<SudokuCell {i} {j} {sudoku} {isCellStartingCell} {isNotationModeEnabled} bind:cellValue
+				></SudokuCell>
 			{/each}
 		{/each}
 	</GameBoard>
@@ -126,7 +129,14 @@
 					Check Puzzle
 				</button>
 			{/if}
-
+			<button
+				class="btn btn-accent btn-xl"
+				onclick={() => {
+					isNotationModeEnabled = !isNotationModeEnabled;
+				}}
+			>
+				{isNotationModeEnabled ? 'Disable Notation' : 'Enable Notation'}
+			</button>
 			<button
 				class="btn btn-accent btn-xl"
 				onclick={() => {
