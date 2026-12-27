@@ -22,7 +22,10 @@
 	let [rows, cols] = $derived(gameGridDimensions);
 
 	let boardWrapperWidth = $state<number>();
-	let boardWrapperHeight = $state();
+	let boardWrapperHeight = $state<number>();
+
+	let boardWrapperContainerWidth = $state<number>();
+	let boardWrapperContainerHeight = $state<number>();
 </script>
 
 {boardWrapperHeight}
@@ -30,20 +33,21 @@
 	class={[
 		'h-full w-full gap-8 contain-size',
 		'grid grid-cols-1 grid-rows-(--game-shell-wrapper-mobile-rows)',
-		'2xl:grid-cols-(--game-shell-wrapper-desktop-cols) 2xl:grid-rows-1',
-		'items-center justify-items-center'
+		'2xl:grid-cols-(--game-shell-wrapper-desktop-cols) 2xl:grid-rows-1'
 	]}
 	style:--game-shell-wrapper-desktop-cols="auto auto"
 	style:--game-shell-wrapper-mobile-rows="auto auto"
 >
 	<div
-		class="h-fit w-fit"
+		class="grid h-fit w-fit"
 		style:min-width={`min(100%, max(${boardWrapperWidth}px, 100%))`}
 		style:min-height={`min(100%, max(${boardWrapperHeight}px, 100%))`}
+		bind:clientWidth={boardWrapperContainerWidth}
+		bind:clientHeight={boardWrapperContainerHeight}
 	>
 		<div
 			class={[
-				'relative max-h-full max-w-full',
+				'relative',
 				'rounded-md border-4 bg-white',
 				{ 'border-primary': !gameErrors },
 				{ 'border-error': gameErrors }
@@ -51,6 +55,8 @@
 			style={rows && cols ? `aspect-ratio:${cols}/${rows}` : 'aspect-ratio:1/1'}
 			bind:clientWidth={boardWrapperWidth}
 			bind:clientHeight={boardWrapperHeight}
+			style:max-width={`${boardWrapperContainerWidth}px`}
+			style:max-height={`${boardWrapperContainerHeight}px`}
 		>
 			{#if !gameActive}
 				{@render gameStartScreen()}
