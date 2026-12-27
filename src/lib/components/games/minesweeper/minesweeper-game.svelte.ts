@@ -12,9 +12,14 @@ export type GameCell = {
 export class MinesweeperGame extends GenericGame {
 	gameBoard = $state<GameCell[][]>([]);
 	isActive = $derived<boolean>(false);
+	bombColor = $state<string>('text-black');
 
 	numRows = $state<number>();
 	numCols = $state<number>();
+
+	// puzzle state
+	gameValid = $state(false);
+	gameFailed = $state(false);
 
 	constructor(activeConnection: Connection, hintRewardSelectionModal: HTMLDialogElement | null) {
 		const difficulties: GameDifficulty[] = [
@@ -58,7 +63,7 @@ export class MinesweeperGame extends GenericGame {
 	}
 
 	public completeFailedGame(): void {
-		this.forefitGame();
+		this.startGameFailSequence();
 	}
 
 	public forefitGame(): void {
@@ -91,8 +96,12 @@ export class MinesweeperGame extends GenericGame {
 
 		this.isActive = false;
 		this.gameBoard = [];
+		this.bombColor = 'text-black';
 		this.numRows = 0;
 		this.numCols = 0;
+
+		this.gameValid = false;
+		this.gameFailed = false;
 	}
 
 	// game-specific logic
@@ -194,5 +203,24 @@ export class MinesweeperGame extends GenericGame {
 		}
 
 		return [0, 0];
+	}
+
+	private startGameFailSequence(): void {
+		this.gameFailed = true;
+		setTimeout(() => this.revealAllTiles(), 2000);
+		setTimeout(() => this.makeBombsRed(), 4000);
+		setTimeout(() => this.forefitGame(), 8000);
+	}
+
+	private revealAllTiles(): void {
+		for (const row of this.gameBoard) {
+			for (const cell of row) {
+				cell.revealed = true;
+			}
+		}
+	}
+
+	private makeBombsRed(): void {
+		this.bombColor = 'text-red-500';
 	}
 }

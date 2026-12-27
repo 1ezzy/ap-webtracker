@@ -201,4 +201,6 @@
 	gameBoard={minesweeperBoard}
 	gameStartSidePanel={minesweeperStartSidePanel}
 	gameBoardSidePanel={minesweeperActiveSidePanel}
+	gameErrors={minesweeper.gameFailed}
+	preventCursor={minesweeper.gameFailed}
 ></GameShell>

@@ -17,7 +17,7 @@
 	let isFlagged = $derived(cell.isFlagged);
 </script>
 
-<button class={['flex aspect-square h-full w-full p-1', 'cursor-pointer']}>
+<button class="flex aspect-square h-full w-full cursor-pointer p-1">
 	<label
 		class={[
 			'h-full w-full',
@@ -48,7 +48,7 @@
 		/>
 		<div class="swap-on aspect-square text-black">
 			{#if cell.isMine}
-				<Bomb></Bomb>
+				<Bomb class={[minesweeper.bombColor]}></Bomb>
 			{:else if cell.adjacentMines > 0}
 				<span>{cell.adjacentMines}</span>
 			{/if}

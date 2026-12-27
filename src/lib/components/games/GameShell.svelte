@@ -8,7 +8,8 @@
 		gameBoard,
 		gameStartSidePanel,
 		gameBoardSidePanel,
-		gameErrors
+		gameErrors,
+		preventCursor
 	}: {
 		gameGridDimensions: (number | undefined)[];
 		gameActive: boolean;
@@ -17,6 +18,7 @@
 		gameStartSidePanel: Snippet;
 		gameBoardSidePanel: Snippet;
 		gameErrors?: boolean;
+		preventCursor?: boolean;
 	} = $props();
 
 	let [rows, cols] = $derived(gameGridDimensions);
@@ -27,7 +29,7 @@
 	);
 </script>
 
-<div class="@container-size h-full min-h-0 w-full">
+<div class={['@container-size h-full min-h-0 w-full', { 'pointer-events-none': preventCursor }]}>
 	<div
 		class={[
 			'h-full w-full items-center justify-items-center gap-8',
