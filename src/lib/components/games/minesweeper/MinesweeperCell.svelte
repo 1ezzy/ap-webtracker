@@ -8,7 +8,7 @@
 
 	let {
 		minesweeper,
-		cell,
+		cell = $bindable(),
 		row,
 		col
 	}: { minesweeper: MinesweeperGame; cell: GameCell; row: number; col: number } = $props();
@@ -55,7 +55,7 @@
 		</div>
 		<div class="swap-off aspect-square text-primary-content">
 			{#if isFlagged}
-				<FlagTriangleRight class="h-full w-full font-extrabold"></FlagTriangleRight>
+				<FlagTriangleRight class="h-full w-full"></FlagTriangleRight>
 			{/if}
 		</div>
 	</label>

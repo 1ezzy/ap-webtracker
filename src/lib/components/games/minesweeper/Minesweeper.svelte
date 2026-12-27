@@ -76,8 +76,9 @@
 		gameGridOffsetColor="color-black"
 	>
 		{#each minesweeper.gameBoard as row, i (i)}
-			{#each row as cell, j (j)}
-				<MinesweeperCell {minesweeper} {cell} row={i} col={j}></MinesweeperCell>
+			{#each row, j (j)}
+				<MinesweeperCell {minesweeper} bind:cell={minesweeper.gameBoard[i][j]} row={i} col={j}
+				></MinesweeperCell>
 			{/each}
 		{/each}
 	</GameBoard>

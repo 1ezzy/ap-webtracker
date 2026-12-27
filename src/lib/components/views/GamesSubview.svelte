@@ -52,7 +52,11 @@
 	</h2>
 	<div class="tabs-box tabs h-full w-full overflow-y-hidden border-4 border-primary p-4 md:p-8">
 		{#each subviewModel.subviews as tab, index (index)}
-			<TabWrapper {index} {subviewModel} tabLabel={tab.tabLabel} tabContent={tab.subviewTabSnippet}
+			<TabWrapper
+				{index}
+				bind:subviewModel
+				tabLabel={tab.tabLabel}
+				tabContent={tab.subviewTabSnippet}
 			></TabWrapper>
 		{/each}
 	</div>
