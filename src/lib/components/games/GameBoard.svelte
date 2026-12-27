@@ -20,11 +20,10 @@
 	class={[
 		'grid grid-cols-(--gridCols) grid-rows-(--gridRows)',
 		'border-2 border-transparent',
-		'aspect-(--gridAspect) h-full w-full'
+		'h-full min-h-0 w-full min-w-0'
 	]}
 	style:--gridRows={`repeat(${rows},minmax(0, 1fr))`}
 	style:--gridCols={`repeat(${cols},minmax(0, 1fr))`}
-	style:--gridAspect={`${cols}/${rows}`}
 >
 	{@render children()}
 </div>
