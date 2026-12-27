@@ -3,6 +3,10 @@
 	import { connectionManager } from '$lib/clients/connection-manager.svelte';
 	import logo from '$lib/assets/images/archipelago-logo.webp';
 	import Trophy from '@lucide/svelte/icons/trophy';
+	import Pencil from '@lucide/svelte/icons/pencil';
+	import PencilOff from '@lucide/svelte/icons/pencil-off';
+	import Eye from '@lucide/svelte/icons/eye';
+	import EyeOff from '@lucide/svelte/icons/eye-off';
 	import GameShell from '$lib/components/games/GameShell.svelte';
 	import GameStartScreen from '$lib/components/games/GameStartScreen.svelte';
 	import GameBoard from '$lib/components/games/GameBoard.svelte';
@@ -21,7 +25,8 @@
 
 	let checksRemaining = $derived(activeConnection.checksTotal - activeConnection.numChecksObtained);
 
-	let isNotationModeEnabled = $state(false);
+	let isNotationViewEnabled = $state(false);
+	let isNotationInputEnabled = $state(false);
 
 	const getItemClassification = (option: Item): string => {
 		if (option.progression) {
@@ -82,7 +87,7 @@
 				{let cellValue = $derived(cell)}
 				{let isCellStartingCell = $derived(sudoku.checkCellStartingCell(i, j))}
 
-				<SudokuCell {i} {j} {sudoku} {isCellStartingCell} {isNotationModeEnabled} bind:cellValue
+				<SudokuCell {i} {j} {sudoku} {isCellStartingCell} {isNotationViewEnabled} bind:cellValue
 				></SudokuCell>
 			{/each}
 		{/each}
@@ -100,7 +105,8 @@
 			{sudoku.gameTimerFormatted[2].toString().padStart(2, '0')}
 		</span>
 	</div>
-	<div class="flex flex-col gap-4 text-center">
+	{@render sudokuActiveSidePanelNotationButtons()}
+	<div class="flex w-full flex-col gap-4 text-center">
 		{#if sudoku.puzzleValid}
 			<button
 				class="btn btn-accent btn-xl"
@@ -132,14 +138,6 @@
 			<button
 				class="btn btn-accent btn-xl"
 				onclick={() => {
-					isNotationModeEnabled = !isNotationModeEnabled;
-				}}
-			>
-				{isNotationModeEnabled ? 'Disable Notation' : 'Enable Notation'}
-			</button>
-			<button
-				class="btn btn-accent btn-xl"
-				onclick={() => {
 					sudoku.forefitGame();
 				}}
 			>
@@ -158,6 +156,37 @@
 		>
 			{sudoku.puzzleValid ? 'Complete!' : 'Incomplete'}
 		</span>
+	</div>
+{/snippet}
+
+{#snippet sudokuActiveSidePanelNotationButtons()}
+	<div class="flex w-full flex-col gap-4 text-center">
+		<button
+			class="btn gap-2 btn-accent btn-xl"
+			onclick={() => {
+				isNotationViewEnabled = !isNotationViewEnabled;
+			}}
+		>
+			{#if !isNotationViewEnabled}
+				<Eye></Eye>
+			{:else}
+				<EyeOff></EyeOff>
+			{/if}
+			{isNotationViewEnabled ? 'Disable Notation Visibility' : 'Enable Notation Visibility'}
+		</button>
+		<button
+			class="btn gap-2 btn-accent btn-xl"
+			onclick={() => {
+				isNotationInputEnabled = !isNotationInputEnabled;
+			}}
+		>
+			{#if !isNotationInputEnabled}
+				<Pencil></Pencil>
+			{:else}
+				<PencilOff></PencilOff>
+			{/if}
+			{isNotationInputEnabled ? 'Disable Notation Input' : 'Enable Notation Input'}
+		</button>
 	</div>
 {/snippet}
 

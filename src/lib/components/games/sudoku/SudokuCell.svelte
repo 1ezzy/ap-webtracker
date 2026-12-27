@@ -8,14 +8,14 @@
 		sudoku,
 		cellValue = $bindable(),
 		isCellStartingCell,
-		isNotationModeEnabled
+		isNotationViewEnabled
 	}: {
 		i: number;
 		j: number;
 		sudoku: SudokuGame;
 		cellValue: number | null;
 		isCellStartingCell: boolean;
-		isNotationModeEnabled: boolean;
+		isNotationViewEnabled: boolean;
 	} = $props();
 
 	const handleCellInput = (
@@ -86,7 +86,7 @@
 		{ 'cursor-text': !isCellStartingCell }
 	]}
 >
-	{#if !isCellStartingCell && isNotationModeEnabled}
+	{#if !isCellStartingCell && isNotationViewEnabled}
 		<SudokuCellOverlay notationNums={[1, 2, 4, 8]}></SudokuCellOverlay>
 	{/if}
 	{#if isCellStartingCell}
