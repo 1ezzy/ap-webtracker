@@ -4,6 +4,7 @@ import type { GameDifficulty } from '$lib/types/difficulty.type';
 
 export type GameCell = {
 	isMine: boolean;
+	isFlagged: boolean;
 	revealed: boolean;
 	adjacentMines: number;
 };
@@ -137,6 +138,7 @@ export class MinesweeperGame extends GenericGame {
 			for (let j = 0; j < numCols; j++) {
 				this.gameBoard[i][j] = {
 					isMine: false,
+					isFlagged: false,
 					revealed: false,
 					adjacentMines: 0
 				};
