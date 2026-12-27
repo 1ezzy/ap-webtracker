@@ -18,8 +18,25 @@ export class MinesweeperGame extends GenericGame {
 	numCols = $state<number>();
 
 	// puzzle state
-	gameValid = $state(false);
+	gameComplete = $derived.by(() => {
+		if (this.gameBoard.length === 0) {
+			return false;
+		}
+		if (this.gameFailed) {
+			return false;
+		}
+
+		const cellStatuses = this.gameBoard.map((gameRow) => {
+			return gameRow.map((gameCell) => {
+				return (gameCell.revealed && !gameCell.isMine) || gameCell.isMine;
+			});
+		});
+		return cellStatuses.flat().every((value) => value === true);
+	});
+
+	gameWon = $state(false);
 	gameFailed = $state(false);
+	showGameEndScreen = $state(false);
 
 	constructor(activeConnection: Connection, hintRewardSelectionModal: HTMLDialogElement | null) {
 		const difficulties: GameDifficulty[] = [
@@ -54,6 +71,14 @@ export class MinesweeperGame extends GenericGame {
 
 		const [boardRows, boardCols, numMines] = this.getBoardDimensionsFromDifficulty();
 		this.initializeBoard(boardRows, boardCols, numMines);
+	}
+
+	public completeWonGame(): void {
+		this.gameWon = true;
+		setTimeout(() => this.revealAllTiles(), 2000);
+		setTimeout(() => this.makeBombsDefuse(), 4000);
+		setTimeout(() => this.toggleGameEndScreen(), 7000);
+		setTimeout(() => this.completeGame(), 9000);
 	}
 
 	public completeGame(): void {
@@ -100,8 +125,9 @@ export class MinesweeperGame extends GenericGame {
 		this.numRows = 0;
 		this.numCols = 0;
 
-		this.gameValid = false;
 		this.gameFailed = false;
+		this.gameWon = false;
+		this.showGameEndScreen = false;
 	}
 
 	// game-specific logic
@@ -209,8 +235,8 @@ export class MinesweeperGame extends GenericGame {
 		this.gameFailed = true;
 		setTimeout(() => this.revealAllTiles(), 2000);
 		setTimeout(() => this.makeBombsExplode(), 4000);
-		setTimeout(() => this.showFailureScreen(), 7000);
-		setTimeout(() => this.forefitGame(), 10000);
+		setTimeout(() => this.toggleGameEndScreen(), 7000);
+		setTimeout(() => this.forefitGame(), 9000);
 	}
 
 	private revealAllTiles(): void {
@@ -232,5 +258,11 @@ export class MinesweeperGame extends GenericGame {
 		setTimeout(() => clearInterval(bombInterval), 3000);
 	}
 
-	private showFailureScreen(): void {}
+	private makeBombsDefuse(): void {
+		this.bombColor = 'text-success';
+	}
+
+	private toggleGameEndScreen(): void {
+		this.showGameEndScreen = true;
+	}
 }

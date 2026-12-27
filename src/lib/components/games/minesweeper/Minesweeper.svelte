@@ -18,8 +18,15 @@
 	let activeConnection = $derived(connectionManager.connections[activeConnectionIndex]);
 
 	let minesweeper = $derived(new MinesweeperGame(activeConnection, modal));
+	let gameComplete = $derived(minesweeper.gameComplete);
 
 	let checksRemaining = $derived(activeConnection.checksTotal - activeConnection.numChecksObtained);
+
+	$effect(() => {
+		if (gameComplete) {
+			minesweeper.completeWonGame();
+		}
+	});
 
 	const getItemClassification = (option: Item): string => {
 		if (option.progression) {
@@ -67,6 +74,20 @@
 		<span class="text-fluid-lg underline">{activeConnection.slotName}</span>
 		<span class="text-fluid-base">{checksRemaining} checks remaining</span>
 	</div>
+{/snippet}
+
+{#snippet minesweeperEndScreen()}
+	{#if minesweeper.gameWon}
+		<div class="flex h-full w-full flex-col items-center justify-center gap-2 text-black">
+			<span class="text-fluid-xl">You won</span>
+			<span class="text-fluid-sm">Good job!</span>
+		</div>
+	{:else if minesweeper.gameFailed}
+		<div class="flex h-full w-full flex-col items-center justify-center gap-2 text-black">
+			<span class="text-fluid-xl">You lost</span>
+			<span class="text-fluid-sm">That sucks</span>
+		</div>
+	{/if}
 {/snippet}
 
 {#snippet minesweeperBoard()}
@@ -198,9 +219,12 @@
 	gameGridDimensions={[minesweeper.numRows, minesweeper.numCols]}
 	gameActive={minesweeper.isActive}
 	gameStartScreen={minesweeperStartScreen}
+	gameEndScreen={minesweeperEndScreen}
 	gameBoard={minesweeperBoard}
 	gameStartSidePanel={minesweeperStartSidePanel}
 	gameBoardSidePanel={minesweeperActiveSidePanel}
+	showGameEndScreen={minesweeper.showGameEndScreen}
 	gameErrors={minesweeper.gameFailed}
-	preventCursor={minesweeper.gameFailed}
+	gameWon={minesweeper.gameWon}
+	preventCursor={minesweeper.gameFailed || minesweeper.gameWon}
 ></GameShell>

@@ -62,6 +62,7 @@
 		{@render rewardSelectionSnippet()}
 		<div class="modal-action">
 			<div class="flex gap-2">
+				<button class="btn"> Close </button>
 				<button
 					class="btn btn-success"
 					disabled={hintRewardSelectionIndex < 0}

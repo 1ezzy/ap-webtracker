@@ -8,7 +8,10 @@
 		gameBoard,
 		gameStartSidePanel,
 		gameBoardSidePanel,
+		gameEndScreen,
+		showGameEndScreen,
 		gameErrors,
+		gameWon,
 		preventCursor
 	}: {
 		gameGridDimensions: (number | undefined)[];
@@ -17,7 +20,10 @@
 		gameBoard: Snippet;
 		gameStartSidePanel: Snippet;
 		gameBoardSidePanel: Snippet;
+		gameEndScreen?: Snippet;
+		showGameEndScreen?: boolean;
 		gameErrors?: boolean;
+		gameWon?: boolean;
 		preventCursor?: boolean;
 	} = $props();
 
@@ -45,8 +51,9 @@
 				class={[
 					'relative h-fit w-fit',
 					'rounded-md border-4 bg-white',
-					{ 'border-primary': !gameErrors },
-					{ 'border-error': gameErrors }
+					{ 'border-primary': !gameErrors && !gameWon },
+					{ 'border-error': gameErrors },
+					{ 'border-success': gameWon }
 				]}
 			>
 				<div
@@ -55,6 +62,8 @@
 				>
 					{#if !gameActive}
 						{@render gameStartScreen()}
+					{:else if gameEndScreen && showGameEndScreen}
+						{@render gameEndScreen()}
 					{:else}
 						{@render gameBoard()}
 					{/if}
@@ -66,8 +75,9 @@
 				'h-full w-full p-4',
 				'flex items-center justify-center',
 				'rounded-md border-4',
-				{ 'border-white': !gameErrors },
-				{ 'border-error': gameErrors }
+				{ 'border-white': !gameErrors && !gameWon },
+				{ 'border-error': gameErrors },
+				{ 'border-success': gameWon }
 			]}
 		>
 			<div
