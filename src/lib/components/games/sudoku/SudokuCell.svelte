@@ -35,6 +35,7 @@
 			event.preventDefault();
 		} else {
 			sudoku.updateSudokuPuzzleCell(i, j, inputValue);
+			sudoku.focusedCellValue = Number(inputValue);
 		}
 	};
 
@@ -92,7 +93,7 @@
 	const handleCellMouseDown = (cellValue: number | null): void => {
 		if (cellValue) {
 			if (sudoku.focusedCellValue && sudoku.focusedCellValue === cellValue) {
-				sudoku.focusedCellValue = 0;
+				return;
 			} else {
 				sudoku.focusedCellValue = cellValue;
 			}

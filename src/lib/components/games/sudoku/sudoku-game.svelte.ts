@@ -49,6 +49,9 @@ export class SudokuGame extends GenericGame {
 	puzzleValid = $state(false);
 	puzzleValidError = $state(false);
 
+	isNotationViewEnabled = $state(false);
+	isNotationInputEnabled = $state(false);
+
 	constructor(activeConnection: Connection, hintRewardSelectionModal: HTMLDialogElement | null) {
 		const difficulties: GameDifficulty[] = [
 			{ label: 'Easy', value: 'easy', description: 'One random hint' },
@@ -117,6 +120,9 @@ export class SudokuGame extends GenericGame {
 
 		this.puzzleValid = false;
 		this.puzzleValidError = false;
+
+		this.isNotationInputEnabled = false;
+		this.isNotationViewEnabled = false;
 	}
 
 	// game-specific logic

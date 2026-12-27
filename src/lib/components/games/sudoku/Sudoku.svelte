@@ -25,9 +25,6 @@
 
 	let checksRemaining = $derived(activeConnection.checksTotal - activeConnection.numChecksObtained);
 
-	let isNotationViewEnabled = $state(false);
-	let isNotationInputEnabled = $state(false);
-
 	const getItemClassification = (option: Item): string => {
 		if (option.progression) {
 			return 'Progression Item';
@@ -92,8 +89,8 @@
 					{j}
 					{sudoku}
 					{isCellStartingCell}
-					{isNotationViewEnabled}
-					isNotationInputEnabled={isNotationInputEnabled && !cellValue}
+					isNotationViewEnabled={sudoku.isNotationViewEnabled}
+					isNotationInputEnabled={sudoku.isNotationInputEnabled && !cellValue}
 					bind:cellValue
 				></SudokuCell>
 			{/each}
@@ -175,29 +172,29 @@
 		<button
 			class="btn gap-2 btn-accent btn-xl"
 			onclick={() => {
-				isNotationViewEnabled = !isNotationViewEnabled;
+				sudoku.isNotationViewEnabled = !sudoku.isNotationViewEnabled;
 			}}
 		>
-			{#if !isNotationViewEnabled}
+			{#if !sudoku.isNotationViewEnabled}
 				<Eye></Eye>
 			{:else}
 				<EyeOff></EyeOff>
 			{/if}
-			{isNotationViewEnabled ? 'Disable Notation Visibility' : 'Enable Notation Visibility'}
+			{sudoku.isNotationViewEnabled ? 'Disable Notation Visibility' : 'Enable Notation Visibility'}
 		</button>
-		{#if isNotationViewEnabled}
+		{#if sudoku.isNotationViewEnabled}
 			<button
 				class="btn gap-2 btn-accent btn-xl"
 				onclick={() => {
-					isNotationInputEnabled = !isNotationInputEnabled;
+					sudoku.isNotationInputEnabled = !sudoku.isNotationInputEnabled;
 				}}
 			>
-				{#if !isNotationInputEnabled}
+				{#if !sudoku.isNotationInputEnabled}
 					<Pencil></Pencil>
 				{:else}
 					<PencilOff></PencilOff>
 				{/if}
-				{isNotationInputEnabled ? 'Disable Notation Input' : 'Enable Notation Input'}
+				{sudoku.isNotationInputEnabled ? 'Disable Notation Input' : 'Enable Notation Input'}
 			</button>
 		{/if}
 	</div>
