@@ -35,11 +35,11 @@
 		'grid grid-cols-1 grid-rows-(--game-shell-wrapper-mobile-rows)',
 		'2xl:grid-cols-(--game-shell-wrapper-desktop-cols) 2xl:grid-rows-1'
 	]}
-	style:--game-shell-wrapper-desktop-cols="auto auto"
-	style:--game-shell-wrapper-mobile-rows="auto auto"
+	style:--game-shell-wrapper-desktop-cols="1fr auto"
+	style:--game-shell-wrapper-mobile-rows="1fr auto"
 >
 	<div
-		class="grid h-fit w-fit"
+		class="grid h-fit w-fit items-center"
 		style:min-width={`min(100%, max(${boardWrapperWidth}px, 100%))`}
 		style:min-height={`min(100%, max(${boardWrapperHeight}px, 100%))`}
 		bind:clientWidth={boardWrapperContainerWidth}
