@@ -68,21 +68,9 @@ export class GenericGame {
 	}
 
 	completeGame(): void {
-		if (!this.activeConnection) {
-			return;
-		}
-
 		if (this.gameTimerInterval) {
 			clearInterval(this.gameTimerInterval);
 			this.gameTimerInterval = undefined;
-		}
-
-		this.hintLocationOptionsLocationIds = this.activeConnection.generateRandomUnhintedLocations(
-			this.determineHintCount()
-		);
-
-		if (this.hintLocationOptionsLocationIds.length > 0) {
-			this.hintRewardSelectionModal?.showModal();
 		}
 	}
 

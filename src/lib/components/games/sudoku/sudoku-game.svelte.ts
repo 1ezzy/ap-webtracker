@@ -84,6 +84,18 @@ export class SudokuGame extends GenericGame {
 
 	public completeGame(): void {
 		super.completeGame();
+
+		if (!this.activeConnection) {
+			return;
+		}
+
+		this.hintLocationOptionsLocationIds = this.activeConnection.generateRandomUnhintedLocations(
+			this.determineHintCount()
+		);
+
+		if (this.hintLocationOptionsLocationIds.length > 0) {
+			this.hintRewardSelectionModal?.showModal();
+		}
 	}
 
 	public forefitGame(): void {

@@ -1,6 +1,7 @@
 import { GenericGame } from '$lib/components/games/game.svelte';
 import { Connection } from '$lib/clients/connection.svelte';
 import type { GameDifficulty } from '$lib/types/difficulty.type';
+import { LocalStorageStore } from '$lib/stores/local-storage.svelte';
 
 export type GameCell = {
 	isMine: boolean;
@@ -38,18 +39,24 @@ export class MinesweeperGame extends GenericGame {
 	gameFailed = $state(false);
 	showGameEndScreen = $state(false);
 
-	constructor(activeConnection: Connection, hintRewardSelectionModal: HTMLDialogElement | null) {
+	points = $state<LocalStorageStore<number>>();
+
+	constructor(
+		activeConnection: Connection,
+		hintRewardSelectionModal: HTMLDialogElement | null,
+		minesweeperPoints: LocalStorageStore<number>
+	) {
 		const difficulties: GameDifficulty[] = [
-			{ label: 'Beginner', value: 'beginner', description: 'One random hint' },
+			{ label: 'Beginner', value: 'beginner', description: '2 Minesweeper points' },
 			{
 				label: 'Intermediate',
 				value: 'intermediate',
-				description: 'Choose from two hints, item names visible'
+				description: '5 Minesweeper points'
 			},
 			{
 				label: 'Expert',
 				value: 'expert',
-				description: 'Choose from three hints, item names and types visible'
+				description: '10 Minesweeper points'
 			}
 		];
 		const selectedDifficulty: GameDifficulty = difficulties[0];
@@ -61,6 +68,7 @@ export class MinesweeperGame extends GenericGame {
 			selectedDifficulty,
 			hintRewardSelectionModal
 		);
+		this.points = minesweeperPoints;
 	}
 
 	// override methods for game handling
@@ -83,6 +91,12 @@ export class MinesweeperGame extends GenericGame {
 
 	public completeGame(): void {
 		super.completeGame();
+
+		if (!this.points) {
+			return;
+		}
+
+		this.points.value += this.getMinesweeperPointReward();
 
 		this.clearGameState();
 	}
@@ -252,5 +266,17 @@ export class MinesweeperGame extends GenericGame {
 
 	private toggleGameEndScreen(): void {
 		this.showGameEndScreen = true;
+	}
+
+	private getMinesweeperPointReward(): number {
+		if (this.selectedDifficulty?.value === 'beginner') {
+			return 2;
+		} else if (this.selectedDifficulty?.value === 'intermediate') {
+			return 5;
+		} else if (this.selectedDifficulty?.value === 'expert') {
+			return 10;
+		} else {
+			return 0;
+		}
 	}
 }

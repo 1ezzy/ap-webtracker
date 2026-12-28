@@ -10,6 +10,7 @@
 	import HintRewardSelectionModal from '$lib/components/games/HintRewardSelectionModal.svelte';
 	import { MinesweeperGame } from '$lib/components/games/minesweeper/minesweeper-game.svelte';
 	import { getUserContext } from '$lib/components/views/view-context';
+	import { localStorageStore } from '$lib/stores/local-storage.svelte';
 
 	let modal = $state<HTMLDialogElement | null>(null);
 
@@ -17,7 +18,9 @@
 	let activeConnectionIndex = $derived(viewConfiguration.activeConnectionIndex);
 	let activeConnection = $derived(connectionManager.connections[activeConnectionIndex]);
 
-	let minesweeper = $derived(new MinesweeperGame(activeConnection, modal));
+	let minesweeperPoints = localStorageStore('minesweeper-points', 0);
+
+	let minesweeper = $derived(new MinesweeperGame(activeConnection, modal, minesweeperPoints));
 	let gameComplete = $derived(minesweeper.gameComplete);
 
 	let checksRemaining = $derived(activeConnection.checksTotal - activeConnection.numChecksObtained);
@@ -69,10 +72,20 @@
 {/snippet}
 
 {#snippet minesweeperStartSidePanel()}
-	<span class="text-center text-fluid-xl">Slot Information for {minesweeper.gameName}</span>
-	<div class="flex flex-col gap-2 rounded-md bg-accent p-4 text-center text-accent-content">
-		<span class="text-fluid-lg underline">{activeConnection.slotName}</span>
-		<span class="text-fluid-base">{checksRemaining} checks remaining</span>
+	<div class="flex flex-col items-center justify-center gap-4 text-center">
+		<span class="text-center text-fluid-2xl underline"
+			>Slot Information for {minesweeper.gameName}</span
+		>
+		<span class="text-fluid-lg">
+			Slot Name:
+			<span class="text-primary">{activeConnection.slotName}</span>
+		</span>
+		<span class="badge badge-primary">{checksRemaining} checks remaining</span>
+	</div>
+	<div class="flex flex-col items-center justify-center gap-4 text-center">
+		<span class="text-center text-fluid-xl">
+			Minesweeper Hint Points: {minesweeperPoints.value}
+		</span>
 	</div>
 {/snippet}
 
