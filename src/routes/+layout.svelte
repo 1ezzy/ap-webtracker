@@ -1,13 +1,9 @@
 <script lang="ts">
 	import Header from '$lib/components/misc/Header.svelte';
-	import { setUserContext } from '$lib/components/views/view-context';
 
 	import './app.css';
 
 	let { children } = $props();
-
-	let viewConfiguration = $state({ activeConnectionIndex: 0, viewIndex: 0 });
-	setUserContext(viewConfiguration);
 </script>
 
 <svelte:head>

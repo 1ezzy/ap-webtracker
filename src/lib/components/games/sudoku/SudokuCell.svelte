@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { SudokuGame } from '$lib/components/games/sudoku/sudoku-game.svelte';
+	import type { SudokuGame } from '$lib/games/sudoku-game.svelte';
 	import SudokuCellOverlay from '$lib/components/games/sudoku/SudokuCellOverlay.svelte';
 
 	let {

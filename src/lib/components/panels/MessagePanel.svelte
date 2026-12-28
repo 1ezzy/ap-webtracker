@@ -6,7 +6,7 @@
 
 	import appCssUrl from '../../../routes/app.css?url';
 
-	let { open = $bindable(true) } = $props();
+	let { open = $bindable() } = $props();
 
 	const handlePopoutClicked = () => {
 		let messageFeed = window.open(
@@ -49,7 +49,7 @@
 			</button>
 		</div>
 	</div>
-	<summary class="flex h-fit w-full items-center justify-between md:mb-4">
+	<summary class="flex h-fit w-full cursor-pointer items-center justify-between md:mb-4">
 		<h2 class="flex items-center gap-2 text-fluid-base md:text-fluid-lg">Multiworld Messages</h2>
 		<ChevronDown class={['icon icon-md transition duration-300', open ? '-scale-y-100' : '']}
 		></ChevronDown>

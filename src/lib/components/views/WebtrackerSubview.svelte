@@ -1,18 +1,20 @@
 <script lang="ts">
 	import { WidthManager } from '$lib/managers/width-manager.svelte';
 	import ConnectionsPanel from '$lib/components/panels/ConnectionsPanel.svelte';
-	import ChecksOverviewPanel from '$lib/components/panels/ChecksOverviewPanel.svelte';
+	import ConnectionsOverviewPanel from '$lib/components/panels/ConnectionsOverviewPanel.svelte';
 	import PlayerTable from '$lib/components/tables/PlayerTable.svelte';
 	import GameTrackerPanel from '$lib/components/panels/GameTrackerPanel.svelte';
 	import MessagePanel from '$lib/components/panels/MessagePanel.svelte';
 	import WidthResizer from '$lib/components/misc/WidthResizer.svelte';
+	import { localStorageStore } from '$lib/stores/local-storage.svelte';
 
-	let connectionsOpen = $state(false);
-	let playerOpen = $state(false);
-	let messageOpen = $state(true);
+	let connectionsOpen = localStorageStore('connections-panel-open', false);
+	let playersOpen = localStorageStore('players-panel-open', false);
+	let messagesOpen = localStorageStore('messages-panel-open', true);
+	let connectionsOverviewOpen = localStorageStore('connections-overview-panel-open', false);
 
-	let playerRow = $derived(playerOpen ? '1fr' : 'min-content');
-	let messageRow = $derived(messageOpen ? '1fr' : 'min-content');
+	let playerRow = $derived(playersOpen.value ? '1fr' : 'min-content');
+	let messageRow = $derived(messagesOpen.value ? '1fr' : 'min-content');
 
 	const widthManager = new WidthManager([
 		{ fr: 1, minRem: 30, maxShare: 0.2 },
@@ -43,9 +45,9 @@
 		style:--mobile-view-rows={`min-content ${playerRow} min-content`}
 		bind:clientWidth={widthManager.measuredWidths[0]}
 	>
-		<ConnectionsPanel bind:open={connectionsOpen}></ConnectionsPanel>
-		<PlayerTable bind:open={playerOpen}></PlayerTable>
-		<MessagePanel bind:open={messageOpen}></MessagePanel>
+		<ConnectionsPanel bind:open={connectionsOpen.value}></ConnectionsPanel>
+		<PlayerTable bind:open={playersOpen.value}></PlayerTable>
+		<MessagePanel bind:open={messagesOpen.value}></MessagePanel>
 	</section>
 
 	<div class="hidden lg:contents">
@@ -56,11 +58,11 @@
 		class={[
 			'grid grid-rows-[min-content_1fr] items-center justify-items-center',
 			'h-full min-h-0',
-			'gap-y-8 2xl:gap-y-16'
+			'gap-y-8 md:gap-y-4 2xl:gap-y-8'
 		]}
 		bind:clientWidth={widthManager.measuredWidths[1]}
 	>
-		<ChecksOverviewPanel></ChecksOverviewPanel>
+		<ConnectionsOverviewPanel bind:open={connectionsOverviewOpen.value}></ConnectionsOverviewPanel>
 		<GameTrackerPanel></GameTrackerPanel>
 	</section>
 </div>

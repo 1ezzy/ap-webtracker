@@ -1,5 +1,5 @@
 import { getSudoku } from 'sudoku-gen';
-import { GenericGame } from '$lib/components/games/game.svelte';
+import { GenericGame } from '$lib/games/game.svelte';
 import { Connection } from '$lib/clients/connection.svelte';
 import type { GameDifficulty } from '$lib/types/difficulty.type';
 import type { Difficulty } from 'sudoku-gen/dist/types/difficulty.type';

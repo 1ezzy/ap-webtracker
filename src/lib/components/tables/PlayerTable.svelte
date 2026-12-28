@@ -6,16 +6,17 @@
 	let playerStatuses = $derived(await connectionManager.playerStatusesPromise);
 	let activePlayerSlotIDs = $derived([...connectionManager.connectedSlots]);
 
-	let { open = $bindable(false) } = $props();
+	let { open = $bindable() } = $props();
 </script>
 
 <details
+	bind:open
 	class={[
 		'flex h-full w-full flex-col overflow-hidden',
 		'details-content:flex details-content:min-h-0 details-content:flex-1 details-content:flex-col'
 	]}
 >
-	<summary class="flex h-fit w-full items-center justify-between" onclick={() => (open = !open)}>
+	<summary class="flex h-fit w-full cursor-pointer items-center justify-between">
 		<h2 class="flex items-center gap-2 text-fluid-base md:text-fluid-lg">
 			Room Info
 			<span class="text-fluid-sm"> ({players?.length})</span>
