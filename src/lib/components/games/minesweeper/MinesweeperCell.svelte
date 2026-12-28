@@ -1,9 +1,6 @@
 <script lang="ts">
 	import Bomb from '@lucide/svelte/icons/bomb';
-	import type {
-		GameCell,
-		MinesweeperGame
-	} from '$lib/components/games/minesweeper/minesweeper-game.svelte';
+	import type { GameCell, MinesweeperGame } from '$lib/games/minesweeper-game.svelte';
 	import FlagTriangleRight from '@lucide/svelte/icons/flag-triangle-right';
 
 	let {

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { Item } from 'archipelago.js';
 	import logo from '$lib/assets/images/archipelago-logo.webp';
-	import type { GenericGame } from '$lib/components/games/game.svelte';
+	import type { GenericGame } from '$lib/games/game.svelte';
 	import Trophy from '@lucide/svelte/icons/trophy';
 
 	let { game }: { game: GenericGame } = $props();

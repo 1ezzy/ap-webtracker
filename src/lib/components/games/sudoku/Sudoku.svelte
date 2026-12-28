@@ -8,7 +8,7 @@
 	import GameStartScreen from '$lib/components/games/GameStartScreen.svelte';
 	import GameBoard from '$lib/components/games/GameBoard.svelte';
 	import HintRewardSelectionModal from '$lib/components/games/HintRewardSelectionModal.svelte';
-	import { SudokuGame } from '$lib/components/games/sudoku/sudoku-game.svelte';
+	import { SudokuGame } from '$lib/games/sudoku-game.svelte';
 	import SudokuCell from '$lib/components/games/sudoku/SudokuCell.svelte';
 	import { viewConfigurationStore } from '$lib/stores/view-configuration-store.svelte';
 	import HintRewardSelections from '../HintRewardSelections.svelte';
