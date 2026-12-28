@@ -7,7 +7,6 @@
 	let viewIndex = $derived(toggledViewIndex.viewIndex);
 </script>
 
-{viewIndex}
 {#if viewIndex === 0}
 	<WebtrackerSubview></WebtrackerSubview>
 {:else if viewIndex === 1}
