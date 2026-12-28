@@ -6,13 +6,13 @@
 	import MinesweeperCell from '$lib/components/games/minesweeper/MinesweeperCell.svelte';
 	import HintRewardSelectionModal from '$lib/components/games/HintRewardSelectionModal.svelte';
 	import { MinesweeperGame } from '$lib/components/games/minesweeper/minesweeper-game.svelte';
-	import { getUserContext } from '$lib/components/views/view-context';
+	import { viewConfigurationStore } from '$lib/stores/view-configuration-store.svelte';
 	import { localStorageStore } from '$lib/stores/local-storage.svelte';
 	import HintRewardSelections from '../HintRewardSelections.svelte';
 
 	let modal = $state<HTMLDialogElement | null>(null);
 
-	const viewConfiguration = $derived(getUserContext());
+	const viewConfiguration = viewConfigurationStore;
 	let activeConnectionIndex = $derived(viewConfiguration.activeConnectionIndex);
 	let activeConnection = $derived(connectionManager.connections[activeConnectionIndex]);
 

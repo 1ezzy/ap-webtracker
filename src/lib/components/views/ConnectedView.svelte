@@ -1,12 +1,13 @@
 <script lang="ts">
-	import { getUserContext } from '$lib/components/views/view-context';
+	import { viewConfigurationStore } from '$lib/stores/view-configuration-store.svelte';
 	import GamesSubview from '$lib/components/views/GamesSubview.svelte';
 	import WebtrackerSubview from '$lib/components/views/WebtrackerSubview.svelte';
 
-	let viewConfiguration = $state(getUserContext());
-	let viewIndex = $derived(viewConfiguration.viewIndex);
+	let toggledViewIndex = viewConfigurationStore;
+	let viewIndex = $derived(toggledViewIndex.viewIndex);
 </script>
 
+{viewIndex}
 {#if viewIndex === 0}
 	<WebtrackerSubview></WebtrackerSubview>
 {:else if viewIndex === 1}

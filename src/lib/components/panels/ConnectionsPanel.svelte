@@ -4,7 +4,7 @@
 	import { connectionManager } from '$lib/clients/connection-manager.svelte';
 	import type { Connection } from '$lib/clients/connection.svelte';
 
-	let { open = $bindable(true) } = $props();
+	let { open = $bindable() } = $props();
 
 	let connections = $derived(connectionManager.connections);
 
@@ -40,7 +40,7 @@
 		'details-content:flex details-content:min-h-0 details-content:flex-1 details-content:flex-col'
 	]}
 >
-	<summary class="flex h-fit w-full items-center justify-between">
+	<summary class="flex h-fit w-full cursor-pointer items-center justify-between">
 		<h2 class="flex items-center gap-2 text-fluid-base md:text-fluid-lg">
 			Slot Connections
 			<span class="text-fluid-sm"> ({connections.length})</span>

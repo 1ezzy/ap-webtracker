@@ -3,14 +3,14 @@
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
 	import { connectionManager } from '$lib/clients/connection-manager.svelte';
 	import { Connection } from '$lib/clients/connection.svelte';
-	import { getUserContext } from '$lib/components/views/view-context';
+	import { viewConfigurationStore } from '$lib/stores/view-configuration-store.svelte';
 	import X from '@lucide/svelte/icons/x';
 
-	let { open = $bindable(true) } = $props();
+	let { open = $bindable() } = $props();
 
 	let connections = $derived(connectionManager.connections);
 
-	const viewConfiguration = $state(getUserContext());
+	const viewConfiguration = viewConfigurationStore;
 	let activeConnectionIndex = $derived(viewConfiguration.activeConnectionIndex);
 
 	let modal = $state<HTMLDialogElement | null>(null);
@@ -194,7 +194,7 @@
 		'details-content:flex details-content:min-h-0 details-content:flex-1 details-content:flex-col'
 	]}
 >
-	<summary class="flex h-fit w-full items-center justify-between">
+	<summary class="flex h-fit w-full cursor-pointer items-center justify-between">
 		<h2 class="flex items-center gap-2 text-fluid-base md:text-fluid-lg">Checks Overview</h2>
 		<div class="flex h-full items-center gap-2">
 			<ChevronDown class={['icon icon-md transition duration-300', open ? '-scale-y-100' : '']}

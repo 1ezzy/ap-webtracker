@@ -1,13 +1,12 @@
 <script lang="ts">
-	import { getUserContext } from '$lib/components/views/view-context';
 	import { connectionManager } from '$lib/clients/connection-manager.svelte';
+	import { viewConfigurationStore } from '$lib/stores/view-configuration-store.svelte';
 	import logo from '$lib/assets/images/archipelago-logo.webp';
 	import GithubIcon from '$lib/components/icons/GithubIcon.svelte';
 	import { ArrowRight } from '@lucide/svelte';
 
-	let viewConfiguration = $state(getUserContext());
-
 	let isClientConnected = $derived(connectionManager.connected);
+	let viewConfiguration = viewConfigurationStore;
 
 	const animateViewTransition = (): Promise<void> | void => {
 		if (!document.startViewTransition) return;

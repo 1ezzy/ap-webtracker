@@ -4,12 +4,12 @@
 	import CheckTrackerTable from '$lib/components/tables/CheckTrackerTable.svelte';
 	import TrackerSubpanel from '$lib/components/panels/TrackerSubpanel.svelte';
 	import TabWrapper from '$lib/components/misc/TabWrapper.svelte';
-	import { getUserContext } from '$lib/components/views/view-context';
+	import { viewConfigurationStore } from '$lib/stores/view-configuration-store.svelte';
 	import type { Hint } from 'archipelago.js';
 	import type { TableItem } from '$lib/types/table-item.types';
 	import type { SubviewlModel } from '$lib/types/subview.types';
 
-	const viewConfiguration = $derived(getUserContext());
+	const viewConfiguration = viewConfigurationStore;
 	let activeConnectionIndex = $derived(viewConfiguration.activeConnectionIndex);
 	let activeConnection = $derived(connectionManager.connections[activeConnectionIndex]);
 
