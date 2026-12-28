@@ -6,12 +6,13 @@
 	import { getUserContext } from '$lib/components/views/view-context';
 	import X from '@lucide/svelte/icons/x';
 
+	let { open = $bindable(true) } = $props();
+
 	let connections = $derived(connectionManager.connections);
 
 	const viewConfiguration = $state(getUserContext());
 	let activeConnectionIndex = $derived(viewConfiguration.activeConnectionIndex);
 
-	let open = $state(true);
 	let modal = $state<HTMLDialogElement | null>(null);
 
 	const connectAdditionalSlot = () => {

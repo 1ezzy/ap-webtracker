@@ -10,6 +10,7 @@
 	let connectionsOpen = $state(false);
 	let playerOpen = $state(false);
 	let messageOpen = $state(true);
+	let checksOverviewOpen = $state(false);
 
 	let playerRow = $derived(playerOpen ? '1fr' : 'min-content');
 	let messageRow = $derived(messageOpen ? '1fr' : 'min-content');
@@ -56,11 +57,11 @@
 		class={[
 			'grid grid-rows-[min-content_1fr] items-center justify-items-center',
 			'h-full min-h-0',
-			'gap-y-8 2xl:gap-y-16'
+			'gap-y-8 md:gap-y-4 2xl:gap-y-8'
 		]}
 		bind:clientWidth={widthManager.measuredWidths[1]}
 	>
-		<ChecksOverviewPanel></ChecksOverviewPanel>
+		<ChecksOverviewPanel bind:open={checksOverviewOpen}></ChecksOverviewPanel>
 		<GameTrackerPanel></GameTrackerPanel>
 	</section>
 </div>
