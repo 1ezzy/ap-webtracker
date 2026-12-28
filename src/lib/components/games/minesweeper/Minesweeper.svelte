@@ -72,20 +72,29 @@
 {/snippet}
 
 {#snippet minesweeperStartSidePanel()}
+	<span class="text-center text-fluid-2xl underline">
+		Slot Information for {minesweeper.gameName}
+	</span>
 	<div class="flex flex-col items-center justify-center gap-4 text-center">
-		<span class="text-center text-fluid-2xl underline"
-			>Slot Information for {minesweeper.gameName}</span
-		>
 		<span class="text-fluid-lg">
 			Slot Name:
-			<span class="text-primary">{activeConnection.slotName}</span>
+			<span class="text-accent">{activeConnection.slotName}</span>
 		</span>
-		<span class="badge badge-primary">{checksRemaining} checks remaining</span>
+		<span class="badge badge-accent">{checksRemaining} checks remaining</span>
 	</div>
 	<div class="flex flex-col items-center justify-center gap-4 text-center">
 		<span class="text-center text-fluid-xl">
-			Minesweeper Hint Points: {minesweeperPoints.value}
+			Minesweeper Hint Points:
+			<span class="text-accent">{minesweeperPoints.value}</span>
 		</span>
+		<div
+			class="tooltip tooltip-bottom"
+			data-tip="You need {10 - minesweeperPoints.value} more hint points to get a hint"
+		>
+			<button class="btn btn-accent btn-xl" disabled={minesweeperPoints.value < 10}>
+				Redeem Minesweeper Hint Points
+			</button>
+		</div>
 	</div>
 {/snippet}
 

@@ -70,10 +70,13 @@
 {/snippet}
 
 {#snippet sudokuStartSidePanel()}
-	<span class="text-center text-fluid-xl">Slot Information for {sudoku.gameName}</span>
-	<div class="flex flex-col gap-2 rounded-md bg-accent p-4 text-center text-accent-content">
-		<span class="text-fluid-lg underline">{activeConnection.slotName}</span>
-		<span class="text-fluid-base">{checksRemaining} checks remaining</span>
+	<span class="text-center text-fluid-2xl underline">Slot Information for {sudoku.gameName}</span>
+	<div class="flex flex-col items-center justify-center gap-4 text-center">
+		<span class="text-fluid-lg">
+			Slot Name:
+			<span class="text-accent">{activeConnection.slotName}</span>
+		</span>
+		<span class="badge badge-accent">{checksRemaining} checks remaining</span>
 	</div>
 {/snippet}
 
