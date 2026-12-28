@@ -1,9 +1,11 @@
 import { GenericGame } from '$lib/components/games/game.svelte';
 import { Connection } from '$lib/clients/connection.svelte';
 import type { GameDifficulty } from '$lib/types/difficulty.type';
+import { LocalStorageStore } from '$lib/stores/local-storage.svelte';
 
 export type GameCell = {
 	isMine: boolean;
+	isFlagged: boolean;
 	revealed: boolean;
 	adjacentMines: number;
 };
@@ -11,22 +13,50 @@ export type GameCell = {
 export class MinesweeperGame extends GenericGame {
 	gameBoard = $state<GameCell[][]>([]);
 	isActive = $derived<boolean>(false);
+	bombColor = $state<string>('text-black');
 
 	numRows = $state<number>();
 	numCols = $state<number>();
 
-	constructor(activeConnection: Connection, hintRewardSelectionModal: HTMLDialogElement | null) {
+	// puzzle state
+	gameComplete = $derived.by(() => {
+		if (this.gameBoard.length === 0) {
+			return false;
+		}
+		if (this.gameFailed) {
+			return false;
+		}
+
+		const cellStatuses = this.gameBoard.map((gameRow) => {
+			return gameRow.map((gameCell) => {
+				return (gameCell.revealed && !gameCell.isMine) || gameCell.isMine;
+			});
+		});
+		return cellStatuses.flat().every((value) => value === true);
+	});
+
+	gameWon = $state(false);
+	gameFailed = $state(false);
+	showGameEndScreen = $state(false);
+
+	points = $state<LocalStorageStore<number>>();
+
+	constructor(
+		activeConnection: Connection,
+		hintRewardSelectionModal: HTMLDialogElement | null,
+		minesweeperPoints: LocalStorageStore<number>
+	) {
 		const difficulties: GameDifficulty[] = [
-			{ label: 'Beginner', value: 'beginner', description: 'One random hint' },
+			{ label: 'Beginner', value: 'beginner', description: '2 Minesweeper points' },
 			{
 				label: 'Intermediate',
 				value: 'intermediate',
-				description: 'Choose from two hints, item names visible'
+				description: '5 Minesweeper points'
 			},
 			{
 				label: 'Expert',
 				value: 'expert',
-				description: 'Choose from three hints, item names and types visible'
+				description: '10 Minesweeper points'
 			}
 		];
 		const selectedDifficulty: GameDifficulty = difficulties[0];
@@ -38,6 +68,7 @@ export class MinesweeperGame extends GenericGame {
 			selectedDifficulty,
 			hintRewardSelectionModal
 		);
+		this.points = minesweeperPoints;
 	}
 
 	// override methods for game handling
@@ -50,14 +81,28 @@ export class MinesweeperGame extends GenericGame {
 		this.initializeBoard(boardRows, boardCols, numMines);
 	}
 
+	public completeWonGame(): void {
+		this.gameWon = true;
+		setTimeout(() => this.revealAllTiles(), 2000);
+		setTimeout(() => this.makeBombsDefuse(), 4000);
+		setTimeout(() => this.toggleGameEndScreen(), 7000);
+		setTimeout(() => this.completeGame(), 9000);
+	}
+
 	public completeGame(): void {
 		super.completeGame();
+
+		if (!this.points) {
+			return;
+		}
+
+		this.points.value += this.getMinesweeperPointReward();
 
 		this.clearGameState();
 	}
 
 	public completeFailedGame(): void {
-		this.forefitGame();
+		this.startGameFailSequence();
 	}
 
 	public forefitGame(): void {
@@ -66,23 +111,10 @@ export class MinesweeperGame extends GenericGame {
 		this.clearGameState();
 	}
 
-	public determineHintCountFromDifficulty(): number {
-		super.determineHintCountFromDifficulty();
+	public determineHintCount(): number {
+		super.determineHintCount();
 
-		if (!this.selectedDifficulty) {
-			return 0;
-		}
-
-		let hintsToGenerate = 0;
-		if (this.selectedDifficulty.value === 'beginner') {
-			hintsToGenerate = 1;
-		} else if (this.selectedDifficulty.value === 'intermediate') {
-			hintsToGenerate = 2;
-		} else if (this.selectedDifficulty.value === 'expert') {
-			hintsToGenerate = 3;
-		}
-
-		return hintsToGenerate;
+		return 3;
 	}
 
 	public clearGameState(): void {
@@ -90,8 +122,23 @@ export class MinesweeperGame extends GenericGame {
 
 		this.isActive = false;
 		this.gameBoard = [];
+		this.bombColor = 'text-black';
 		this.numRows = 0;
 		this.numCols = 0;
+
+		this.gameFailed = false;
+		this.gameWon = false;
+		this.showGameEndScreen = false;
+	}
+
+	public confirmHintRewardSelection(): void {
+		if (!this.points) {
+			return;
+		}
+
+		super.confirmHintRewardSelection();
+
+		this.points.value -= 10;
 	}
 
 	// game-specific logic
@@ -137,6 +184,7 @@ export class MinesweeperGame extends GenericGame {
 			for (let j = 0; j < numCols; j++) {
 				this.gameBoard[i][j] = {
 					isMine: false,
+					isFlagged: false,
 					revealed: false,
 					adjacentMines: 0
 				};
@@ -182,6 +230,20 @@ export class MinesweeperGame extends GenericGame {
 		}
 	}
 
+	public redeemMinesweeperPoints(): void {
+		if (!this.activeConnection) {
+			return;
+		}
+
+		if (this.points && this.points.value >= 10) {
+			this.hintLocationOptionsLocationIds = this.activeConnection.generateRandomUnhintedLocations(
+				this.determineHintCount()
+			);
+
+			this.hintRewardSelectionModal?.showModal();
+		}
+	}
+
 	private getBoardDimensionsFromDifficulty(): number[] {
 		if (this.selectedDifficulty?.value === 'beginner') {
 			return [9, 9, 10];
@@ -192,5 +254,53 @@ export class MinesweeperGame extends GenericGame {
 		}
 
 		return [0, 0];
+	}
+
+	private startGameFailSequence(): void {
+		this.gameFailed = true;
+		clearInterval(this.gameTimerInterval);
+		setTimeout(() => this.revealAllTiles(), 2000);
+		setTimeout(() => this.makeBombsExplode(), 4000);
+		setTimeout(() => this.toggleGameEndScreen(), 7000);
+		setTimeout(() => this.forefitGame(), 9000);
+	}
+
+	private revealAllTiles(): void {
+		for (const row of this.gameBoard) {
+			for (const cell of row) {
+				cell.revealed = true;
+			}
+		}
+	}
+
+	private makeBombsExplode(): void {
+		const bombInterval = setInterval(() => {
+			if (this.bombColor === 'text-red-500') {
+				this.bombColor = 'text-amber-500';
+			} else {
+				this.bombColor = 'text-red-500';
+			}
+		}, 200);
+		setTimeout(() => clearInterval(bombInterval), 3000);
+	}
+
+	private makeBombsDefuse(): void {
+		this.bombColor = 'text-success';
+	}
+
+	private toggleGameEndScreen(): void {
+		this.showGameEndScreen = true;
+	}
+
+	private getMinesweeperPointReward(): number {
+		if (this.selectedDifficulty?.value === 'beginner') {
+			return 2;
+		} else if (this.selectedDifficulty?.value === 'intermediate') {
+			return 5;
+		} else if (this.selectedDifficulty?.value === 'expert') {
+			return 10;
+		} else {
+			return 0;
+		}
 	}
 }

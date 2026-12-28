@@ -8,6 +8,16 @@
 	let viewConfiguration = $state(getUserContext());
 
 	let isClientConnected = $derived(connectionManager.connected);
+
+	const animateViewTransition = (): Promise<void> | void => {
+		if (!document.startViewTransition) return;
+
+		return new Promise((resolve) => {
+			document.startViewTransition(async () => {
+				resolve();
+			});
+		});
+	};
 </script>
 
 <!-- DESKTOP HEADER -->
@@ -33,7 +43,8 @@
 						class="tab [--tab-bg:var(--color-primary)]"
 						aria-label="Webtracker"
 						checked
-						onclick={() => {
+						onclick={async () => {
+							await animateViewTransition();
 							viewConfiguration.viewIndex = 0;
 						}}
 					/>
@@ -42,7 +53,8 @@
 						name="view-selection-tabs"
 						class="tab [--tab-bg:var(--color-primary)]"
 						aria-label="Hint Games"
-						onclick={() => {
+						onclick={async () => {
+							await animateViewTransition();
 							viewConfiguration.viewIndex = 1;
 						}}
 					/>

@@ -3,12 +3,16 @@
 	import type { SubviewlModel } from '$lib/types/subview.types';
 
 	let {
-		subviewModel,
+		subviewModel = $bindable(),
 		index,
 		tabLabel,
 		tabContent
-	}: { subviewModel: SubviewlModel; index: number; tabLabel: string; tabContent: Snippet } =
-		$props();
+	}: {
+		subviewModel: SubviewlModel;
+		index: number;
+		tabLabel: string;
+		tabContent: Snippet;
+	} = $props();
 </script>
 
 <input

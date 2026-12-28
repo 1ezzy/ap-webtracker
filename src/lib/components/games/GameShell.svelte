@@ -8,7 +8,11 @@
 		gameBoard,
 		gameStartSidePanel,
 		gameBoardSidePanel,
-		gameErrors
+		gameEndScreen,
+		showGameEndScreen,
+		gameErrors,
+		gameWon,
+		preventCursor
 	}: {
 		gameGridDimensions: (number | undefined)[];
 		gameActive: boolean;
@@ -16,7 +20,11 @@
 		gameBoard: Snippet;
 		gameStartSidePanel: Snippet;
 		gameBoardSidePanel: Snippet;
+		gameEndScreen?: Snippet;
+		showGameEndScreen?: boolean;
 		gameErrors?: boolean;
+		gameWon?: boolean;
+		preventCursor?: boolean;
 	} = $props();
 
 	let [rows, cols] = $derived(gameGridDimensions);
@@ -27,7 +35,7 @@
 	);
 </script>
 
-<div class="@container-size h-full min-h-0 w-full">
+<div class={['@container-size h-full min-h-0 w-full', { 'pointer-events-none': preventCursor }]}>
 	<div
 		class={[
 			'h-full w-full items-center justify-items-center gap-8',
@@ -43,8 +51,9 @@
 				class={[
 					'relative h-fit w-fit',
 					'rounded-md border-4 bg-white',
-					{ 'border-primary': !gameErrors },
-					{ 'border-error': gameErrors }
+					{ 'border-primary': !gameErrors && !gameWon },
+					{ 'border-error': gameErrors },
+					{ 'border-success': gameWon }
 				]}
 			>
 				<div
@@ -53,6 +62,8 @@
 				>
 					{#if !gameActive}
 						{@render gameStartScreen()}
+					{:else if gameEndScreen && showGameEndScreen}
+						{@render gameEndScreen()}
 					{:else}
 						{@render gameBoard()}
 					{/if}
@@ -64,8 +75,9 @@
 				'h-full w-full p-4',
 				'flex items-center justify-center',
 				'rounded-md border-4',
-				{ 'border-white': !gameErrors },
-				{ 'border-error': gameErrors }
+				{ 'border-white': !gameErrors && !gameWon },
+				{ 'border-error': gameErrors },
+				{ 'border-success': gameWon }
 			]}
 		>
 			<div

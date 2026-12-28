@@ -63,30 +63,18 @@ export class GenericGame {
 		this.hintRewardSelectionModal = hintRewardSelectionModal;
 	}
 
-	generateGame(): void {
+	public generateGame(): void {
 		this.stopwatch();
 	}
 
-	completeGame(): void {
-		if (!this.activeConnection) {
-			return;
-		}
-
+	public completeGame(): void {
 		if (this.gameTimerInterval) {
 			clearInterval(this.gameTimerInterval);
 			this.gameTimerInterval = undefined;
 		}
-
-		this.hintLocationOptionsLocationIds = this.activeConnection.generateRandomUnhintedLocations(
-			this.determineHintCountFromDifficulty()
-		);
-
-		if (this.hintLocationOptionsLocationIds.length > 0) {
-			this.hintRewardSelectionModal?.showModal();
-		}
 	}
 
-	forefitGame(): void {
+	public forefitGame(): void {
 		if (!this.activeConnection) {
 			return;
 		}
@@ -98,11 +86,11 @@ export class GenericGame {
 		this.clearGameState();
 	}
 
-	determineHintCountFromDifficulty(): number {
+	public determineHintCount(): number {
 		return 0;
 	}
 
-	clearGameState(): void {
+	public clearGameState(): void {
 		// clear derived active puzzle state
 		this.gameTimer = 0;
 		this.gameTimerInterval = undefined;
@@ -112,9 +100,28 @@ export class GenericGame {
 		this.hintLocationOptionsLocationIds = [];
 	}
 
-	stopwatch(): void {
+	public stopwatch(): void {
 		this.gameTimerInterval ??= setInterval(() => {
 			this.gameTimer++;
 		}, 1000);
+	}
+
+	public confirmHintRewardSelection(): void {
+		if (!this.hintRewardOptions || !this.activeConnection) {
+			return;
+		}
+		const selectedHintLocationId =
+			this.hintRewardOptions[this.hintRewardSelectionIndex]?.locationId;
+
+		const finalHintLocationIds = [selectedHintLocationId];
+		if (this.hintRewardOptions.length > 3) {
+			finalHintLocationIds.push(this.hintRewardOptions[3]?.locationId);
+		}
+		this.activeConnection.hintLocations(
+			finalHintLocationIds.filter((location) => location !== undefined)
+		);
+
+		this.clearGameState();
+		this.hintRewardSelectionModal?.close();
 	}
 }
