@@ -1,21 +1,24 @@
 <script lang="ts">
-	// import { connectionManager } from '$lib/clients/connection-manager.svelte';
-	// import GameStartScreen from '$lib/components/games/GameStartScreen.svelte';
-	// import { viewConfigurationStore } from '$lib/stores/view-configuration-store.svelte';
-	// import { HashiGame } from '$lib/games/hashi-game.svelte';
+	import { connectionManager } from '$lib/clients/connection-manager.svelte';
+	import GameStartScreen from '$lib/components/games/GameStartScreen.svelte';
+	import GameShell from '$lib/components/games/GameShell.svelte';
+	import HintRewardSelections from '$lib/components/games/HintRewardSelections.svelte';
+	import HintRewardSelectionModal from '$lib/components/games/HintRewardSelectionModal.svelte';
+	import { viewConfigurationStore } from '$lib/stores/view-configuration-store.svelte';
+	import { HashiGame } from '$lib/games/hashi-game.svelte';
 
-	// let modal = $state<HTMLDialogElement | null>(null);
+	let modal = $state<HTMLDialogElement | null>(null);
 
-	// const viewConfiguration = viewConfigurationStore;
-	// let activeConnectionIndex = $derived(viewConfiguration.activeConnectionIndex);
-	// let activeConnection = $derived(connectionManager.connections[activeConnectionIndex]);
+	const viewConfiguration = viewConfigurationStore;
+	let activeConnectionIndex = $derived(viewConfiguration.activeConnectionIndex);
+	let activeConnection = $derived(connectionManager.connections[activeConnectionIndex]);
 
-	// let hashi = $derived(new HashiGame(activeConnection, modal));
+	let hashi = $derived(new HashiGame(activeConnection, modal));
 
-	// let checksRemaining = $derived(activeConnection.checksTotal - activeConnection.numChecksObtained);
+	let checksRemaining = $derived(activeConnection.checksTotal - activeConnection.numChecksObtained);
 </script>
 
-<!-- {#snippet hashiStartScreen()}
+{#snippet hashiStartScreen()}
 	<GameStartScreen
 		gameName="Hashi"
 		difficulties={hashi.difficulties}
@@ -24,10 +27,10 @@
 			hashi.generateGame();
 		}}
 	></GameStartScreen>
-{/snippet} -->
+{/snippet}
 
-<!-- {#snippet hashiStartSidePanel()}
-	<span class="text-center text-fluid-2xl underline">Slot Information for {sudoku.gameName}</span>
+{#snippet hashiStartSidePanel()}
+	<span class="text-center text-fluid-2xl underline">Slot Information for {hashi.gameName}</span>
 	<div class="flex flex-col items-center justify-center gap-4 text-center">
 		<span class="text-fluid-lg">
 			Slot Name:
@@ -35,35 +38,35 @@
 		</span>
 		<span class="badge badge-accent">{checksRemaining} checks remaining</span>
 	</div>
-{/snippet} -->
+{/snippet}
 
-<!-- {#snippet hashiBoard()}
-{/snippet} -->
+{#snippet hashiBoard()}
 
-<!-- {#snippet hashiActiveSidePanel()}
-{/snippet} -->
+{/snippet}
 
-<!-- {#snippet hintRewardSelections()}
+{#snippet hashiActiveSidePanel()}
+
+{/snippet}
+
+{#snippet hintRewardSelections()}
 	<HintRewardSelections game={hashi}></HintRewardSelections>
-{/snippet} -->
+{/snippet}
 
-<!-- 
 <HintRewardSelectionModal
 	bind:modal
-	hintRewardOptions={sudoku.hintRewardOptions}
-	hintRewardSelectionIndex={sudoku.hintRewardSelectionIndex}
-	gameDifficulty={sudoku.selectedDifficulty?.label}
+	hintRewardOptions={hashi.hintRewardOptions}
+	hintRewardSelectionIndex={hashi.hintRewardSelectionIndex}
+	gameDifficulty={hashi.selectedDifficulty?.label}
 	rewardSelectionSnippet={hintRewardSelections}
 	confirmHintRewardSelections={() => {
-		sudoku.confirmHintRewardSelection();
+		hashi.confirmHintRewardSelection();
 	}}
 ></HintRewardSelectionModal>
 <GameShell
-	gameGridDimensions={[sudoku.puzzleActive?.length ?? 0, sudoku.puzzleActive?.length ?? 0]}
-	gameActive={sudoku.isActive}
-	gameErrors={sudoku.puzzleValidError}
-	gameStartScreen={sudokuStartScreen}
-	gameBoard={sudokuBoard}
-	gameStartSidePanel={sudokuStartSidePanel}
-	gameBoardSidePanel={sudokuActiveSidePanel}
-></GameShell> -->
+	gameGridDimensions={[hashi.rows, hashi.cols]}
+	gameActive={hashi.isActive}
+	gameStartScreen={hashiStartScreen}
+	gameBoard={hashiBoard}
+	gameStartSidePanel={hashiStartSidePanel}
+	gameBoardSidePanel={hashiActiveSidePanel}
+></GameShell>

@@ -1,6 +1,7 @@
 <script lang="ts">
 	import Minesweeper from '$lib/components/games/minesweeper/Minesweeper.svelte';
 	import Sudoku from '$lib/components/games/sudoku/Sudoku.svelte';
+	import Hashi from '$lib/components/games/hashi/Hashi.svelte';
 	import TabWrapper from '$lib/components/misc/TabWrapper.svelte';
 	import GamePanel from '$lib/components/panels/GamePanel.svelte';
 	import type { SubviewlModel } from '$lib/types/subview.types';
@@ -12,6 +13,11 @@
 				tabLabel: 'Minesweeper',
 				subviewTitle: 'Hintsweeper',
 				subviewTabSnippet: minesweeperTab
+			},
+			{
+				tabLabel: 'Hashi',
+				subviewTitle: 'Hintshi',
+				subviewTabSnippet: hashiTab
 			}
 		],
 		selectedSubviewIndex: 0
@@ -26,6 +32,10 @@
 	<Minesweeper></Minesweeper>
 {/snippet}
 
+{#snippet hashiGame()}
+	<Hashi></Hashi>
+{/snippet}
+
 {#snippet newBadge()}
 	<div class="badge badge-md badge-success md:badge-lg">New!</div>
 {/snippet}
@@ -33,7 +43,6 @@
 {#snippet sudokuTab()}
 	<GamePanel
 		subviewTitle={subviewModel.subviews[subviewModel.selectedSubviewIndex].subviewTitle}
-		badges={newBadge}
 		gameWidget={sudokuGame}
 	></GamePanel>
 {/snippet}
@@ -41,8 +50,15 @@
 {#snippet minesweeperTab()}
 	<GamePanel
 		subviewTitle={subviewModel.subviews[subviewModel.selectedSubviewIndex].subviewTitle}
-		badges={newBadge}
 		gameWidget={minesweeperGame}
+	></GamePanel>
+{/snippet}
+
+{#snippet hashiTab()}
+	<GamePanel
+		subviewTitle={subviewModel.subviews[subviewModel.selectedSubviewIndex].subviewTitle}
+		gameWidget={hashiGame}
+		badges={newBadge}
 	></GamePanel>
 {/snippet}
 
