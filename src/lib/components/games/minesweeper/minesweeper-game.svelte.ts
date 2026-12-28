@@ -114,7 +114,7 @@ export class MinesweeperGame extends GenericGame {
 	public determineHintCount(): number {
 		super.determineHintCount();
 
-		return 1;
+		return 3;
 	}
 
 	public clearGameState(): void {
@@ -129,6 +129,16 @@ export class MinesweeperGame extends GenericGame {
 		this.gameFailed = false;
 		this.gameWon = false;
 		this.showGameEndScreen = false;
+	}
+
+	public confirmHintRewardSelection(): void {
+		if (!this.points) {
+			return;
+		}
+
+		super.confirmHintRewardSelection();
+
+		this.points.value -= 10;
 	}
 
 	// game-specific logic
@@ -217,6 +227,20 @@ export class MinesweeperGame extends GenericGame {
 					this.gameBoard[i][j].adjacentMines = mineCount;
 				}
 			}
+		}
+	}
+
+	public redeemMinesweeperPoints(): void {
+		if (!this.activeConnection) {
+			return;
+		}
+
+		if (this.points && this.points.value >= 10) {
+			this.hintLocationOptionsLocationIds = this.activeConnection.generateRandomUnhintedLocations(
+				this.determineHintCount()
+			);
+
+			this.hintRewardSelectionModal?.showModal();
 		}
 	}
 
