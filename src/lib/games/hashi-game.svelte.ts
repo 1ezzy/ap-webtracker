@@ -20,10 +20,45 @@ export class HashiGame extends GenericGame {
 
 	isActive = $derived<boolean>(false);
 
-	rows = $state<number>(0);
-	cols = $state<number>(0);
-	numIslands = $state<number>(0);
-	doubleBridgePercent = $state<number>(0);
+	size = $derived.by<number>(() => {
+		if (!this.selectedDifficulty) {
+			return 0;
+		}
+
+		if (this.selectedDifficulty.value === 'seven') {
+			return 7;
+		} else if (this.selectedDifficulty.value === 'ten') {
+			return 10;
+		} else if (this.selectedDifficulty.value === 'fifteen') {
+			return 15;
+		} else {
+			return 0;
+		}
+	});
+	numIslands = $derived.by<number>(() => {
+		if (!this.selectedDifficulty) {
+			return 0;
+		}
+
+		let min: number;
+		let max: number;
+		if (this.selectedDifficulty.value === 'seven') {
+			min = 10;
+			max = 14;
+		} else if (this.selectedDifficulty.value === 'ten') {
+			min = 10;
+			max = 14;
+		} else if (this.selectedDifficulty.value === 'fifteen') {
+			min = 10;
+			max = 14;
+		} else {
+			min = 0;
+			max = 0;
+		}
+
+		return min + Math.floor(Math.random() * (max - min + 1));
+	});
+	doubleBridgePercent = $state<number>(0.25);
 
 	constructor(activeConnection: Connection, hintRewardSelectionModal: HTMLDialogElement | null) {
 		const difficulties: GameDifficulty[] = [
@@ -47,7 +82,20 @@ export class HashiGame extends GenericGame {
 	public generateGame(): void {
 		super.generateGame();
 
-		this.hashi = generate(this.rows, this.cols, this.numIslands, this.doubleBridgePercent);
+		this.hashi = generate(this.size, this.size, this.numIslands, this.doubleBridgePercent);
 		this.isActive = true;
+	}
+
+	public forefitGame(): void {
+		super.forefitGame();
+
+		this.clearGameState();
+	}
+
+	public clearGameState(): void {
+		super.clearGameState();
+
+		this.isActive = false;
+		this.hashi = undefined;
 	}
 }

@@ -45,7 +45,30 @@
 {/snippet}
 
 {#snippet hashiActiveSidePanel()}
+	<div class="flex flex-col items-center gap-2">
+		<span class="text-center text-fluid-xl">{hashi.selectedDifficulty?.label} Hashi</span>
+		<span class="flex w-fit gap-1 text-center text-fluid-base">
+			{hashi.gameTimerFormatted[0].toString().padStart(2, '0')}
+			<span class="animate-pulse">:</span>
+			{hashi.gameTimerFormatted[1].toString().padStart(2, '0')}
+			<span class="animate-pulse">:</span>
+			{hashi.gameTimerFormatted[2].toString().padStart(2, '0')}
+		</span>
+	</div>
+	{@render hashiActiveSidePanelGameButtons()}
+{/snippet}
 
+{#snippet hashiActiveSidePanelGameButtons()}
+	<div class="flex w-full flex-col gap-4 text-center">
+		<button
+			class="btn btn-accent btn-xl"
+			onclick={() => {
+				hashi.forefitGame();
+			}}
+		>
+			Start New Game
+		</button>
+	</div>
 {/snippet}
 
 {#snippet hintRewardSelections()}
@@ -63,7 +86,7 @@
 	}}
 ></HintRewardSelectionModal>
 <GameShell
-	gameGridDimensions={[hashi.rows, hashi.cols]}
+	gameGridDimensions={[hashi.size, hashi.size]}
 	gameActive={hashi.isActive}
 	gameStartScreen={hashiStartScreen}
 	gameBoard={hashiBoard}
