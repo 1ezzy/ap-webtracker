@@ -3,7 +3,11 @@
 		handleCellClicked,
 		cellValue = $bindable(),
 		cellActive
-	}: { handleCellClicked: () => void; cellValue: string; cellActive: boolean } = $props();
+	}: {
+		handleCellClicked: (event: MouseEvent) => void;
+		cellValue: string;
+		cellActive: boolean;
+	} = $props();
 </script>
 
 <div class={['aspect-square h-full w-full', 'flex items-center justify-center']}>
@@ -18,8 +22,8 @@
 				{ 'border-success': cellActive },
 				{ 'text-success': cellActive }
 			]}
-			onclick={() => {
-				handleCellClicked();
+			onclick={(event) => {
+				handleCellClicked(event);
 			}}
 		>
 			{cellValue}

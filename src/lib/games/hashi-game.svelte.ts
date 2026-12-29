@@ -169,19 +169,51 @@ export class HashiGame extends GenericGame {
 		].sort((a: number, b: number) => {
 			return a - b;
 		});
-		this.activeBoard[rowIndex] = this.activeBoard[rowIndex].map((value, index) => {
-			if (index <= colStartIndex || index >= colEndIndex) {
-				return value;
-			} else {
-				if (value === '0') {
-					return '-';
-				} else if (value === '-') {
-					return '=';
+
+		const canBuildHorizontalBridge = this.canHorizontalBridgeBeBuilt(
+			rowIndex,
+			colStartIndex,
+			colEndIndex
+		);
+		if (canBuildHorizontalBridge) {
+			this.activeBoard[rowIndex] = this.activeBoard[rowIndex].map((value, index) => {
+				if (index <= colStartIndex || index >= colEndIndex) {
+					return value;
 				} else {
-					return '0';
+					if (value === '0') {
+						return '-';
+					} else if (value === '-') {
+						return '=';
+					} else {
+						return '0';
+					}
 				}
-			}
-		});
+			});
+		}
+	}
+
+	private canHorizontalBridgeBeBuilt(
+		rowIndex: number,
+		colStartIndex: number,
+		colEndIndex: number
+	): boolean {
+		if (!this.activeBoard) {
+			return false;
+		}
+
+		return this.activeBoard[rowIndex]
+			.map((value, index) => {
+				if (index <= colStartIndex || index >= colEndIndex) {
+					return true;
+				} else {
+					if (value === '0') {
+						return true;
+					} else {
+						return false;
+					}
+				}
+			})
+			.every((value) => value === true);
 	}
 
 	private buildVerticalBridge(cellClickedIndex: number[]) {
@@ -197,21 +229,51 @@ export class HashiGame extends GenericGame {
 			return a - b;
 		});
 
+		const canBuildVerticalBridge = this.canVerticalBridgeBeBuilt(
+			colIndex,
+			rowStartIndex,
+			rowEndIndex
+		);
+		if (canBuildVerticalBridge) {
+			for (let i = 0; i < this.size; i++) {
+				if (i > rowStartIndex && i < rowEndIndex) {
+					const cellValue = this.activeBoard[i][colIndex];
+					let replacementChar;
+
+					if (cellValue === '0') {
+						replacementChar = '|';
+					} else if (cellValue === '|') {
+						replacementChar = '$';
+					} else {
+						replacementChar = '0';
+					}
+
+					this.activeBoard[i].splice(colIndex, 1, replacementChar);
+				}
+			}
+		}
+	}
+
+	private canVerticalBridgeBeBuilt(
+		colIndex: number,
+		rowStartIndex: number,
+		rowEndIndex: number
+	): boolean {
+		if (!this.activeBoard) {
+			return false;
+		}
+
+		let canBuildVerticalBridge = true;
 		for (let i = 0; i < this.size; i++) {
 			if (i > rowStartIndex && i < rowEndIndex) {
 				const cellValue = this.activeBoard[i][colIndex];
-				let replacementChar;
 
-				if (cellValue === '0') {
-					replacementChar = '|';
-				} else if (cellValue === '|') {
-					replacementChar = '$';
-				} else {
-					replacementChar = '0';
+				if (cellValue === '-' || cellValue === '=') {
+					canBuildVerticalBridge = false;
 				}
-
-				this.activeBoard[i].splice(colIndex, 1, replacementChar);
 			}
 		}
+
+		return canBuildVerticalBridge;
 	}
 }

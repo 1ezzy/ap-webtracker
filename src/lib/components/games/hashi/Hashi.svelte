@@ -49,7 +49,8 @@
 				{let cellValue = $derived(cell)}
 
 				<HashiCell
-					handleCellClicked={() => {
+					handleCellClicked={(event) => {
+						event.stopPropagation();
 						hashi.handleCellClicked(i, j);
 					}}
 					cellActive={hashi.checkCellActive(i, j)}
@@ -90,6 +91,14 @@
 {#snippet hintRewardSelections()}
 	<HintRewardSelections game={hashi}></HintRewardSelections>
 {/snippet}
+
+<svelte:window
+	onclick={() => {
+		if (hashi.activeCellIndex.length > 0) {
+			hashi.activeCellIndex = [];
+		}
+	}}
+/>
 
 <HintRewardSelectionModal
 	bind:modal
