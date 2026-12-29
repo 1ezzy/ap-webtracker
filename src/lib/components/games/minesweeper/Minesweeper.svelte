@@ -42,11 +42,9 @@
 {/snippet}
 
 {#snippet minesweeperStartSidePanel()}
-	<span class="text-center text-fluid-2xl underline">
-		Slot Information for {minesweeper.gameName}
-	</span>
+	<span class="text-center text-fluid-2xl underline"> Slot Information </span>
 	<div class="flex flex-col items-center justify-center gap-4 text-center">
-		<span class="text-fluid-lg">
+		<span class="text-fluid-xl">
 			Slot Name:
 			<span class="text-accent">{activeConnection.slotName}</span>
 		</span>

@@ -16,6 +16,8 @@
 	let activeConnectionIndex = $derived(viewConfiguration.activeConnectionIndex);
 	let activeConnection = $derived(connectionManager.connections[activeConnectionIndex]);
 
+	let checksRemaining = $derived(activeConnection.checksTotal - activeConnection.numChecksObtained);
+
 	let hintPoints = localStorageStore('hint-game-points', 0);
 
 	let chessPuzzle = $derived(new ChessPuzzleGame(activeConnection, modal, hintPoints));
@@ -33,7 +35,37 @@
 {/snippet}
 
 {#snippet chessPuzzleStartSidePanel()}
-
+	<span class="text-center text-fluid-2xl underline"> Slot Information </span>
+	<div class="flex flex-col items-center justify-center gap-4 text-center">
+		<span class="text-fluid-xl">
+			Slot Name:
+			<span class="text-accent">{activeConnection.slotName}</span>
+		</span>
+		<span class="badge badge-accent">{checksRemaining} checks remaining</span>
+	</div>
+	<div class="flex flex-col items-center justify-center gap-4 text-center">
+		<span class="text-center text-fluid-xl">
+			AP Webtracker Hint Points:
+			<span class="text-accent">{hintPoints.value}</span>
+		</span>
+		{#if hintPoints.value < 10}
+			<div
+				class="tooltip tooltip-bottom"
+				data-tip="You need {10 - hintPoints.value} more hint points to get a hint"
+			>
+				<button class="btn btn-accent btn-xl" disabled> Redeem AP Webtracker Hint Points </button>
+			</div>
+		{:else}
+			<button
+				class="btn btn-accent btn-xl"
+				onclick={() => {
+					chessPuzzle.redeemHintPoints();
+				}}
+			>
+				Redeem AP Webtracker Hint Points
+			</button>
+		{/if}
+	</div>
 {/snippet}
 
 {#snippet chessPuzzleEndScreen()}
@@ -57,9 +89,9 @@
 		gameGridColor="color-white"
 		gameGridOffsetColor="color-white"
 	>
-		{#each chessPuzzle.gameBoard as row, i (i)}
+		{#each chessPuzzle.activeBoard as row, i (i)}
 			{#each row, j (j)}
-				<ChessBoardCell {chessPuzzle} row={i} col={j}></ChessBoardCell>
+				<ChessBoardCell {chessPuzzle} {i} {j}></ChessBoardCell>
 			{/each}
 		{/each}
 	</GameBoard>

@@ -7,6 +7,7 @@ export class ChessPuzzleGame extends GenericGame {
 	size = 8;
 
 	puzzles = $state([]);
+	activeBoard = $state<string[][]>([]);
 	isActive = $state<boolean>(false);
 
 	puzzleCompleted = $state<boolean>(false);
@@ -35,7 +36,27 @@ export class ChessPuzzleGame extends GenericGame {
 		];
 		const selectedDifficulty: GameDifficulty = difficulties[0];
 
-		super(activeConnection, 'Hashi', difficulties, selectedDifficulty, hintRewardSelectionModal);
+		super(
+			activeConnection,
+			'Chess Puzzles',
+			difficulties,
+			selectedDifficulty,
+			hintRewardSelectionModal
+		);
 		this.points = hintPoints;
+	}
+
+	public redeemHintPoints(): void {
+		if (!this.activeConnection) {
+			return;
+		}
+
+		if (this.points && this.points.value >= 10) {
+			this.hintLocationOptionsLocationIds = this.activeConnection.generateRandomUnhintedLocations(
+				this.determineHintCount()
+			);
+
+			this.hintRewardSelectionModal?.showModal();
+		}
 	}
 }
