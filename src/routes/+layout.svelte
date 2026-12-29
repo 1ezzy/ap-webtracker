@@ -26,7 +26,7 @@
 		class={[
 			'flex h-full flex-1 flex-col',
 			'overflow-y-scroll max-lg:overflow-x-hidden max-md:my-auto md:min-h-0',
-			'px-8 py-8 pt-4 2xl:px-16 2xl:py-16 2xl:pt-8'
+			'px-8 py-8 pt-4 2xl:px-12 2xl:py-12 2xl:pt-4'
 		]}
 	>
 		{@render children()}

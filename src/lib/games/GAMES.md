@@ -1,5 +1,4 @@
 ## Future Game Ideas
 
-- Hashi (in progress)
-- Solitaire
-- Chess Puzzles (next up)
+- Solitaire (up next for development)
+- Chess Puzzles (under development)
