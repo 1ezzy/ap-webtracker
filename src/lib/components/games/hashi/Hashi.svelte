@@ -44,11 +44,17 @@
 
 {#snippet hashiBoard()}
 	<HashiBoard size={hashi.size}>
-		{#each hashi.puzzle as row, i (i)}
+		{#each hashi.activeBoard as row, i (i)}
 			{#each row as cell, j (j)}
 				{let cellValue = $derived(cell)}
 
-				<HashiCell {hashi} bind:cellValue></HashiCell>
+				<HashiCell
+					handleCellClicked={() => {
+						hashi.handleCellClicked(i, j);
+					}}
+					cellActive={hashi.checkCellActive(i, j)}
+					bind:cellValue
+				></HashiCell>
 			{/each}
 		{/each}
 	</HashiBoard>

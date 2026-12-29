@@ -34,7 +34,7 @@
 				<div class="flex items-center gap-2">
 					<input
 						type="radio"
-						name="sudoku-difficulty-radios"
+						name="game-difficulty-radios"
 						class="radio border-2 radio-sm"
 						checked={selectedDifficulty?.value === difficulty.value}
 						bind:value={difficulty.value}

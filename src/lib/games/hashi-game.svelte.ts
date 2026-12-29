@@ -18,7 +18,11 @@ export class HashiGame extends GenericGame {
 		return this.hashi.solution;
 	});
 
+	activeBoard = $state<string[][]>();
+
 	isActive = $derived<boolean>(false);
+
+	activeCellIndex = $state<number[]>([]);
 
 	size = $derived.by<number>(() => {
 		if (!this.selectedDifficulty) {
@@ -83,7 +87,13 @@ export class HashiGame extends GenericGame {
 		super.generateGame();
 
 		this.hashi = generate(this.size, this.size, this.numIslands, this.doubleBridgePercent);
+
 		this.isActive = true;
+		this.activeBoard = this.puzzle.map((puzzleRow) =>
+			puzzleRow.map((value) => {
+				return value.toString();
+			})
+		);
 	}
 
 	public forefitGame(): void {
@@ -97,5 +107,73 @@ export class HashiGame extends GenericGame {
 
 		this.isActive = false;
 		this.hashi = undefined;
+	}
+
+	public handleCellClicked(i: number, j: number): void {
+		if (this.activeCellIndex.length === 0) {
+			this.activeCellIndex = [i, j];
+		} else {
+			const cellClickedIndex = [i, j];
+			const canCellsConnect = this.checkIfCellsCanConnect(cellClickedIndex);
+
+			if (canCellsConnect) {
+				this.createBridgeBetweenCells(cellClickedIndex);
+			} else {
+				this.activeCellIndex = cellClickedIndex;
+			}
+		}
+	}
+
+	public checkCellActive(i: number, j: number): boolean {
+		const checkedCellIndex = [i, j];
+		return (
+			this.activeCellIndex.length === checkedCellIndex.length &&
+			this.activeCellIndex.every((value, index) => value === checkedCellIndex[index])
+		);
+	}
+
+	private checkIfCellsCanConnect(cellClickedIndex: number[]): boolean {
+		return this.activeCellIndex.some((value, index) => value === cellClickedIndex[index]);
+	}
+
+	private createBridgeBetweenCells(cellClickedIndex: number[]): void {
+		if (!this.activeBoard) {
+			return;
+		}
+
+		const matchingDimensionIndex = this.activeCellIndex
+			.map((value, index) => {
+				const indexOfValue = cellClickedIndex.indexOf(value);
+				return index !== -1 && index !== indexOfValue;
+			})
+			.indexOf(true);
+
+		if (matchingDimensionIndex === 0) {
+			this.activeCellIndex = [];
+		} else if (matchingDimensionIndex === 1) {
+			const [rowStartIndex, rowEndIndex] = [
+				cellClickedIndex[1],
+				Number(this.activeCellIndex[1])
+			].sort((a: number, b: number) => {
+				return a - b;
+			});
+			this.activeBoard[cellClickedIndex[0]] = this.activeBoard[cellClickedIndex[0]].map(
+				(value, index) => {
+					if (index <= rowStartIndex || index >= rowEndIndex) {
+						return value;
+					} else {
+						if (value === '0') {
+							return '-';
+						} else if (value === '-') {
+							return '=';
+						} else {
+							return '0';
+						}
+					}
+				}
+			);
+
+			this.activeCellIndex = [];
+		}
 	}
 }
