@@ -47,16 +47,16 @@ export class MinesweeperGame extends GenericGame {
 		hintPoints: LocalStorageStore<number>
 	) {
 		const difficulties: GameDifficulty[] = [
-			{ label: 'Beginner', value: 'beginner', description: '2 Minesweeper points' },
+			{ label: 'Beginner', value: 'beginner', description: '2 AP Webtracker Hint points' },
 			{
 				label: 'Intermediate',
 				value: 'intermediate',
-				description: '5 Minesweeper points'
+				description: '5 AP Webtracker Hint points'
 			},
 			{
 				label: 'Expert',
 				value: 'expert',
-				description: '10 Minesweeper points'
+				description: '10 AP Webtracker Hint points'
 			}
 		];
 		const selectedDifficulty: GameDifficulty = difficulties[0];
