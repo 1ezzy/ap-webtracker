@@ -30,13 +30,19 @@
 		</button>
 	{:else}
 		{#if cellValue === '|'}
-			<div class="text-white">|</div>
+			<div class="flex h-full w-1 bg-white"></div>
 		{:else if cellValue === '$'}
-			<div class="text-white">$</div>
+			<div class="flex h-full w-full items-center justify-center gap-2">
+				<div class="flex h-full w-1 bg-white"></div>
+				<div class="flex h-full w-1 bg-white"></div>
+			</div>
 		{:else if cellValue === '-'}
-			<div class="text-white">-</div>
+			<div class="flex h-1 w-full bg-white"></div>
 		{:else if cellValue === '='}
-			<div class="text-white">=</div>
+			<div class="flex h-full w-full flex-col items-center justify-center gap-2">
+				<div class="flex h-1 w-full bg-white"></div>
+				<div class="flex h-1 w-full bg-white"></div>
+			</div>
 		{:else}
 			<div class="status bg-white"></div>
 		{/if}

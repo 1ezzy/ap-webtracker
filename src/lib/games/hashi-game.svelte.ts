@@ -206,7 +206,7 @@ export class HashiGame extends GenericGame {
 				if (index <= colStartIndex || index >= colEndIndex) {
 					return true;
 				} else {
-					if (value === '0') {
+					if (value === '0' || value === '-' || value === '=') {
 						return true;
 					} else {
 						return false;
