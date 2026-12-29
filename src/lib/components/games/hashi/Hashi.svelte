@@ -8,6 +8,7 @@
 	import HashiCell from '$lib/components/games/hashi/HashiCell.svelte';
 	import { viewConfigurationStore } from '$lib/stores/view-configuration-store.svelte';
 	import { HashiGame } from '$lib/games/hashi-game.svelte';
+	import { localStorageStore } from '$lib/stores/local-storage.svelte';
 
 	let modal = $state<HTMLDialogElement | null>(null);
 
@@ -15,9 +16,18 @@
 	let activeConnectionIndex = $derived(viewConfiguration.activeConnectionIndex);
 	let activeConnection = $derived(connectionManager.connections[activeConnectionIndex]);
 
-	let hashi = $derived(new HashiGame(activeConnection, modal));
-
 	let checksRemaining = $derived(activeConnection.checksTotal - activeConnection.numChecksObtained);
+
+	let hintPoints = localStorageStore('hint-game-points', 0);
+
+	let hashi = $derived(new HashiGame(activeConnection, modal, hintPoints));
+
+	let gameComplete = $derived(hashi.gameComplete);
+	$effect(() => {
+		if (gameComplete) {
+			hashi.completeWonGame();
+		}
+	});
 </script>
 
 {#snippet hashiStartScreen()}
@@ -39,6 +49,29 @@
 			<span class="text-accent">{activeConnection.slotName}</span>
 		</span>
 		<span class="badge badge-accent">{checksRemaining} checks remaining</span>
+	</div>
+	<div class="flex flex-col items-center justify-center gap-4 text-center">
+		<span class="text-center text-fluid-xl">
+			AP Webtracker Hint Points:
+			<span class="text-accent">{hintPoints.value}</span>
+		</span>
+		{#if hintPoints.value < 10}
+			<div
+				class="tooltip tooltip-bottom"
+				data-tip="You need {10 - hintPoints.value} more hint points to get a hint"
+			>
+				<button class="btn btn-accent btn-xl" disabled> Redeem AP Webtracker Hint Points </button>
+			</div>
+		{:else}
+			<button
+				class="btn btn-accent btn-xl"
+				onclick={() => {
+					hashi.redeemHintPoints();
+				}}
+			>
+				Redeem AP Webtracker Hint Points
+			</button>
+		{/if}
 	</div>
 {/snippet}
 
@@ -120,4 +153,5 @@
 	gameBoard={hashiBoard}
 	gameStartSidePanel={hashiStartSidePanel}
 	gameBoardSidePanel={hashiActiveSidePanel}
+	gameWon={hashi.gameWon}
 ></GameShell>

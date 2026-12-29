@@ -16,9 +16,9 @@
 	let activeConnectionIndex = $derived(viewConfiguration.activeConnectionIndex);
 	let activeConnection = $derived(connectionManager.connections[activeConnectionIndex]);
 
-	let minesweeperPoints = localStorageStore('minesweeper-points', 0);
+	let hintPoints = localStorageStore('hint-game-points', 0);
 
-	let minesweeper = $derived(new MinesweeperGame(activeConnection, modal, minesweeperPoints));
+	let minesweeper = $derived(new MinesweeperGame(activeConnection, modal, hintPoints));
 	let gameComplete = $derived(minesweeper.gameComplete);
 
 	let checksRemaining = $derived(activeConnection.checksTotal - activeConnection.numChecksObtained);
@@ -54,24 +54,24 @@
 	</div>
 	<div class="flex flex-col items-center justify-center gap-4 text-center">
 		<span class="text-center text-fluid-xl">
-			Minesweeper Hint Points:
-			<span class="text-accent">{minesweeperPoints.value}</span>
+			AP Webtracker Hint Points:
+			<span class="text-accent">{hintPoints.value}</span>
 		</span>
-		{#if minesweeperPoints.value < 10}
+		{#if hintPoints.value < 10}
 			<div
 				class="tooltip tooltip-bottom"
-				data-tip="You need {10 - minesweeperPoints.value} more hint points to get a hint"
+				data-tip="You need {10 - hintPoints.value} more hint points to get a hint"
 			>
-				<button class="btn btn-accent btn-xl" disabled> Redeem Minesweeper Hint Points </button>
+				<button class="btn btn-accent btn-xl" disabled> Redeem AP Webtracker Hint Points </button>
 			</div>
 		{:else}
 			<button
 				class="btn btn-accent btn-xl"
 				onclick={() => {
-					minesweeper.redeemMinesweeperPoints();
+					minesweeper.redeemHintPoints();
 				}}
 			>
-				Redeem Minesweeper Hint Points
+				Redeem AP Webtracker Hint Points
 			</button>
 		{/if}
 	</div>

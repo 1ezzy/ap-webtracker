@@ -44,7 +44,7 @@ export class MinesweeperGame extends GenericGame {
 	constructor(
 		activeConnection: Connection,
 		hintRewardSelectionModal: HTMLDialogElement | null,
-		minesweeperPoints: LocalStorageStore<number>
+		hintPoints: LocalStorageStore<number>
 	) {
 		const difficulties: GameDifficulty[] = [
 			{ label: 'Beginner', value: 'beginner', description: '2 Minesweeper points' },
@@ -68,7 +68,7 @@ export class MinesweeperGame extends GenericGame {
 			selectedDifficulty,
 			hintRewardSelectionModal
 		);
-		this.points = minesweeperPoints;
+		this.points = hintPoints;
 	}
 
 	// override methods for game handling
@@ -230,7 +230,7 @@ export class MinesweeperGame extends GenericGame {
 		}
 	}
 
-	public redeemMinesweeperPoints(): void {
+	public redeemHintPoints(): void {
 		if (!this.activeConnection) {
 			return;
 		}

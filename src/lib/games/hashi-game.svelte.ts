@@ -1,7 +1,8 @@
 import type { Connection } from '$lib/clients/connection.svelte';
 import { GenericGame } from '$lib/games/game.svelte';
-import type { GameDifficulty } from '$lib/types/difficulty.type';
 import { generate, type GeneratedPuzzle } from 'bridges-generator';
+import type { LocalStorageStore } from '$lib/stores/local-storage.svelte';
+import type { GameDifficulty } from '$lib/types/difficulty.type';
 
 export class HashiGame extends GenericGame {
 	hashi = $state<GeneratedPuzzle>();
@@ -21,6 +22,25 @@ export class HashiGame extends GenericGame {
 	activeBoard = $state<string[][]>();
 
 	isActive = $derived<boolean>(false);
+	gameComplete = $derived.by(() => {
+		if (!this.activeBoard || this.activeBoard.length === 0) {
+			return false;
+		}
+		if (!this.solution || this.solution.length === 0) {
+			return false;
+		}
+		const cellStatuses = this.activeBoard.map((boardRow, i) => {
+			return boardRow.map((boardCell, j) => {
+				return boardCell === this.solution[i][j];
+			});
+		});
+		return cellStatuses.flat().every((value) => value === true);
+	});
+
+	gameWon = $state(false);
+	showGameEndScreen = $state(false);
+
+	points = $state<LocalStorageStore<number>>();
 
 	activeCellIndex = $state<number[]>([]);
 
@@ -64,7 +84,11 @@ export class HashiGame extends GenericGame {
 	});
 	doubleBridgePercent = $state<number>(0.25);
 
-	constructor(activeConnection: Connection, hintRewardSelectionModal: HTMLDialogElement | null) {
+	constructor(
+		activeConnection: Connection,
+		hintRewardSelectionModal: HTMLDialogElement | null,
+		hintPoints: LocalStorageStore<number>
+	) {
 		const difficulties: GameDifficulty[] = [
 			{ label: '7x7', value: 'seven', description: '5 Webtracker Hint Points' },
 			{
@@ -81,6 +105,7 @@ export class HashiGame extends GenericGame {
 		const selectedDifficulty: GameDifficulty = difficulties[0];
 
 		super(activeConnection, 'Hashi', difficulties, selectedDifficulty, hintRewardSelectionModal);
+		this.points = hintPoints;
 	}
 
 	public generateGame(): void {
@@ -107,6 +132,47 @@ export class HashiGame extends GenericGame {
 
 		this.isActive = false;
 		this.hashi = undefined;
+		this.gameWon = false;
+		this.showGameEndScreen = false;
+	}
+
+	public completeWonGame(): void {
+		this.gameWon = true;
+		setTimeout(() => this.colorBoardElementsSuccess(), 2000);
+		setTimeout(() => this.toggleGameEndScreen(), 5000);
+		setTimeout(() => this.completeGame(), 7000);
+	}
+
+	public completeGame(): void {
+		super.completeGame();
+
+		if (!this.points) {
+			return;
+		}
+
+		this.points.value += this.getHashiPointReward();
+
+		this.clearGameState();
+	}
+
+	public determineHintCount(): number {
+		super.determineHintCount();
+
+		return 3;
+	}
+
+	public redeemHintPoints(): void {
+		if (!this.activeConnection) {
+			return;
+		}
+
+		if (this.points && this.points.value >= 10) {
+			this.hintLocationOptionsLocationIds = this.activeConnection.generateRandomUnhintedLocations(
+				this.determineHintCount()
+			);
+
+			this.hintRewardSelectionModal?.showModal();
+		}
 	}
 
 	public handleCellClicked(i: number, j: number): void {
@@ -139,7 +205,6 @@ export class HashiGame extends GenericGame {
 
 		const cellChecks = [];
 		// check cell above current cell, if one exists
-		console.log(i, j);
 		if (i > 0) {
 			if (this.activeBoard[i - 1][j] === '|') {
 				cellChecks.push(1);
@@ -337,5 +402,23 @@ export class HashiGame extends GenericGame {
 		}
 
 		return canBuildVerticalBridge;
+	}
+
+	private colorBoardElementsSuccess(): void {}
+
+	private toggleGameEndScreen(): void {
+		this.showGameEndScreen = true;
+	}
+
+	private getHashiPointReward(): number {
+		if (this.selectedDifficulty?.value === 'seven') {
+			return 5;
+		} else if (this.selectedDifficulty?.value === 'ten') {
+			return 10;
+		} else if (this.selectedDifficulty?.value === 'fifteen') {
+			return 20;
+		} else {
+			return 0;
+		}
 	}
 }
