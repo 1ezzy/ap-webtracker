@@ -20,6 +20,7 @@ export class HashiGame extends GenericGame {
 	});
 
 	activeBoard = $state<string[][]>();
+	activeBoardColor = $state<string>('color-white');
 
 	isActive = $derived<boolean>(false);
 	gameComplete = $derived.by(() => {
@@ -134,6 +135,7 @@ export class HashiGame extends GenericGame {
 		this.hashi = undefined;
 		this.gameWon = false;
 		this.showGameEndScreen = false;
+		this.activeBoardColor = 'color-white';
 	}
 
 	public completeWonGame(): void {
@@ -404,7 +406,9 @@ export class HashiGame extends GenericGame {
 		return canBuildVerticalBridge;
 	}
 
-	private colorBoardElementsSuccess(): void {}
+	private colorBoardElementsSuccess(): void {
+		this.activeBoardColor = 'color-success';
+	}
 
 	private toggleGameEndScreen(): void {
 		this.showGameEndScreen = true;

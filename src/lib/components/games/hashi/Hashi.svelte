@@ -154,4 +154,5 @@
 	gameStartSidePanel={hashiStartSidePanel}
 	gameBoardSidePanel={hashiActiveSidePanel}
 	gameWon={hashi.gameWon}
+	preventCursor={hashi.gameWon}
 ></GameShell>
