@@ -5,15 +5,14 @@ export class ViewConfigurationStore {
 
 	activeConnectionIndex = $state<number>(0);
 
-	#viewIndex = $state<number>(0);
+	viewIndex = $state<number>(0);
 
-	get viewIndex() {
-		return this.#viewIndex;
-	}
-
-	set viewIndex(viewIndex: number) {
-		this.#viewIndex = viewIndex;
-		this.toggledViewIndexStore.value = viewIndex;
+	constructor() {
+		$effect.root(() => {
+			$effect(() => {
+				this.viewIndex = this.toggledViewIndexStore.value;
+			});
+		});
 	}
 }
 

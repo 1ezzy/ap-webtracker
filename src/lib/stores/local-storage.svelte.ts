@@ -4,20 +4,7 @@ import { browser } from '$app/environment';
 // https://www.youtube.com/watch?v=HnNgkwHZIII
 export class LocalStorageStore<T> {
 	key = '';
-
-	#value = $state<T>() as T;
-
-	get value() {
-		return this.#value;
-	}
-
-	set value(value: T) {
-		this.#value = value;
-
-		if (localStorage) {
-			localStorage.setItem(this.key, this.serialize(value));
-		}
-	}
+	value = $state<T>() as T;
 
 	constructor(key: string, value: T) {
 		this.key = key;
@@ -25,8 +12,16 @@ export class LocalStorageStore<T> {
 
 		if (browser) {
 			const item = localStorage.getItem(this.key);
-			if (item) this.value = this.deserialize(item);
+			if (item) {
+				this.value = this.deserialize(item);
+			}
 		}
+
+		$effect.root(() => {
+			$effect(() => {
+				localStorage.setItem(this.key, this.serialize(this.value));
+			});
+		});
 	}
 
 	serialize(value: T): string {
