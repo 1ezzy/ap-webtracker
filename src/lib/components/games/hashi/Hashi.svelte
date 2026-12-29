@@ -49,12 +49,15 @@
 				{let cellValue = $derived(cell)}
 
 				<HashiCell
+					{i}
+					{j}
+					{hashi}
+					cellActive={hashi.checkCellActive(i, j)}
+					bind:cellValue
 					handleCellClicked={(event) => {
 						event.stopPropagation();
 						hashi.handleCellClicked(i, j);
 					}}
-					cellActive={hashi.checkCellActive(i, j)}
-					bind:cellValue
 				></HashiCell>
 			{/each}
 		{/each}

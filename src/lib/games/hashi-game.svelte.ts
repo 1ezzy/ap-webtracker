@@ -132,6 +132,68 @@ export class HashiGame extends GenericGame {
 		);
 	}
 
+	public checkCellNeighbors(i: number, j: number): number[] {
+		if (!this.activeBoard || this.activeBoard.length === 0) {
+			return [0, 0, 0, 0];
+		}
+
+		const cellChecks = [];
+		// check cell above current cell, if one exists
+		console.log(i, j);
+		if (i > 0) {
+			if (this.activeBoard[i - 1][j] === '|') {
+				cellChecks.push(1);
+			} else if (this.activeBoard[i - 1][j] === '$') {
+				cellChecks.push(2);
+			} else {
+				cellChecks.push(0);
+			}
+		} else {
+			cellChecks.push(0);
+		}
+
+		// check cell below current cell, if one exists
+		if (i < this.size - 1) {
+			if (this.activeBoard[i + 1][j] === '|') {
+				cellChecks.push(1);
+			} else if (this.activeBoard[i + 1][j] === '$') {
+				cellChecks.push(2);
+			} else {
+				cellChecks.push(0);
+			}
+		} else {
+			cellChecks.push(0);
+		}
+
+		// check cell left of current cell, if one exists
+		if (j > 0) {
+			if (this.activeBoard[i][j - 1] === '-') {
+				cellChecks.push(1);
+			} else if (this.activeBoard[i][j - 1] === '=') {
+				cellChecks.push(2);
+			} else {
+				cellChecks.push(0);
+			}
+		} else {
+			cellChecks.push(0);
+		}
+
+		// check cell right of current cell, if one exists
+		if (j < this.size - 1) {
+			if (this.activeBoard[i][j + 1] === '-') {
+				cellChecks.push(1);
+			} else if (this.activeBoard[i][j + 1] === '=') {
+				cellChecks.push(2);
+			} else {
+				cellChecks.push(0);
+			}
+		} else {
+			cellChecks.push(0);
+		}
+
+		return cellChecks;
+	}
+
 	private checkIfCellsCanConnect(cellClickedIndex: number[]): boolean {
 		return this.activeCellIndex.some((value, index) => value === cellClickedIndex[index]);
 	}
