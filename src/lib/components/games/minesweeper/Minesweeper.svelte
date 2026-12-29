@@ -5,10 +5,10 @@
 	import GameBoard from '$lib/components/games/GameBoard.svelte';
 	import MinesweeperCell from '$lib/components/games/minesweeper/MinesweeperCell.svelte';
 	import HintRewardSelectionModal from '$lib/components/games/HintRewardSelectionModal.svelte';
+	import HintRewardSelections from '$lib/components/games/HintRewardSelections.svelte';
 	import { MinesweeperGame } from '$lib/games/minesweeper-game.svelte';
 	import { viewConfigurationStore } from '$lib/stores/view-configuration-store.svelte';
 	import { localStorageStore } from '$lib/stores/local-storage.svelte';
-	import HintRewardSelections from '../HintRewardSelections.svelte';
 
 	let modal = $state<HTMLDialogElement | null>(null);
 

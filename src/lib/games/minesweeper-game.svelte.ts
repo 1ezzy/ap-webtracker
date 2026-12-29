@@ -83,6 +83,7 @@ export class MinesweeperGame extends GenericGame {
 
 	public completeWonGame(): void {
 		this.gameWon = true;
+		clearInterval(this.gameTimerInterval);
 		setTimeout(() => this.revealAllTiles(), 2000);
 		setTimeout(() => this.makeBombsDefuse(), 4000);
 		setTimeout(() => this.toggleGameEndScreen(), 7000);

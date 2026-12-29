@@ -93,6 +93,7 @@ export class GenericGame {
 	public clearGameState(): void {
 		// clear derived active puzzle state
 		this.gameTimer = 0;
+		clearInterval(this.gameTimerInterval);
 		this.gameTimerInterval = undefined;
 
 		// clear hint information

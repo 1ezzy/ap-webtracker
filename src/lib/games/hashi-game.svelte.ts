@@ -140,6 +140,7 @@ export class HashiGame extends GenericGame {
 
 	public completeWonGame(): void {
 		this.gameWon = true;
+		clearInterval(this.gameTimerInterval);
 		setTimeout(() => this.colorBoardElementsSuccess(), 2000);
 		setTimeout(() => this.toggleGameEndScreen(), 5000);
 		setTimeout(() => this.completeGame(), 7000);
