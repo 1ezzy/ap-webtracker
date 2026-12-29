@@ -50,7 +50,7 @@
 			<div
 				class={[
 					'relative h-fit w-fit',
-					'rounded-md border-4 bg-taupe-100',
+					'rounded-md border-4 bg-base-300',
 					{ 'border-primary': !gameErrors && !gameWon },
 					{ 'border-error': gameErrors },
 					{ 'border-success': gameWon }
@@ -75,7 +75,7 @@
 				'h-full w-full p-4',
 				'flex items-center justify-center',
 				'rounded-md border-4',
-				{ 'border-taupe-100': !gameErrors && !gameWon },
+				{ 'border-white': !gameErrors && !gameWon },
 				{ 'border-error': gameErrors },
 				{ 'border-success': gameWon }
 			]}

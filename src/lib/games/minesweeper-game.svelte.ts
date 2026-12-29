@@ -13,7 +13,7 @@ export type GameCell = {
 export class MinesweeperGame extends GenericGame {
 	gameBoard = $state<GameCell[][]>([]);
 	isActive = $derived<boolean>(false);
-	bombColor = $state<string>('text-black');
+	bombColor = $state<string>('text-white');
 
 	numRows = $state<number>();
 	numCols = $state<number>();
@@ -122,7 +122,7 @@ export class MinesweeperGame extends GenericGame {
 
 		this.isActive = false;
 		this.gameBoard = [];
-		this.bombColor = 'text-black';
+		this.bombColor = 'text-white';
 		this.numRows = 0;
 		this.numCols = 0;
 

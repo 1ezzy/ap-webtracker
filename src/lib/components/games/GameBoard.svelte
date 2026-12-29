@@ -6,16 +6,18 @@
 		rows,
 		cols,
 		children,
+		gameGridColor,
 		gameGridOffsetColor
 	}: {
 		rows: number | undefined;
 		cols: number | undefined;
 		children: Snippet;
+		gameGridColor: string;
 		gameGridOffsetColor?: string;
 	} = $props();
 </script>
 
-<GridOverlay {rows} {cols} {gameGridOffsetColor}></GridOverlay>
+<GridOverlay {rows} {cols} {gameGridColor} {gameGridOffsetColor}></GridOverlay>
 <div
 	class={[
 		'grid grid-cols-(--gridCols) grid-rows-(--gridRows)',

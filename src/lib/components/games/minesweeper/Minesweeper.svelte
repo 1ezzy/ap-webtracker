@@ -95,7 +95,8 @@
 	<GameBoard
 		rows={minesweeper.numRows}
 		cols={minesweeper.numCols}
-		gameGridOffsetColor="color-black"
+		gameGridColor="color-white"
+		gameGridOffsetColor="color-white"
 	>
 		{#each minesweeper.gameBoard as row, i (i)}
 			{#each row, j (j)}

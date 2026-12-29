@@ -14,13 +14,13 @@
 	let isFlagged = $derived(cell.isFlagged);
 </script>
 
-<button class="flex aspect-square h-full w-full cursor-pointer p-1">
+<button class="flex aspect-square h-full w-full cursor-pointer p-2">
 	<label
 		class={[
 			'h-full w-full',
-			'inset-ring-4 inset-ring-taupe-100',
+			'inset-ring-4 inset-ring-base-300',
 			'swap swap-rotate',
-			{ 'bg-primary/70': !tileRevealed }
+			{ 'bg-zinc-500': !tileRevealed }
 		]}
 		oncontextmenu={(event) => {
 			if (!tileRevealed) {
@@ -43,14 +43,14 @@
 				}
 			}}
 		/>
-		<div class="swap-on aspect-square text-black">
+		<div class="swap-on aspect-square text-white">
 			{#if cell.isMine}
 				<Bomb class={[minesweeper.bombColor]}></Bomb>
 			{:else if cell.adjacentMines > 0}
 				<span>{cell.adjacentMines}</span>
 			{/if}
 		</div>
-		<div class="swap-off aspect-square text-primary-content">
+		<div class="swap-off aspect-square text-white">
 			{#if isFlagged}
 				<FlagTriangleRight class="h-full w-full"></FlagTriangleRight>
 			{/if}
