@@ -4,6 +4,8 @@
 	import GameShell from '$lib/components/games/GameShell.svelte';
 	import HintRewardSelections from '$lib/components/games/HintRewardSelections.svelte';
 	import HintRewardSelectionModal from '$lib/components/games/HintRewardSelectionModal.svelte';
+	import HashiBoard from '$lib/components/games/hashi/HashiBoard.svelte';
+	import HashiCell from '$lib/components/games/hashi/HashiCell.svelte';
 	import { viewConfigurationStore } from '$lib/stores/view-configuration-store.svelte';
 	import { HashiGame } from '$lib/games/hashi-game.svelte';
 
@@ -41,7 +43,15 @@
 {/snippet}
 
 {#snippet hashiBoard()}
+	<HashiBoard size={hashi.size}>
+		{#each hashi.puzzle as row, i (i)}
+			{#each row as cell, j (j)}
+				{let cellValue = $derived(cell)}
 
+				<HashiCell {hashi} bind:cellValue></HashiCell>
+			{/each}
+		{/each}
+	</HashiBoard>
 {/snippet}
 
 {#snippet hashiActiveSidePanel()}

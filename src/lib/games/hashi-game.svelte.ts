@@ -46,11 +46,11 @@ export class HashiGame extends GenericGame {
 			min = 10;
 			max = 14;
 		} else if (this.selectedDifficulty.value === 'ten') {
-			min = 10;
-			max = 14;
+			min = 18;
+			max = 26;
 		} else if (this.selectedDifficulty.value === 'fifteen') {
-			min = 10;
-			max = 14;
+			min = 38;
+			max = 52;
 		} else {
 			min = 0;
 			max = 0;
