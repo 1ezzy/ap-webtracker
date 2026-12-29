@@ -18,7 +18,7 @@
 	<label
 		class={[
 			'h-full w-full',
-			'inset-ring-4 inset-ring-white',
+			'inset-ring-4 inset-ring-taupe-100',
 			'swap swap-rotate',
 			{ 'bg-primary/70': !tileRevealed }
 		]}
