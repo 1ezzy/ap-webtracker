@@ -13,7 +13,7 @@ export type GameCell = {
 export class MinesweeperGame extends GenericGame {
 	gameBoard = $state<GameCell[][]>([]);
 	isActive = $derived<boolean>(false);
-	bombColor = $state<string>('text-black');
+	bombColor = $state<string>('text-white');
 
 	numRows = $state<number>();
 	numCols = $state<number>();
@@ -44,19 +44,19 @@ export class MinesweeperGame extends GenericGame {
 	constructor(
 		activeConnection: Connection,
 		hintRewardSelectionModal: HTMLDialogElement | null,
-		minesweeperPoints: LocalStorageStore<number>
+		hintPoints: LocalStorageStore<number>
 	) {
 		const difficulties: GameDifficulty[] = [
-			{ label: 'Beginner', value: 'beginner', description: '2 Minesweeper points' },
+			{ label: 'Beginner', value: 'beginner', description: '2 AP Webtracker Hint points' },
 			{
 				label: 'Intermediate',
 				value: 'intermediate',
-				description: '5 Minesweeper points'
+				description: '5 AP Webtracker Hint points'
 			},
 			{
 				label: 'Expert',
 				value: 'expert',
-				description: '10 Minesweeper points'
+				description: '10 AP Webtracker Hint points'
 			}
 		];
 		const selectedDifficulty: GameDifficulty = difficulties[0];
@@ -68,7 +68,7 @@ export class MinesweeperGame extends GenericGame {
 			selectedDifficulty,
 			hintRewardSelectionModal
 		);
-		this.points = minesweeperPoints;
+		this.points = hintPoints;
 	}
 
 	// override methods for game handling
@@ -122,7 +122,7 @@ export class MinesweeperGame extends GenericGame {
 
 		this.isActive = false;
 		this.gameBoard = [];
-		this.bombColor = 'text-black';
+		this.bombColor = 'text-white';
 		this.numRows = 0;
 		this.numCols = 0;
 
@@ -230,7 +230,7 @@ export class MinesweeperGame extends GenericGame {
 		}
 	}
 
-	public redeemMinesweeperPoints(): void {
+	public redeemHintPoints(): void {
 		if (!this.activeConnection) {
 			return;
 		}

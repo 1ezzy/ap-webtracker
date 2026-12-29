@@ -132,9 +132,10 @@ class ConnectionManager {
 		} catch (err) {
 			this.connections = this.connections.filter((c) => c.id !== connection.id);
 			throw err;
+		} finally {
+			this.slotConnecting = false;
 		}
 
-		this.slotConnecting = false;
 		return connection;
 	}
 

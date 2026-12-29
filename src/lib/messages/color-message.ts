@@ -25,7 +25,7 @@ export const mapMessageWithColors = (nodes: MessageNode[]): MessageNodeWithColor
 				if (uncoloredNode.item.progression) {
 					return { node: uncoloredNode, color: 'text-green-500' };
 				} else if (uncoloredNode.item.useful) {
-					return { node: uncoloredNode, color: 'text-text-yellow-300' };
+					return { node: uncoloredNode, color: 'text-yellow-300' };
 				} else if (uncoloredNode.item.trap) {
 					return { node: uncoloredNode, color: 'text-red-500' };
 				}

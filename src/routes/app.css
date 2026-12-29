@@ -28,7 +28,7 @@
 	--color-warning-content: oklch(27% 0.077 45.635);
 	--color-error: oklch(70% 0.191 22.216);
 	--color-error-content: oklch(27% 0.105 12.094);
-	--color-game-board-offset: oklch(0.705 0.015 286.067);
+	--color-game-board-offset: oklch(55.2% 0.016 285.938);
 	--radius-selector: 2rem;
 	--radius-field: 0.5rem;
 	--radius-box: 1rem;

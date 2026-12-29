@@ -22,5 +22,5 @@ export default defineConfig({
 		port: 1337,
 		strictPort: true
 	},
-	optimizeDeps: { include: ['zod', 'archipelago.js', 'svelte-modals'] }
+	optimizeDeps: { include: ['zod', 'archipelago.js'] }
 });

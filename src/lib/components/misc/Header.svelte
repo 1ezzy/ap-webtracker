@@ -41,7 +41,7 @@
 						name="view-selection-tabs"
 						class="tab [--tab-bg:var(--color-primary)]"
 						aria-label="Webtracker"
-						checked
+						checked={viewConfiguration.viewIndex === 0}
 						onclick={async () => {
 							await animateViewTransition();
 							viewConfiguration.viewIndex = 0;
@@ -52,6 +52,7 @@
 						name="view-selection-tabs"
 						class="tab [--tab-bg:var(--color-primary)]"
 						aria-label="Hint Games"
+						checked={viewConfiguration.viewIndex === 1}
 						onclick={async () => {
 							await animateViewTransition();
 							viewConfiguration.viewIndex = 1;

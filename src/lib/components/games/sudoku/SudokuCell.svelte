@@ -106,7 +106,7 @@
 <div
 	class={[
 		'relative flex aspect-square h-full w-full p-1',
-		'text-fluid-base text-black',
+		'text-fluid-base text-white',
 		{ 'cursor-text': !isCellStartingCell }
 	]}
 >

@@ -104,10 +104,10 @@ export class Connection {
 			throw err;
 		} finally {
 			this.connecting = false;
-
-			this.gameName = this.client.game;
-			this.remainingItems = await this.client.scout(this.roomStateManager?.missingLocations);
 		}
+
+		this.gameName = this.client.game;
+		this.remainingItems = await this.client.scout(this.roomStateManager?.missingLocations);
 	}
 
 	disconnect() {
@@ -120,20 +120,18 @@ export class Connection {
 		await this.client.scout(locationsIds, 1);
 	}
 
-	// generates a random list of unhinted locations IDs
+	// generates a random list of unique unhinted locations IDs, which is
+	// shorter than requested if there aren't enough unhinted locations left
 	generateRandomUnhintedLocations(locationCount: number) {
-		const remainingUnhintedItems = this.remainingItems.filter(
-			(item) => !this.remainingHintedItems.includes(item)
-		);
+		const unhintedLocations = this.remainingItems
+			.filter((item) => !this.remainingHintedItems.includes(item))
+			.map((item) => item.locationId);
 
 		const locations: number[] = [];
-		for (let i = 0; i < locationCount; i++) {
-			while (!locations[i]) {
-				const newRandomInt = Math.floor(Math.random() * remainingUnhintedItems.length);
-				if (!locations.includes(newRandomInt)) {
-					locations.push(remainingUnhintedItems[newRandomInt].locationId);
-				}
-			}
+		while (locations.length < locationCount && unhintedLocations.length > 0) {
+			// remove each picked location so it can't be picked again
+			const randomIndex = Math.floor(Math.random() * unhintedLocations.length);
+			locations.push(...unhintedLocations.splice(randomIndex, 1));
 		}
 		return locations;
 	}

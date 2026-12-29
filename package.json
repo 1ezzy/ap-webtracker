@@ -1,10 +1,11 @@
 {
 	"name": "ap-webtracker",
 	"private": true,
-	"version": "0.5.1",
+	"version": "0.5.2",
 	"type": "module",
 	"scripts": {
 		"dev": "vite dev",
+		"dev:mock": "vite dev --mode mock",
 		"build": "vite build",
 		"preview": "vite preview",
 		"prepare": "svelte-kit sync || echo ''",
@@ -40,6 +41,7 @@
 	"dependencies": {
 		"@lucide/svelte": "1.94.0",
 		"archipelago.js": "^2.1.0",
+		"bridges-generator": "^1.1.0",
 		"sudoku-gen": "^1.0.3"
 	}
 }

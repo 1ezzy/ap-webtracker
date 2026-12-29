@@ -16,7 +16,7 @@
 
 <form class="flex aspect-square flex-col items-center justify-center gap-8 px-16 py-8">
 	<div class="flex flex-col items-center justify-center gap-4">
-		<span class="text-fluid-lg text-black">AP Webtracker {gameName}</span>
+		<span class="text-fluid-lg text-white">AP Webtracker {gameName}</span>
 		<button
 			class="btn btn-success"
 			onclick={() => {
@@ -34,7 +34,7 @@
 				<div class="flex items-center gap-2">
 					<input
 						type="radio"
-						name="sudoku-difficulty-radios"
+						name="game-difficulty-radios"
 						class="radio border-2 radio-sm"
 						checked={selectedDifficulty?.value === difficulty.value}
 						bind:value={difficulty.value}
