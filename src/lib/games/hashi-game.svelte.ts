@@ -149,31 +149,69 @@ export class HashiGame extends GenericGame {
 			.indexOf(true);
 
 		if (matchingDimensionIndex === 0) {
+			this.buildVerticalBridge(cellClickedIndex);
 			this.activeCellIndex = [];
 		} else if (matchingDimensionIndex === 1) {
-			const [rowStartIndex, rowEndIndex] = [
-				cellClickedIndex[1],
-				Number(this.activeCellIndex[1])
-			].sort((a: number, b: number) => {
-				return a - b;
-			});
-			this.activeBoard[cellClickedIndex[0]] = this.activeBoard[cellClickedIndex[0]].map(
-				(value, index) => {
-					if (index <= rowStartIndex || index >= rowEndIndex) {
-						return value;
-					} else {
-						if (value === '0') {
-							return '-';
-						} else if (value === '-') {
-							return '=';
-						} else {
-							return '0';
-						}
-					}
-				}
-			);
-
+			this.buildHorizontalBridge(cellClickedIndex);
 			this.activeCellIndex = [];
+		}
+	}
+
+	private buildHorizontalBridge(cellClickedIndex: number[]): void {
+		if (!this.activeBoard) {
+			return;
+		}
+
+		const rowIndex = cellClickedIndex[0];
+		const [colStartIndex, colEndIndex] = [
+			cellClickedIndex[1],
+			Number(this.activeCellIndex[1])
+		].sort((a: number, b: number) => {
+			return a - b;
+		});
+		this.activeBoard[rowIndex] = this.activeBoard[rowIndex].map((value, index) => {
+			if (index <= colStartIndex || index >= colEndIndex) {
+				return value;
+			} else {
+				if (value === '0') {
+					return '-';
+				} else if (value === '-') {
+					return '=';
+				} else {
+					return '0';
+				}
+			}
+		});
+	}
+
+	private buildVerticalBridge(cellClickedIndex: number[]) {
+		if (!this.activeBoard) {
+			return;
+		}
+
+		const colIndex = cellClickedIndex[1];
+		const [rowStartIndex, rowEndIndex] = [
+			cellClickedIndex[0],
+			Number(this.activeCellIndex[0])
+		].sort((a: number, b: number) => {
+			return a - b;
+		});
+
+		for (let i = 0; i < this.size; i++) {
+			if (i > rowStartIndex && i < rowEndIndex) {
+				const cellValue = this.activeBoard[i][colIndex];
+				let replacementChar;
+
+				if (cellValue === '0') {
+					replacementChar = '|';
+				} else if (cellValue === '|') {
+					replacementChar = '$';
+				} else {
+					replacementChar = '0';
+				}
+
+				this.activeBoard[i].splice(colIndex, 1, replacementChar);
+			}
 		}
 	}
 }
