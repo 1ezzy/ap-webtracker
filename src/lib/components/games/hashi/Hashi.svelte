@@ -41,6 +41,15 @@
 	></GameStartScreen>
 {/snippet}
 
+{#snippet hashiEndScreen()}
+	{#if hashi.gameWon}
+		<div class="flex h-full w-full flex-col items-center justify-center gap-2 text-green-500">
+			<span class="text-fluid-xl">You won</span>
+			<span class="text-fluid-sm">Good job!</span>
+		</div>
+	{/if}
+{/snippet}
+
 {#snippet hashiStartSidePanel()}
 	<span class="text-center text-fluid-2xl underline">Slot Information for {hashi.gameName}</span>
 	<div class="flex flex-col items-center justify-center gap-4 text-center">
@@ -150,9 +159,11 @@
 	gameGridDimensions={[hashi.size, hashi.size]}
 	gameActive={hashi.isActive}
 	gameStartScreen={hashiStartScreen}
+	gameEndScreen={hashiEndScreen}
 	gameBoard={hashiBoard}
 	gameStartSidePanel={hashiStartSidePanel}
 	gameBoardSidePanel={hashiActiveSidePanel}
+	showGameEndScreen={hashi.showGameEndScreen}
 	gameWon={hashi.gameWon}
 	preventCursor={hashi.gameWon}
 ></GameShell>
